@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>互动游戏 · 历史战役与亲子探险合集</title>
+  <meta name="description" content="7 款纯前端历史战役模拟与亲子 3D 探险互动作品，打开即玩，支持手机、平板与电脑。" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: rgba(20, 30, 52, 0.84);
+      --bg-card-hover: rgba(28, 42, 72, 0.96);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-hover: rgba(96, 165, 250, 0.55);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-teal: #2dd4bf;
+      --accent-rose: #fb7185;
+      --radius: 18px;
+      --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(900px 520px at 88% 4%, rgba(251, 191, 36, 0.12), transparent 55%),
+        linear-gradient(180deg, #0b1120 0%, #0f172a 55%, #090e1a 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #ffffff 10%, #bae6fd 55%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 600px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 26px 0 34px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #ffffff;
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(125, 211, 252, 0.6);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.75);
+    }
+
+    .share-all-btn {
+      appearance: none;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .share-all-btn:hover {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: rgba(251, 191, 36, 0.7);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin: 30px 0 16px;
+      padding-left: 2px;
+    }
+
+    .section-title span.dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+    }
+
+    .card-cover {
+      position: relative;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      overflow: hidden;
+    }
+
+    .cover-ocean { background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #082f49 100%); }
+    .cover-kids-sea { background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #1e3a8a 100%); }
+    .cover-night { background: linear-gradient(135deg, #1e293b 0%, #312e81 55%, #0f172a 100%); }
+    .cover-forest { background: linear-gradient(135deg, #14532d 0%, #1e3a2f 55%, #0f172a 100%); }
+    .cover-abyss { background: linear-gradient(135deg, #083344 0%, #0f766e 55%, #042f2e 100%); }
+    .cover-gold { background: linear-gradient(135deg, #78350f 0%, #b45309 55%, #451a03 100%); }
+    .cover-gem { background: linear-gradient(135deg, #581c87 0%, #9d174d 55%, #3b0764 100%); }
+
+    .cover-tag {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      backdrop-filter: blur(6px);
+    }
+
+    .cover-icon {
+      margin-left: auto;
+      width: 82px;
+      height: 82px;
+      opacity: 0.94;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #cbd5e1;
+      flex: 1;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .chip-highlight {
+      background: rgba(45, 212, 191, 0.14);
+      color: #99f6e4;
+      border-color: rgba(45, 212, 191, 0.32);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-play {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0b1120;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      transition: filter 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-play:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-play:active {
+      transform: scale(0.98);
+    }
+
+    .btn-play.kids-btn {
+      background: linear-gradient(135deg, #2dd4bf, #38bdf8);
+    }
+
+    .btn-copy {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+      color: #cbd5e1;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .btn-copy:hover {
+      border-color: rgba(148, 163, 184, 0.5);
+      color: #ffffff;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #f8fafc;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 26px 14px 56px; }
+      .grid { grid-template-columns: 1fr; }
+      .card-cover { height: 116px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge-top">✨ 打开即玩 · 手机 / iPad / 电脑自适应</div>
+      <h1>历史战役与亲子探险 · 互动合集</h1>
+      <p class="subtitle">
+        精选 7 款交互式 3D 与策略小作品。全部资源已本地内置，无需下载安装、无外链等待，点开卡片即可沉浸体验或一键分享给家人朋友。
+      </p>
+
+      <div class="toolbar">
+        <button class="filter-btn active" data-filter="all">全部作品 (7)</button>
+        <button class="filter-btn" data-filter="kids">🌊 亲子探险 (3)</button>
+        <button class="filter-btn" data-filter="history">✈️ 历史模拟 (4)</button>
+        <button class="share-all-btn" id="copyHomeBtn">🔗 复制合集总链接</button>
+      </div>
+    </header>
+
+    <section data-section="kids">
+      <div class="section-title">
+        <span class="dot" style="background:#2dd4bf"></span>
+        <span>亲子探险与迷宫寻宝</span>
+      </div>
+      <div class="grid">
+        <!-- 深蓝号海底探险 -->
+        <article class="card" data-cat="kids">
+          <div class="card-cover cover-abyss">
+            <span class="cover-tag">3D 核潜艇 · 中文语音</span>
+            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
+              <ellipse cx="40" cy="46" rx="28" ry="13" fill="#2dd4bf" fill-opacity="0.25" stroke="#5eead4" stroke-width="2.5"/>
+              <path d="M28 34 L34 22 L46 22 L50 34" stroke="#99f6e4" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="32" cy="46" r="4" fill="#fef08a"/>
+              <circle cx="44" cy="46" r="4" fill="#fef08a"/>
+              <circle cx="56" cy="46" r="3" fill="#bae6fd"/>
+              <path d="M12 46 L5 38 M12 46 L5 54" stroke="#5eead4" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">深蓝号海底探险</h2>
+            <p class="card-desc">驾驶「深蓝号」核潜艇潜入神秘深海，躲避水雷与海底火山，寻找沉船宝藏、邂逅鲸鱼群，全程配 39 段中文语音讲解。</p>
+            <div class="chips">
+              <span class="chip chip-highlight">39 段中文配音</span>
+              <span class="chip">3D 视角</span>
+              <span class="chip">亲子推荐</span>
+            </div>
+            <div class="actions">
+              <a class="btn-play kids-btn" href="./deepblue/index.html">开始探险 →</a>
+              <button class="btn-copy" data-path="deepblue/index.html">复制链接</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 芝麻开门 3D 迷宫寻宝 -->
+        <article class="card" data-cat="kids">
+          <div class="card-cover cover-gold">
+            <span class="cover-tag">3D 第一人称迷宫</span>
+            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
+              <rect x="14" y="16" width="52" height="48" rx="8" fill="#fbbf24" fill-opacity="0.2" stroke="#fde68a" stroke-width="2.5"/>
+              <path d="M26 64 V34 A14 14 0 0 1 54 34 V64" stroke="#fef08a" stroke-width="2.5"/>
+              <circle cx="40" cy="44" r="5" fill="#fde047"/>
+              <path d="M40 49 V56" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">芝麻开门 3D 迷宫寻宝</h2>
+            <p class="card-desc">走进金色宝库 3D 立体迷宫，收集钥匙解锁机关大门，锻炼小朋友的方向感、空间记忆与路线规划能力。</p>
+            <div class="chips">
+              <span class="chip chip-highlight">3D 立体空间</span>
+              <span class="chip">触屏摇杆</span>
+              <span class="chip">益智闯关</span>
+            </div>
+            <div class="actions">
+              <a class="btn-play kids-btn" href="./maze-3d/index.html">进入迷宫 →</a>
+              <button class="btn-copy" data-path="maze-3d/index.html">复制链接</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 迷宫寻宝 心之宝石 -->
+        <article class="card" data-cat="kids">
+          <div class="card-cover cover-gem">
+            <span class="cover-tag">绘本风解谜闯关</span>
+            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
+              <polygon points="40,14 62,32 40,66 18,32" fill="#f472b6" fill-opacity="0.28" stroke="#fbcfe8" stroke-width="2.5" stroke-linejoin="round"/>
+              <polyline points="18,32 40,38 62,32" stroke="#f9a8d4" stroke-width="2"/>
+              <line x1="40" y1="14" x2="40" y2="66" stroke="#fbcfe8" stroke-width="2" stroke-opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">迷宫寻宝 · 心之宝石</h2>
+            <p class="card-desc">温润东方器物美学风格的轻量迷宫游戏，操控探险家穿越机关回廊寻回「心之宝石」，上手门槛低、低龄也能畅玩。</p>
+            <div class="chips">
+              <span class="chip chip-highlight">极速秒开</span>
+              <span class="chip">低龄友好</span>
+              <span class="chip">触屏 / 键盘</span>
+            </div>
+            <div class="actions">
+              <a class="btn-play kids-btn" href="./maze-gem/index.html">寻找宝石 →</a>
+              <button class="btn-copy" data-path="maze-gem/index.html">复制链接</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section data-section="history">
+      <div class="section-title">
+        <span class="dot" style="background:#38bdf8"></span>
+        <span>历史战役与军事科普模拟</span>
+      </div>
+      <div class="grid">
+        <!-- 中途岛 1942 · 3D 海空战 -->
+        <article class="card" data-cat="history">
+          <div class="card-cover cover-ocean">
+            <span class="cover-tag">1942 太平洋战史 · 3D</span>
+            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
+              <path d="M12 52 L24 44 H58 L70 52 L64 60 H18 Z" fill="#38bdf8" fill-opacity="0.26" stroke="#7dd3fc" stroke-width="2.5"/>
+              <rect x="44" y="34" width="10" height="10" stroke="#bae6fd" stroke-width="2"/>
+              <path d="M22 24 L38 20 L34 28 Z" fill="#fde68a"/>
+              <path d="M48 16 L64 13 L59 21 Z" fill="#fde68a"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">中途岛 1942 · 3D 海空战</h2>
+            <p class="card-desc">复刻 1942 年决定太平洋战局的「命运五分钟」，在 3D 海空沙盘中指挥舰载机编队侦察、俯冲与拦截，体验关键历史抉择。</p>
+            <div class="chips">
+              <span class="chip chip-highlight">3D 海空沙盘</span>
+              <span class="chip">历史推演</span>
+              <span class="chip">经典战役</span>
+            </div>
+            <div class="actions">
+              <a class="btn-play" href="./midway/index.html">进入战场 →</a>
+              <button class="btn-copy" data-path="midway/index.html">复制链接</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 中途岛小英雄 · 儿童版 -->
+        <article class="card" data-cat="history">
+          <div class="card-cover cover-kids-sea">
+            <span class="cover-tag">战史科普 · 儿童版</span>
+            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
+              <path d="M16 40 L42 32 L64 40 L42 46 Z" fill="#fde047" fill-opacity="0.3" stroke="#fef08a" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M36 22 L44 35 L32 37 Z" fill="#bae6fd" stroke="#e0f2fe" stroke-width="2"/>
+              <path d="M36 58 L44 45 L32 43 Z" fill="#bae6fd" stroke="#e0f2fe" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">中途岛小英雄 · 儿童版</h2>
+            <p class="card-desc">专为孩子设计的轻松版 3D 飞行体验，简化操作并保留趣味科普引导，让小朋友在轻松互动中认识海空协同。</p>
+            <div class="chips">
+              <span class="chip chip-highlight">儿童友好</span>
+              <span class="chip">3D 飞行</span>
+              <span class="chip">亲子共玩</span>
+            </div>
+            <div class="actions">
+              <a class="btn-play" href="./midway-kids/index.html">起飞体验 →</a>
+              <button class="btn-copy" data-path="midway-kids/index.html">复制链接</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 午夜之锤 · B-2 机队远程奔袭 -->
+        <article class="card" data-cat="history">
+          <div class="card-cover cover-night">
+            <span class="cover-tag">3D 隐身突防模拟</span>
+            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
+              <polygon points="40,18 70,50 56,50 48,44 40,52 32,44 24,50 10,50" fill="#818cf8" fill-opacity="0.32" stroke="#c7d2fe" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="40" cy="36" r="3" fill="#38bdf8"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">午夜之锤 · B-2 机队远程奔袭</h2>
+            <p class="card-desc">模拟远程隐身机队夜间穿越雷达网与防空火力的奔袭任务，直观感受隐身航线规划、空中加油与协同突防机制。</p>
+            <div class="chips">
+              <span class="chip chip-highlight">3D 夜间视效</span>
+              <span class="chip">雷达躲避</span>
+              <span class="chip">航空科普</span>
+            </div>
+            <div class="actions">
+              <a class="btn-play" href="./b2/index.html">执行任务 →</a>
+              <button class="btn-copy" data-path="b2/index.html">复制链接</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 敌后 48 小时 · DUDE 44 -->
+        <article class="card" data-cat="history">
+          <div class="card-cover cover-forest">
+            <span class="cover-tag">1944 诺曼底敌后策略</span>
+            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
+              <circle cx="40" cy="40" r="24" fill="#22c55e" fill-opacity="0.16" stroke="#86efac" stroke-width="2.5"/>
+              <polygon points="40,22 45,38 40,42 35,38" fill="#fde047"/>
+              <polygon points="40,58 45,42 40,38 35,42" fill="#94a3b8"/>
+              <circle cx="40" cy="40" r="3" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">敌后 48 小时 · DUDE 44</h2>
+            <p class="card-desc">以 1944 年诺曼底登陆空降兵敌后行动为背景的沉浸式互动抉择游戏，在 48 小时倒计时里集结战友、突破封锁、完成历史任务。</p>
+            <div class="chips">
+              <span class="chip chip-highlight">剧情策略</span>
+              <span class="chip">二战历史</span>
+              <span class="chip">手机竖屏流畅</span>
+            </div>
+            <div class="actions">
+              <a class="btn-play" href="./dude44/index.html">开始行动 →</a>
+              <button class="btn-copy" data-path="dude44/index.html">复制链接</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <div>由 Jean 个人 Claude 历史作品整理打包 · 全站资源本地内置，支持手机与桌面浏览器畅玩</div>
+      <div>提示：若在微信内打开音频未自动播放，轻触屏幕任意位置即可开启声音</div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">已复制分享链接</div>
+
+  <script>
+    (function () {
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      async function copyText(text, label) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast(label || "已复制链接，快去粘贴分享吧");
+        } catch (e) {
+          showToast("请手动复制地址栏链接");
+        }
+      }
+
+      function buildShareUrl(relPath) {
+        const base = window.location.href.split("#")[0].split("?")[0];
+        const dir = base.endsWith("/") ? base : base.replace(/\/[^/]*$/, "/");
+        return relPath ? dir + relPath : dir;
+      }
+
+      document.getElementById("copyHomeBtn").addEventListener("click", () => {
+        copyText(buildShareUrl(""), "已复制合集总链接");
+      });
+
+      document.querySelectorAll(".btn-copy").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const path = btn.getAttribute("data-path");
+          copyText(buildShareUrl(path), "已复制该作品独立链接");
+        });
+      });
+
+      const filterBtns = document.querySelectorAll(".filter-btn");
+      const sections = document.querySelectorAll("section[data-section]");
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = btn.getAttribute("data-filter");
+          sections.forEach((sec) => {
+            if (target === "all" || sec.getAttribute("data-section") === target) {
+              sec.classList.remove("hidden");
+            } else {
+              sec.classList.add("hidden");
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

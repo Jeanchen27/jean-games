@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="data:,">
+<title>中途岛小英雄 · 儿童版</title>
+<style>
+:root{--ink:#17324d;--sky:#8fd3ff;--sun:#ffd23f;--blue:#3d8bea;--red:#ee5a4a;--paper:#fffaf0;--green:#3fbf7f;
+--font:"Yuanti SC","YouYuan","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font:18px/1.5 var(--font);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:var(--font);cursor:pointer;appearance:none;border:0}
+.round{width:60px;height:60px;border-radius:50%;background:var(--paper);box-shadow:0 4px 0 rgba(23,50,77,.25);font-size:28px;line-height:60px;padding:0;text-align:center}
+.round:active,.big:active,.lv:active,.team:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(23,50,77,.25)}
+#hud{position:fixed;left:0;right:0;top:0;padding:10px;display:none;align-items:flex-start;gap:10px;pointer-events:none}
+#hud>*{pointer-events:auto}
+#prog{flex:1;text-align:center;font-size:30px;font-weight:800;letter-spacing:2px;text-shadow:0 2px 0 #fff;pointer-events:none}
+#prog small{display:block;font-size:17px;font-weight:700;letter-spacing:0;background:rgba(255,250,240,.9);border-radius:16px;padding:4px 12px;margin:6px auto 0;width:fit-content;max-width:92%}
+#arrow{position:fixed;left:50%;top:120px;width:74px;height:74px;margin-left:-37px;border-radius:50%;background:rgba(255,250,240,.92);display:none;align-items:center;justify-content:center;font-size:44px;color:var(--red);box-shadow:0 4px 0 rgba(23,50,77,.2);pointer-events:none}
+#arrow i{display:block;font-style:normal;line-height:1}
+#act{position:fixed;right:18px;bottom:26px;width:112px;height:112px;border-radius:50%;background:var(--red);color:#fff;font-size:54px;box-shadow:0 7px 0 #a8372b;display:none}
+#act:active{transform:translateY(5px);box-shadow:0 2px 0 #a8372b}
+#hand{position:fixed;left:50%;bottom:70px;font-size:56px;margin-left:-28px;pointer-events:none;display:none;animation:hand 1.6s ease-in-out infinite}
+@keyframes hand{0%,100%{transform:translateX(-70px)}50%{transform:translateX(70px)}}
+#pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(0);font-size:44px;font-weight:900;color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink);pointer-events:none;white-space:nowrap;transition:transform .18s cubic-bezier(.3,1.8,.5,1)}
+#pop.on{transform:translate(-50%,-50%) scale(1)}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(143,211,255,.55);backdrop-filter:blur(3px)}
+.card{background:var(--paper);border-radius:28px;padding:22px 20px;width:min(480px,100%);max-height:94vh;overflow:auto;text-align:center;box-shadow:0 10px 0 rgba(23,50,77,.18)}
+.card h1{font-size:clamp(34px,10vw,48px);margin:0;line-height:1.15;font-weight:900}
+.card h1 span{color:var(--red)} .card h2{font-size:30px;margin:4px 0 8px;font-weight:900}
+.card p{font-size:20px;margin:10px 0;text-align:left}
+.ico{font-size:68px;line-height:1.3}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:68px;padding:0 30px;border-radius:34px;background:var(--green);color:#fff;font-size:26px;font-weight:900;box-shadow:0 6px 0 #26875a;margin:8px 5px}
+.big.alt{background:#fff;color:var(--ink);box-shadow:0 6px 0 rgba(23,50,77,.2)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.team{border-radius:22px;padding:14px 8px;color:#fff;font-size:24px;font-weight:900;box-shadow:0 6px 0 rgba(23,50,77,.25)}
+.team small{display:block;font-size:15px;font-weight:600;opacity:.95}.team b{display:block;font-size:44px;line-height:1.2}
+.team.US{background:var(--blue)}.team.JP{background:var(--red)}
+.ages{display:inline-flex;background:#e9eef3;border-radius:30px;padding:5px;margin:4px 0 2px}
+.ages button{min-height:52px;padding:0 20px;border-radius:26px;background:transparent;font-size:19px;font-weight:800;color:var(--ink)}
+.ages button.on{background:var(--sun);box-shadow:0 3px 0 #d9a900}
+.lvs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.lv{background:#fff;border-radius:22px;padding:12px 6px;box-shadow:0 6px 0 rgba(23,50,77,.18);font-size:19px;font-weight:800;color:var(--ink)}
+.lv b{display:block;font-size:50px;line-height:1.15}.lv i{display:block;font-style:normal;font-size:22px;letter-spacing:2px;min-height:30px}
+.stars{font-size:62px;letter-spacing:6px;min-height:80px}.stars span{display:inline-block;animation:st .5s cubic-bezier(.3,1.8,.5,1) both}
+.stars span:nth-child(2){animation-delay:.3s}.stars span:nth-child(3){animation-delay:.6s}
+@keyframes st{from{transform:scale(0) rotate(-90deg)}}
+.tiny{font-size:14px;color:#5b7288;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><button class="round" id="bHome">🏠</button><div id="prog"></div><button class="round" id="bSnd">🔊</button></div>
+<div id="arrow"><i>⬆</i></div>
+<div id="hand">👆</div>
+<button id="act"></button>
+<div id="pop"></div>
+
+<div class="ov" id="title"><div class="card">
+  <div class="ico">⚓️</div>
+  <h1>中途岛<span>小英雄</span></h1>
+  <p style="text-align:center">很久以前，大海上有一场很有名的海战。<br>选一支队伍，一起去看看吧！</p>
+  <div class="ages" id="ages"><button data-age="0" class="on">🐣 5–7 岁</button><button data-age="1">🦅 8–10 岁</button></div>
+  <div class="teams">
+    <button class="team US" data-team="US"><b>🔵</b>蓝队<small>美国海军</small></button>
+    <button class="team JP" data-team="JP"><b>🔴</b>红队<small>日本海军</small></button>
+  </div>
+  <div class="tiny">给家长：共四小关，每关一两分钟，只用一根手指。不会失败，没有人物伤亡画面。</div>
+</div></div>
+
+<div class="ov" id="menu"><div class="card">
+  <h2 id="menuT"></h2>
+  <div class="lvs" id="lvs"></div>
+  <button class="big alt" id="bTeam">换队伍</button><button class="big alt" id="bStory">📖 小知识</button>
+</div></div>
+
+<div class="ov" id="story"><div class="card">
+  <div class="ico" id="stI"></div><h2 id="stT"></h2><p id="stP"></p>
+  <button class="big alt" id="stRead">🔈 读给我听</button><button class="big" id="stGo">▶ 出发</button>
+</div></div>
+
+<div class="ov" id="res"><div class="card">
+  <h2 id="rsT"></h2><div class="stars" id="rsS"></div><p id="rsP" style="text-align:center"></p>
+  <button class="big" id="rsNext">下一关 ▶</button><br><button class="big alt" id="rsAgain">🔁 再玩</button><button class="big alt" id="rsHome">🏠</button>
+</div></div>
+<script src="../assets/three.min.js"></script>
+<script src="kids.js"></script>
+</body>
+</html>

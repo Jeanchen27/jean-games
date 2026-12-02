@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>敌后 48 小时 · DUDE 44</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05080c;color:#e8f1f8;
+  font-family:-apple-system,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#radio{position:fixed;top:62px;left:50%;transform:translateX(-50%);max-width:min(88%,560px);padding:7px 13px 7px 30px;border-radius:8px;
+  background:rgba(4,12,8,.82);border:1px solid rgba(120,255,160,.35);color:#c9ffd9;font-size:13px;line-height:1.45;
+  opacity:0;transition:opacity .25s;pointer-events:none;min-height:20px}
+#radio:before{content:"";position:absolute;left:11px;top:13px;width:8px;height:8px;border-radius:50%;background:#7dff9a;box-shadow:0 0 8px #7dff9a;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
+#radio.show{opacity:1}
+#stick{position:fixed;left:18px;bottom:18px;width:124px;height:124px;border-radius:50%;background:rgba(10,24,30,.42);border:2px solid rgba(255,255,255,.26)}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(232,241,248,.72);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
+#bCrouch{position:fixed;right:122px;bottom:62px;width:60px;height:60px;border-radius:50%;background:rgba(10,24,30,.6);border:2px solid rgba(255,255,255,.3);font-size:13px}
+#bCrouch.on{background:#4a5a2c;border-color:#d8f08a;color:#f2ffd0}
+#bBeacon{position:fixed;right:14px;bottom:16px;width:98px;height:98px;border-radius:50%;background:rgba(30,110,60,.78);border:3px solid #8dffb4;font-size:16px;font-weight:700;line-height:1.2}
+#bBeacon small{font-size:10px;font-weight:500;opacity:.85}
+#bBeacon.tx{background:#2fbf63;box-shadow:0 0 22px #5dff95}
+#bSandy,#bStrike{position:fixed;right:14px;bottom:16px;width:98px;height:98px;border-radius:50%;background:rgba(190,110,20,.82);border:3px solid #ffd66b;font-size:15px;font-weight:700;line-height:1.2}
+#bSandy small,#bStrike small{font-size:10px;font-weight:500}
+#bJam{position:fixed;right:122px;bottom:62px;width:60px;height:60px;border-radius:50%;background:rgba(10,24,30,.6);border:2px solid rgba(255,255,255,.3);font-size:12px;line-height:1.15}
+#bJam.on{background:#2f7a55;border-color:#8dffb4}
+.chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:12px;color:#9fb3c4}
+.chs button{padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);font-size:12px}
+#bEject{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);width:200px;height:84px;border-radius:14px;background:#d02a20;border:3px solid #ffd2a8;font-size:24px;font-weight:800;letter-spacing:4px;
+  box-shadow:0 0 30px rgba(255,80,40,.8);animation:pu .45s infinite alternate}
+@keyframes pu{to{transform:translateX(-50%) scale(1.07)}}
+#bMute{position:fixed;right:10px;top:84px;font-size:11px;padding:4px 8px;border-radius:10px;background:rgba(8,20,32,.55);border:1px solid rgba(255,255,255,.2)}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,10,.7);padding:12px;z-index:5}
+.card{max-width:560px;width:100%;max-height:100%;overflow:auto;touch-action:pan-y;background:rgba(8,16,22,.94);
+  border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px 18px}
+.card h1{margin:0;font-size:22px;letter-spacing:1px}
+.card h1 small{display:block;font-size:11px;letter-spacing:3px;color:#e8b33a;font-weight:500;margin-bottom:3px}
+.card p{font-size:13px;line-height:1.6;margin:8px 0;color:#c7d6e2}
+.card ul{margin:6px 0;padding-left:18px;font-size:12.5px;line-height:1.6;color:#c7d6e2}
+.card .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.go{flex:1;min-width:130px;padding:12px;border-radius:10px;background:#e8b33a;color:#1a1405;font-size:16px;font-weight:700}
+.go:disabled{opacity:.4}
+.alt{padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);font-size:13px}
+.note{font-size:11px!important;color:#7f95a6!important}
+.story p{font-size:14.5px;line-height:1.75;color:#dfe8ef}
+.stat{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;margin:8px 0;color:#c7d6e2}
+.stat b{display:block;font-size:19px;color:#ffd66b}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="radio"></div>
+<div id="stick" class="hide"><div id="knob"></div></div>
+<button id="bCrouch" class="hide">蹲伏</button>
+<button id="bBeacon" class="hide">信标<br><small>按住发送</small></button>
+<button id="bEject" class="hide">弹 射</button>
+<button id="bSandy" class="hide">呼叫<br><small>Sandy 压制</small></button>
+<button id="bStrike" class="hide">空袭<br><small>×2</small></button>
+<button id="bJam" class="hide">电子<br>干扰</button>
+<button id="bMute">声音 开</button>
+<div id="ov" class="ov"></div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var cv=$('c'),ctx=cv.getContext('2d'),dk=document.createElement('canvas'),dctx=dk.getContext('2d');
+var W=1,H=1,DPR=1,WW=1400,WH=2000;
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function lerp(a,b,t){return a+(b-a)*t}
+function dist(ax,ay,bx,by){return Math.hypot(ax-bx,ay-by)}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function angd(a,b){var d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d}
+function angTo(a,b,k){return a+angd(b,a)*Math.min(1,k)}
+var seed=20260403;function srand(){seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296}
+function hash(x,y){var h=(Math.imul(x,374761393)+Math.imul(y,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296}
+function vnoise(x,y){var xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  var a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y){return (vnoise(x,y)*.5+vnoise(x*2.03,y*2.03)*.25+vnoise(x*4.1,y*4.1)*.125+vnoise(x*8.3,y*8.3)*.0625)/.9375}
+function segD(px,py,ax,ay,bx,by){var dx=bx-ax,dy=by-ay,t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(px-ax-dx*t,py-ay-dy*t)}
+function polyD(p,x,y){var m=1e9;for(var i=1;i<p.length;i++){var d=segD(x,y,p[i-1][0],p[i-1][1],p[i][0],p[i][1]);if(d<m)m=d}return m}
+
+/* ================= map ================= */
+var STREAM=[[-20,1180],[180,1250],[360,1330],[520,1300],[700,1385],[860,1460],[1040,1420],[1220,1500],[1420,1480]];
+var VIL=[{x:250,y:1870},{x:1170,y:1830},{x:190,y:1040},{x:1230,y:960}];
+var CAMP={x:430,y:760};
+var ROADS=[[[250,1870],[480,1910],[760,1890],[960,1860],[1170,1830]],[[250,1870],[230,1600],[260,1380],[190,1040]],[[1170,1830],[1200,1500],[1260,1250],[1230,960]],[[-10,1990],[250,1870]],[[1170,1830],[1410,1900]]];
+function ridgeY(x){return 380+60*Math.sin(x/230)}
+var CREV={x:720,y:ridgeY(720)+28},LZ={x:1060,y:600},WRECK={x:1080,y:1560},SEAT={x:780,y:1640};
+function hRaw(x,y){
+  var d=y-ridgeY(x),b=d<0?.95+d/520:.95-d/1900*.85;
+  var h=b+(fbm(x/260+3.1,y/260+7.7)-.5)*.34+(fbm(x/80+11,y/80+5)-.5)*.08*clamp(1-d/900,0,1);
+  h-=.07*Math.exp(-Math.pow(polyD(STREAM,x,y)/70,2));
+  for(var i=0;i<VIL.length;i++){var e=dist(x,y,VIL[i].x,VIL[i].y);h-=.08*Math.exp(-e*e/40000)}
+  return clamp(h,0,1);
+}
+var GS=3,GX=Math.ceil(WW/GS)+1,GY=Math.ceil(WH/GS)+1,HG=new Float32Array(GX*GY);
+function heightAt(x,y){x=clamp(x/GS,0,GX-1.001);y=clamp(y/GS,0,GY-1.001);var xi=x|0,yi=y|0,fx=x-xi,fy=y-yi,i=yi*GX+xi;
+  return lerp(lerp(HG[i],HG[i+1],fx),lerp(HG[i+GX],HG[i+GX+1],fx),fy)}
+function elev(x,y){return Math.round(1150+heightAt(x,y)*1000)}
+var COVER=[],CG={},CELL=64;
+function addCover(x,y,r,t){var c={x:x,y:y,r:r,t:t};COVER.push(c);var k=((x/CELL)|0)+','+((y/CELL)|0);(CG[k]||(CG[k]=[])).push(c)}
+function coverAt(x,y){var gx=(x/CELL)|0,gy=(y/CELL)|0;for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++){var a=CG[(gx+i)+','+(gy+j)];if(a)for(var k=0;k<a.length;k++){var c=a[k];if(dist(x,y,c.x,c.y)<c.r*.85)return c}}return null}
+var RAMP=[[0,[92,108,62]],[.3,[116,122,72]],[.5,[134,126,86]],[.7,[150,134,102]],[.88,[146,137,124]],[1,[176,170,160]]];
+function ramp(h){for(var i=1;i<RAMP.length;i++)if(h<=RAMP[i][0]){var a=RAMP[i-1],b=RAMP[i],t=(h-a[0])/(b[0]-a[0]);return [lerp(a[1][0],b[1][0],t),lerp(a[1][1],b[1][1],t),lerp(a[1][2],b[1][2],t)]}return RAMP[RAMP.length-1][1]}
+var TC=document.createElement('canvas');TC.width=WW;TC.height=WH;var tg=TC.getContext('2d');
+function path(c,p){c.beginPath();c.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length-1;i++){var mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;c.quadraticCurveTo(p[i][0],p[i][1],mx,my)}c.lineTo(p[p.length-1][0],p[p.length-1][1])}
+function okSpot(x,y,m){if(x<5||y<5||x>WW-5||y>WH-5)return false;for(var i=0;i<VIL.length;i++)if(dist(x,y,VIL[i].x,VIL[i].y)<110)return false;
+  if(polyD(STREAM,x,y)<15)return false;for(i=0;i<ROADS.length;i++)if(polyD(ROADS[i],x,y)<12)return false;
+  if(dist(x,y,CREV.x,CREV.y)<(m||22)||dist(x,y,CAMP.x,CAMP.y)<60||dist(x,y,LZ.x,LZ.y)<55)return false;return true}
+function buildMap(){
+  var x,y,i;
+  for(y=0;y<GY;y++)for(x=0;x<GX;x++)HG[y*GX+x]=hRaw(x*GS,y*GS);
+  var im=document.createElement('canvas');im.width=GX;im.height=GY;var ic=im.getContext('2d'),id=ic.createImageData(GX,GY),d=id.data;
+  for(y=0;y<GY;y++)for(x=0;x<GX;x++){
+    i=y*GX+x;var h=HG[i];
+    var gx=HG[y*GX+Math.min(GX-1,x+1)]-HG[y*GX+Math.max(0,x-1)],gy=HG[Math.min(GY-1,y+1)*GX+x]-HG[Math.max(0,y-1)*GX+x];
+    var sh=clamp(.82+(gx+gy)*70,.42,1.22),c=ramp(h),sp=.92+hash(x*7+1,y*13+3)*.16,ct=h*24,con=(ct-Math.floor(ct))<.07?.87:1,m=sh*sp*con;
+    d[i*4]=clamp(c[0]*m,0,255);d[i*4+1]=clamp(c[1]*m,0,255);d[i*4+2]=clamp(c[2]*m,0,255);d[i*4+3]=255;
+  }
+  ic.putImageData(id,0,0);tg.imageSmoothingEnabled=true;tg.drawImage(im,0,0,GX,GY,0,0,GX*GS,GY*GS);
+  /* fields */
+  VIL.forEach(function(v){for(var k=0;k<16;k++){tg.save();tg.translate(v.x+rnd(-170,170),v.y+rnd(-130,130));tg.rotate(rnd(-.4,.4));
+    tg.fillStyle=k%2?'rgba(150,165,88,.32)':'rgba(176,154,104,.32)';tg.fillRect(-rnd(15,35),-rnd(10,25),rnd(30,70),rnd(20,50));tg.restore()}});
+  tg.lineCap='round';tg.lineJoin='round';
+  ROADS.forEach(function(r){path(tg,r);tg.strokeStyle='rgba(90,76,58,.55)';tg.lineWidth=9;tg.stroke();tg.strokeStyle='rgba(184,164,124,.95)';tg.lineWidth=6;tg.stroke()});
+  path(tg,STREAM);tg.strokeStyle='rgba(38,62,70,.9)';tg.lineWidth=15;tg.stroke();tg.strokeStyle='rgba(64,104,118,.95)';tg.lineWidth=10;tg.stroke();tg.strokeStyle='rgba(140,180,190,.55)';tg.lineWidth=3;tg.stroke();
+  /* villages */
+  VIL.forEach(function(v){for(var k=0;k<20;k++){var hx=v.x+rnd(-75,75),hy=v.y+rnd(-55,55),s=rnd(10,19);
+    tg.fillStyle='rgba(0,0,0,.35)';tg.fillRect(hx+3,hy+3,s,s*.8);tg.fillStyle=k%3?'#c9b894':'#b8a684';tg.fillRect(hx,hy,s,s*.8);tg.fillStyle='rgba(255,255,255,.12)';tg.fillRect(hx,hy,s,2)}});
+  /* nomad camp */
+  for(i=0;i<7;i++){var tx=CAMP.x+rnd(-40,40),ty=CAMP.y+rnd(-30,30);tg.save();tg.translate(tx,ty);tg.rotate(rnd(-.5,.5));
+    tg.fillStyle='rgba(0,0,0,.35)';tg.fillRect(-7,-4,18,12);tg.fillStyle='#2d2520';tg.fillRect(-9,-6,18,12);tg.fillStyle='#3d332b';tg.fillRect(-9,-6,18,3);tg.restore()}
+  tg.fillStyle='rgba(120,100,80,.35)';tg.beginPath();tg.arc(CAMP.x,CAMP.y,55,0,6.3);tg.fill();
+  /* wreck scar */
+  var g=tg.createRadialGradient(WRECK.x,WRECK.y,4,WRECK.x,WRECK.y,60);g.addColorStop(0,'rgba(10,8,6,.95)');g.addColorStop(1,'rgba(20,16,12,0)');tg.fillStyle=g;tg.beginPath();tg.arc(WRECK.x,WRECK.y,60,0,6.3);tg.fill();
+  for(i=0;i<22;i++){tg.save();tg.translate(WRECK.x+rnd(-45,45),WRECK.y+rnd(-35,35));tg.rotate(rnd(0,6));tg.fillStyle=i%3?'#4a4f55':'#8a9096';tg.fillRect(-rnd(2,7),-1.5,rnd(4,14),rnd(2,4));tg.restore()}
+  /* cover */
+  for(i=0;i<170;i++){var cx=srand()*WW,cy=srand()*WH;if(heightAt(cx,cy)<.24)continue;var n=3+(srand()*6|0);
+    for(var j=0;j<n;j++){var bx=cx+(srand()-.5)*110,by=cy+(srand()-.5)*110;if(okSpot(bx,by)&&heightAt(bx,by)<.94)addCover(bx,by,8+srand()*9,'bush')}}
+  for(i=0;i<480;i++){x=srand()*WW;y=srand()*WH;if(okSpot(x,y)&&heightAt(x,y)<.94&&srand()<.75)addCover(x,y,8+srand()*8,'bush')}
+  for(i=0;i<300;i++){x=srand()*WW;y=srand()*WH;if(okSpot(x,y)&&srand()<(heightAt(x,y)-.4)*1.7)addCover(x,y,6+srand()*8,'rock')}
+  [[-1.2,72],[-.4,66],[.5,74],[1.3,70],[2.2,68],[3,72],[3.8,66],[4.7,74]].forEach(function(q,j){addCover(LZ.x+Math.cos(q[0])*q[1],LZ.y+Math.sin(q[0])*q[1]*.8,j%2?11:9,j%2?'bush':'rock')});
+  for(i=0;i<9;i++){var a=-2.9+i*.36;if(Math.abs(angd(a,1.57))<.5)continue;addCover(CREV.x+Math.cos(a)*rnd(26,36),CREV.y+Math.sin(a)*rnd(20,28),rnd(8,12),'rock')}
+  COVER.forEach(function(c){
+    if(c.t==='bush'){tg.fillStyle='rgba(0,0,0,.32)';tg.beginPath();tg.arc(c.x+2.5,c.y+2.5,c.r,0,6.3);tg.fill();
+      tg.fillStyle='#2c4524';tg.beginPath();tg.arc(c.x,c.y,c.r,0,6.3);tg.fill();
+      tg.fillStyle='#3b5a30';tg.beginPath();tg.arc(c.x-c.r*.25,c.y-c.r*.25,c.r*.62,0,6.3);tg.fill();
+      tg.fillStyle='rgba(120,150,90,.35)';tg.beginPath();tg.arc(c.x-c.r*.35,c.y-c.r*.35,c.r*.25,0,6.3);tg.fill();}
+    else{tg.fillStyle='rgba(0,0,0,.35)';tg.beginPath();tg.ellipse(c.x+2.5,c.y+2.5,c.r,c.r*.8,.3,0,6.3);tg.fill();
+      tg.fillStyle='#857e72';tg.beginPath();for(var k=0;k<7;k++){var a2=k/7*6.283,rr=c.r*(.75+hash(k,c.x|0)*.3);k?tg.lineTo(c.x+Math.cos(a2)*rr,c.y+Math.sin(a2)*rr*.85):tg.moveTo(c.x+Math.cos(a2)*rr,c.y+Math.sin(a2)*rr*.85)}tg.closePath();tg.fill();
+      tg.fillStyle='rgba(255,255,255,.14)';tg.beginPath();tg.arc(c.x-c.r*.3,c.y-c.r*.3,c.r*.35,0,6.3);tg.fill();}
+  });
+  /* crevice */
+  tg.save();tg.translate(CREV.x,CREV.y);tg.fillStyle='#6e675c';tg.beginPath();tg.ellipse(0,0,24,15,0,0,6.3);tg.fill();
+  tg.fillStyle='#14110e';tg.beginPath();tg.moveTo(-17,-2);tg.lineTo(-8,-5);tg.lineTo(-2,-2);tg.lineTo(6,-6);tg.lineTo(16,-1);tg.lineTo(8,4);tg.lineTo(-1,2);tg.lineTo(-9,5);tg.closePath();tg.fill();tg.restore();
+  /* LZ saddle */
+  tg.fillStyle='rgba(176,162,128,.35)';tg.beginPath();tg.ellipse(LZ.x,LZ.y,50,36,.2,0,6.3);tg.fill();
+}
+
+/* ================= state ================= */
+var S={mode:'menu',t:0,pt:0,phase:0,z:1,cx:700,cy:1000,fade:0,flash:0,D:0,fix:0,fix1:0,heat:0,burst:0,dfT:0,alertT:0,
+  maxD:0,bursts:0,playT:0,retries:0,hbT:0,beat:0,heliVol:0,thT:0,ejected:false,ejT:0,react:0,landed:false,gT:0,eta:0,
+  flags:{},bias:0,doneT:0,L:{seen:false,steep:false},mapReady:false,droneMsg:false,dfFlash:0,menuT:0};
+var P={x:780,y:1640,dir:-1.57,crouch:false,moving:false,cover:false,crev:false,inj:1,wet:false};
+var SR=[],DOGS=[],DRONE=null,HELO=null,CMD=[],TRAIL=[],EV=[],PS=[],TRC=[],PULSE=[],BOOMS=[];
+var PILOT={x:420,y:1400};
+var jx=0,jy=0,keys={},beaconHeld=false;
+
+/* ================= audio ================= */
+var AC=null,master,nbuf,droneGain,windGain,muted=false;
+function initAudio(){
+  if(AC)return;
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.85;master.connect(AC.destination);
+    nbuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);var d=nbuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    var n=AC.createBufferSource();n.buffer=nbuf;n.loop=true;var f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;windGain=AC.createGain();windGain.gain.value=0;n.connect(f);f.connect(windGain);windGain.connect(master);n.start();
+    var o=AC.createOscillator();o.type='sawtooth';o.frequency.value=150;var o2=AC.createOscillator();o2.type='sawtooth';o2.frequency.value=153;
+    var df=AC.createBiquadFilter();df.type='lowpass';df.frequency.value=650;droneGain=AC.createGain();droneGain.gain.value=0;o.connect(df);o2.connect(df);df.connect(droneGain);droneGain.connect(master);o.start();o2.start();
+  }catch(e){AC=null}
+}
+function tone(fr,dur,type,vol,slide,delay){if(!AC)return;try{var t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(fr,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+function nburst(dur,vol,fr,type,delay,rate){if(!AC)return;try{var t=AC.currentTime+(delay||0),s=AC.createBufferSource();s.buffer=nbuf;s.playbackRate.value=rate||1;var f=AC.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=fr;
+  var g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random());s.stop(t+dur+.02)}catch(e){}}
+function heartbeat(v){tone(58,.14,'sine',.55*v,40);tone(50,.12,'sine',.38*v,36,.17)}
+function bark(){nburst(.09,.4,850,'bandpass');tone(480,.08,'square',.05,300);nburst(.08,.35,800,'bandpass',.16);tone(450,.07,'square',.04,280,.16)}
+function boom(v){nburst(1.4,.7*v,260,'lowpass',0,.6)}
+function blip(){tone(950,.04,'square',.035);tone(1350,.05,'square',.03,0,.06)}
+
+/* ================= messages ================= */
+var MQ=[],MC=null,radioEl=$('radio');
+function msg(t,d){MQ.push({t:t,d:d||5})}
+function updMsg(dt){
+  if(!MC&&MQ.length){MC=MQ.shift();MC.e=0;blip()}
+  if(MC){MC.e+=dt;var n=Math.min(MC.t.length,Math.floor(MC.e*34));radioEl.textContent=MC.t.slice(0,n);radioEl.classList.add('show');
+    var hold=MQ.length?Math.min(MC.d,2.6):MC.d;if(MC.e>hold+MC.t.length/34){MC=null;radioEl.classList.remove('show')}}
+}
+function clearMsg(){MQ=[];MC=null;radioEl.classList.remove('show')}
+
+/* ================= actors ================= */
+function mkS(x,y,cx,cy,r,kind){return {x:x,y:y,cx:cx,cy:cy,r:r,kind:kind||'irgc',dir:rnd(0,6.28),st:'patrol',tx:x,ty:y,tm:0,pause:0,ph:Math.random()*6,spd:kind==='tribe'?24:27,pinned:false,leave:false,sees:0,gone:false}}
+function inv(s,x,y,tm){if(s.pinned||s.leave)return;s.st='inv';s.tx=clamp(x,15,WW-15);s.ty=clamp(y,15,WH-15);s.tm=tm||5}
+function pickPatrol(s){
+  if(S.bias&&Math.random()<S.bias&&dist(s.x,s.y,P.x,P.y)<650){s.tx=clamp(P.x+rnd(-240,240),20,WW-20);s.ty=clamp(P.y+rnd(-240,240),20,WH-20)}
+  else{var a=Math.random()*6.283,r=Math.sqrt(Math.random())*s.r;s.tx=clamp(s.cx+Math.cos(a)*r,20,WW-20);s.ty=clamp(s.cy+Math.sin(a)*r,20,WH-20)}
+  s.st='patrol';s.df=false;s.pause=rnd(.6,2.8);
+}
+function updS(s,dt){
+  if(s.pinned){s.dir+=Math.sin(S.t*1.7+s.ph)*dt*.6;return}
+  if(s.dog&&s.dog.st!=='idle'){var dg=s.dog;s.tx=dg.x-Math.cos(dg.a)*20;s.ty=dg.y-Math.sin(dg.a)*20;s.st='inv';s.tm=2}
+  var sp=s.leave?44:s.spd*(s.st==='inv'?1.5:1),dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);
+  if(d>5){var st=Math.min(d,sp*dt);s.x+=dx/d*st;s.y+=dy/d*st;s.dir=angTo(s.dir,Math.atan2(dy,dx)+Math.sin(S.t*1.3+s.ph)*.5,dt*3.2)}
+  else if(s.leave)s.gone=true;
+  else if(s.st==='inv'){s.tm-=dt;s.dir+=dt*1.8*(s.ph>3?1:-1);if(s.tm<=0)pickPatrol(s)}
+  else{s.pause-=dt;s.dir+=Math.sin(S.t*.9+s.ph)*dt*1.4;if(s.pause<=0)pickPatrol(s)}
+}
+function alertNear(x,y,r){if(S.alertT>0)return;S.alertT=2;SR.forEach(function(s){if(dist(s.x,s.y,x,y)<r)inv(s,x+rnd(-25,25),y+rnd(-25,25),5)})}
+function mkDog(){var h=mkS(SEAT.x+18,SEAT.y+175,SEAT.x,SEAT.y,260,'irgc');var d={x:SEAT.x,y:SEAT.y+160,a:-1.57,st:'seek',i:0,tm:0,bk:0,h:h};h.dog=d;SR.push(h);DOGS.push(d)}
+function wetRun(i){var n=0;while(i+n<TRAIL.length&&TRAIL[i+n].w)n++;return n}
+function updDog(d,dt){
+  var sp=41,tx,ty;
+  if(d.st==='seek'){tx=SEAT.x;ty=SEAT.y;if(dist(d.x,d.y,tx,ty)<8){d.st='track';d.i=0}}
+  else if(d.st==='track'){
+    if(d.i<TRAIL.length){var p=TRAIL[d.i];tx=p.x;ty=p.y;if(dist(d.x,d.y,tx,ty)<7){if(p.w&&wetRun(d.i)>=4){d.st='lost';d.tm=14;d.lx=p.x;d.ly=p.y;d.wx=p.x;d.wy=p.y;msg('警犬在溪水里失去了你的气味。',4)}else d.i++}}
+    else{tx=P.x;ty=P.y}
+  }else if(d.st==='lost'){sp=22;d.tm-=dt;if(dist(d.x,d.y,d.wx,d.wy)<6){d.wx=d.lx+rnd(-90,90);d.wy=d.ly+rnd(-90,90)}tx=d.wx;ty=d.wy;
+    if(d.tm<=0){d.st='idle';d.h.dog=null;pickPatrol(d.h)}}
+  else{tx=d.h.x+12;ty=d.h.y+8;sp=30}
+  var dx=tx-d.x,dy=ty-d.y,dd=Math.hypot(dx,dy);if(dd>1){var st=Math.min(dd,sp*dt);d.x+=dx/dd*st;d.y+=dy/dd*st;d.a=Math.atan2(dy,dx)}
+  var dp=dist(d.x,d.y,P.x,P.y);d.bk-=dt;
+  if(dp<(d.st==='idle'||d.st==='lost'?32:46)){S.Dadd+=1.15;alertNear(d.x,d.y,340);if(d.bk<=0){d.bk=.55;bark()}}
+  else if(d.st==='track'&&dp<380&&d.bk<=0){d.bk=2.4;bark()}
+}
+function mkDrone(cx,cy){return {x:cx+170,y:cy,cx:cx,cy:cy,tcx:cx,tcy:cy,a:0,R:170,sr:72,rt:15}}
+function updDrone(dt){var d=DRONE;d.rt-=dt;if(d.rt<=0){d.rt=16;d.tcx=clamp(P.x+rnd(-260,260),100,WW-100);d.tcy=clamp(P.y+rnd(-260,260),100,WH-100)}
+  d.cx=lerp(d.cx,d.tcx,1-Math.exp(-.25*dt));d.cy=lerp(d.cy,d.tcy,1-Math.exp(-.25*dt));d.a+=dt*.33;d.x=d.cx+Math.cos(d.a)*d.R;d.y=d.cy+Math.sin(d.a)*d.R*.8;
+  var dd=dist(d.x,d.y,P.x,P.y);
+  if(dd<d.sr){var f=P.crev?0:P.cover?(P.moving?.45:0):(P.moving?1.1:.5);S.Dadd+=f*.6;if(f>0&&!S.droneMsg){S.droneMsg=true;msg('无人机热成像扫过来了——别动！躲进树丛或岩石后面。',4)}}
+  if(AC&&droneGain)droneGain.gain.value=muted?0:clamp(1-dd/520,0,1)*.045;
+}
+function triggerDF(){
+  var err=(1-S.heat)*240+40,px=clamp(P.x+rnd(-err,err),20,WW-20),py=clamp(P.y+rnd(-err,err),20,WH-20);
+  var list=SR.filter(function(s){return !s.pinned&&!s.leave}).sort(function(a,b){return dist(a.x,a.y,px,py)-dist(b.x,b.y,px,py)});
+  for(var i=0;i<Math.min(2,list.length);i++){inv(list[i],px+rnd(-30,30),py+rnd(-30,30),6);list[i].df=true}
+  if(DRONE){DRONE.tcx=px;DRONE.tcy=py;DRONE.rt=18}
+  S.dfFlash=1.6;if(!S.flags.df){S.flags.df=true;msg('⚠ 对方测到了你的信号方向！搜捕队正朝这边过来。少按、短按。',5)}
+}
+
+/* ================= phases ================= */
+function nearestVil(x,y){var b=VIL[0];VIL.forEach(function(v){if(dist(x,y,v.x,v.y)<dist(x,y,b.x,b.y))b=v});return b}
+function setupPhase(n){
+  S.phase=n;S.chap='wso';S.mode='play';S.pt=0;S.D=0;S.heat=0;S.burst=0;S.dfT=0;S.landed=false;S.flags={};S.doneT=0;S.fade=1;S.droneMsg=false;S.alertT=0;S.gT=0;
+  SR=[];DOGS=[];DRONE=null;HELO=null;CMD=[];TRAIL=[];EV=[];TRC=[];PULSE=[];BOOMS=[];PS=[];clearMsg();P.crouch=false;uiCrouch();beaconHeld=false;
+  if(n===1){
+    P.x=SEAT.x+6;P.y=SEAT.y-16;S.fix=0;S.bias=.2;S.heliVol=.32;
+    var v=nearestVil(SEAT.x,SEAT.y);
+    SR.push(mkS(430,760,430,760,230,'tribe'),mkS(470,820,430,760,230,'tribe'),mkS(360,1300,420,1320,200,'tribe'),mkS(560,540,600,540,170,'irgc'),mkS(900,560,900,560,180,'irgc'));
+    EV=[[.3,function(){msg('黄昏。头痛欲裂——轻度脑震荡。远处的旋翼声越来越远……那是来接飞行员的直升机。没人知道你在哪。',6)}],
+      [6.5,function(){msg('伊朗国家电视台正在呼吁部落民众协助搜捕，悬赏活捉美军飞行员。',5)}],
+      [12,function(){msg('先离开降落点，往北边山脊的高处走。蹲伏更难被发现；躲进树丛不动，他们就看不见你。',6)}],
+      [S.L.seen?5:15,function(){var a=mkS(v.x,v.y-20,SEAT.x,SEAT.y,250,'tribe'),b=mkS(v.x+20,v.y,SEAT.x,SEAT.y,250,'irgc');inv(a,SEAT.x,SEAT.y,8);inv(b,SEAT.x+30,SEAT.y+20,8);SR.push(a,b);
+        if(S.L.seen)msg('村民看见了你的降落伞——有人正朝降落点赶来！',4)}],
+      [24,function(){var cx=(WRECK.x+SEAT.x)/2,cy=(WRECK.y+SEAT.y)/2-160;SR.push(mkS(WRECK.x,WRECK.y,cx,cy,300,'irgc'),mkS(WRECK.x-20,WRECK.y+10,cx,cy,300,'irgc'))}],
+      [45,function(){mkDog();msg('狗叫声！他们带着警犬找到了你的弹射座椅，正顺着气味追来。沿着溪流蹚水走一段，可以切断气味。',7);bark()}],
+      [74,function(){DRONE=mkDrone(clamp(P.x+rnd(-200,200),150,WW-150),clamp(P.y-160,150,WH-150));msg('头顶传来嗡嗡声——无人机在用热成像搜索。',5)}]];
+  }else if(n===2){
+    P.x=CREV.x;P.y=CREV.y;S.fix=S.fix1;S.bias=.12;S.heliVol=0;
+    SR.push(mkS(500,520,500,520,180,'irgc'),mkS(950,470,950,470,200,'irgc'),mkS(720,660,720,650,220,'irgc'),
+      mkS(600,420,640,420,150,'tribe'),mkS(850,380,820,400,150,'tribe'),mkS(380,360,400,360,200,'tribe'),mkS(1110,700,1100,700,200,'tribe'));
+    DRONE=mkDrone(720,640);
+    EV=[[.3,function(){msg('4月4日，白天。山脊上到处是搜捕的人。留在岩缝里不动，他们就看不见你。',6)}],
+      [6.5,function(){msg('按住【信标】发送位置。每次只按一两秒——按得越久，越容易被对方测出方向。',7)}]];
+  }else{
+    P.x=CREV.x;P.y=CREV.y;S.bias=.1;S.eta=60;S.heliVol=0;
+    SR.push(mkS(880,450,880,450,110,'irgc'),mkS(1220,660,1210,650,130,'irgc'),mkS(560,520,560,520,170,'tribe'),mkS(780,720,780,720,200,'tribe'),
+      mkS(380,900,720,460,160,'irgc'),mkS(1080,900,720,460,160,'tribe'));
+    inv(SR[4],CREV.x-22,CREV.y+30,7);inv(SR[5],CREV.x+30,CREV.y+24,7);
+    DRONE=mkDrone(880,580);
+    EV=[[.3,function(){msg('4月4日深夜。营救机群已进入伊朗领空。',4)}],
+      [4.5,function(){msg('前往东侧鞍部的着陆区（绿色标记）。直升机 60 秒后抵达——到之前别被发现。',6)}],
+      [8.5,function(){msg('两支搜捕队正从山下朝岩缝摸过来——该走了。',4)}],
+      [S.eta-14,function(){S.heliIn=true}],
+      [S.eta,function(){HELO={x:LZ.x-700,y:LZ.y+560,st:'in',rot:0,a:0,sc:1};msg('直升机进场！',3)}]];
+  }
+  showGame(true);
+}
+function phaseCard(n){
+  showGame(false);S.mode='trans';beaconHeld=false;
+  if(n===2)card('<div class="story"><h1><small>NIGHT ONE</small>第一夜</h1><p>你挤进岩缝，一夜无眠。</p><p>寒风从石缝里灌进来。山下时不时传来狗叫和人声，手电光在山坡上晃来晃去，又慢慢散开。</p><p>天亮了。你得让营救部队知道你在哪——但对方也在听。</p></div>'+
+    '<div class="row"><button class="go" data-act="p2">天亮了</button></div>');
+  else card('<div class="story"><h1><small>DAY TWO</small>第二夜</h1><p>信号确认了。</p><p>天黑之后，营救机群将深入伊朗。你只需要做一件事：在他们落地时，活着出现在着陆区。</p></div>'+
+    '<div class="row"><button class="go" data-act="p3">出发</button></div>');
+}
+
+/* ================= main update ================= */
+function updPlay(dt){
+  S.pt+=dt;S.playT+=dt;S.alertT-=dt;S.dfFlash=Math.max(0,S.dfFlash-dt);
+  for(var i=0;i<EV.length;i++)if(EV[i]&&S.pt>=EV[i][0]){var f=EV[i][1];EV[i]=null;f()}
+  /* player */
+  var ix=jx,iy=jy;
+  if(keys.ArrowLeft||keys.KeyA)ix=-1;if(keys.ArrowRight||keys.KeyD)ix=1;if(keys.ArrowUp||keys.KeyW)iy=-1;if(keys.ArrowDown||keys.KeyS)iy=1;
+  var m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;m=1}
+  P.moving=m>.15;P.wet=polyD(STREAM,P.x,P.y)<16;
+  if(P.moving){var sp=44*P.inj*(P.crouch?.5:1)*m,st=sp*dt,nx=P.x+ix*st,ny=P.y+iy*st,g=(heightAt(nx,ny)-heightAt(P.x,P.y))/(st+1e-6);
+    sp*=clamp(1-g*220,.5,1.2);if(P.wet)sp*=.75;P.x=clamp(P.x+ix*sp*dt,8,WW-8);P.y=clamp(P.y+iy*sp*dt,8,WH-8);P.dir=Math.atan2(iy,ix)}
+  P.cover=!!coverAt(P.x,P.y);P.crev=dist(P.x,P.y,CREV.x,CREV.y)<14;
+  if(S.phase===1){var lt=TRAIL[TRAIL.length-1];if(!lt||dist(lt.x,lt.y,P.x,P.y)>14)TRAIL.push({x:P.x,y:P.y,w:P.wet})}
+  /* beacon */
+  var tx=beaconHeld&&S.mode==='play';
+  $('bBeacon').classList.toggle('tx',tx);
+  if(tx){
+    if(S.burst===0){S.bursts++}
+    S.burst+=dt;var e=clamp((heightAt(P.x,P.y)-.45)/.45,.12,1);
+    if(S.phase<3){var cap=S.phase===1?.5:1;if(S.fix<cap)S.fix=Math.min(cap,S.fix+dt/12*e);
+      else if(S.phase===1&&!S.flags.cap){S.flags.cap=true;msg('地形遮挡，信号断断续续——到更高的地方再试。',4)}}
+    S.heat=Math.min(1,S.heat+dt*(.035+.075*S.burst));
+    S.dfT-=dt;if(S.heat>.3&&S.dfT<=0){S.dfT=2.5;triggerDF()}
+    if(!PULSE.length||PULSE[PULSE.length-1].t>.35){PULSE.push({t:0});tone(1450,.05,'sine',.06)}
+  }else S.burst=0;
+  S.heat=Math.max(0,S.heat-dt*.03);
+  PULSE.forEach(function(p){p.t+=dt});PULSE=PULSE.filter(function(p){return p.t<1.2});
+  /* actors */
+  S.Dadd=0;
+  SR.forEach(function(s){updS(s,dt)});SR=SR.filter(function(s){return !s.gone});
+  DOGS.forEach(function(d){updDog(d,dt)});
+  if(DRONE)updDrone(dt);else if(AC&&droneGain)droneGain.gain.value=0;
+  updHelo(dt);
+  /* detection */
+  var vp=visP(),f=P.moving?(P.crouch?.55:1):.32,sight=0;
+  if(P.crev)f=P.moving?.35:0;else if(P.cover)f=P.moving?.3:0;
+  SR.forEach(function(s){
+    s.sees=0;if(s.pinned||s.leave)return;
+    var dx=P.x-s.x,dy=P.y-s.y,d=Math.hypot(dx,dy),v=0;
+    if(d<vp.r&&Math.abs(angd(Math.atan2(dy,dx),s.dir))<vp.h)v=f*Math.pow(1-d/vp.r,.6)*1.7;
+    if(d<30&&P.moving&&!P.crouch)v+=.9;
+    if(P.crev){if(s.df&&s.st==='inv'&&d<26)v+=.6}else if(P.cover&&!P.moving&&d<13)v+=.4;
+    s.sees=v;if(v>0){sight+=v;if(S.D>.2)inv(s,P.x,P.y,5)}
+  });
+  var add=sight*.75+S.Dadd;
+  if(add>0)S.D+=add*dt;else S.D=Math.max(0,S.D-.16*dt);
+  if(S.D>.7)alertNear(P.x,P.y,300);
+  if(S.landed)S.D=Math.min(S.D,.95);
+  S.maxD=Math.max(S.maxD,Math.min(1,S.D));
+  if(S.D>=1){fail(S.Dadd>1?'警犬找到了你。':'你被搜捕队发现了。');return}
+  /* objectives */
+  if(S.phase===1&&dist(P.x,P.y,CREV.x,CREV.y)<16){S.fix1=Math.min(S.fix,.5);phaseCard(2);return}
+  if(S.phase===2){
+    if(S.fix>=.3&&!S.flags.g){S.flags.g=true;msg('你敲出一条只有三个词的短讯：「God is good.」',5)}
+    if(S.fix>=.6&&!S.flags.dec){S.flags.dec=true;msg('情报部门在伊朗散布消息：第二名机组人员「已经获救」。部分搜捕队开始撤离……',7);
+      SR.forEach(function(s,k){if(k%2===0&&dist(s.x,s.y,P.x,P.y)>60){s.leave=true;s.tx=s.x<700?-150:WW+150;s.ty=s.y+500}})}
+    if(S.fix>=1&&!S.flags.done){S.flags.done=true;S.doneT=4.5;msg('营救部队：信号确认——不是陷阱。坚持住，今晚来接你。',5)}
+    if(S.flags.done){S.doneT-=dt;if(S.doneT<=0){phaseCard(3);return}}
+  }
+  /* audio */
+  S.hbT-=dt;S.beat=Math.max(0,S.beat-dt*3);
+  if(S.D>.12&&S.hbT<=0){S.hbT=1-.55*S.D;S.beat=1;if(!muted)heartbeat(.4+S.D*.6)}
+}
+function visP(){var k=nightK();return {r:lerp(175,140,k),h:lerp(.6,.42,k)}}
+function nightK(){if(S.mode==='menu')return 1;if(S.mode==='chute'||S.mode==='black')return 0;if(S.phase===1)return clamp(S.pt/50,0,1);if(S.phase===2)return 0;return 1}
+function updHelo(dt){
+  if(S.phase!==3)return;
+  if(S.heliIn&&!HELO)S.heliVol=Math.min(.3,S.heliVol+dt*.03);
+  if(!HELO)return;
+  var h=HELO;h.rot+=dt*30;
+  S.heliVol=clamp(.5-dist(h.x,h.y,P.x,P.y)/1600,.12,.5);
+  if(h.st==='in'){var dx=LZ.x-h.x,dy=LZ.y-h.y,d=Math.hypot(dx,dy);h.a=Math.atan2(dy,dx);var sp=Math.min(130,d*1.2+12);
+    if(d>3){h.x+=dx/d*sp*dt;h.y+=dy/d*sp*dt}else{h.st='land';S.landed=true;S.gT=50;
+      SR.forEach(function(s){if(dist(s.x,s.y,LZ.x,LZ.y)<420){s.pinned=true}});
+      for(var i=0;i<4;i++){var a=i*1.57+.6;CMD.push({x:LZ.x,y:LZ.y,tx:LZ.x+Math.cos(a)*45,ty:LZ.y+Math.sin(a)*40,a:a})}
+      msg('直升机落地！特战队员下机警戒，空中火力压住了四周——冲过去！',5);boom(.5)}}
+  else if(h.st==='land'){
+    S.gT-=dt;
+    CMD.forEach(function(c){c.x=lerp(c.x,c.tx,1-Math.exp(-2*dt));c.y=lerp(c.y,c.ty,1-Math.exp(-2*dt));c.a+=Math.sin(S.t*.7+c.tx)*dt*.6});
+    S.trT=(S.trT||0)-dt;var pin=SR.filter(function(s){return s.pinned});
+    if(S.trT<=0&&pin.length){S.trT=.22;var s=pin[(Math.random()*pin.length)|0],tx=s.x+rnd(-45,45),ty=s.y+rnd(-45,45);TRC.push({x1:tx-260,y1:ty-420,x2:tx,y2:ty,t:0});nburst(.08,.18,1200,'bandpass')}
+    if(Math.random()<dt*.35){BOOMS.push({x:LZ.x+rnd(-500,300),y:LZ.y+rnd(650,900),t:0});boom(.35);if(!S.flags.cv){S.flags.cv=true;msg('远处山路上，赶来的车队遭到空袭。',4)}}
+    if(dist(P.x,P.y,h.x,h.y)<28){S.mode='lift';S.t=0;showGame(false);clearMsg();msg('「抓到你了，上校。」',3);return}
+    if(S.gT<=0){fail('直升机在着陆区停留太久，被迫撤离。');return}
+  }
+  TRC.forEach(function(t){t.t+=dt});TRC=TRC.filter(function(t){return t.t<.3});
+}
+function fail(why){if(['play','heli','a10','strip'].indexOf(S.mode)<0)return;S.failFrom=S.mode;S.mode='failwait';S.t=0;S.failWhy=why;beaconHeld=false;showGame(false);tone(220,.5,'sawtooth',.08,110);S.retries++}
+function updChute(dt){
+  var ix=jx,iy=jy;if(keys.ArrowLeft||keys.KeyA)ix=-1;if(keys.ArrowRight||keys.KeyD)ix=1;if(keys.ArrowUp||keys.KeyW)iy=-1;if(keys.ArrowDown||keys.KeyS)iy=1;
+  P.x=clamp(P.x+(ix*26+6)*dt,60,WW-60);P.y=clamp(P.y+(iy*26+12)*dt,60,WH-60);
+  PILOT.x-=11*dt;PILOT.y+=7*dt;
+  if(S.t>=14)land();
+}
+function land(){
+  SEAT.x=P.x;SEAT.y=P.y;var v=nearestVil(P.x,P.y),vd=dist(P.x,P.y,v.x,v.y);
+  S.L.seen=vd<260||dist(P.x,P.y,WRECK.x,WRECK.y)<170;
+  var g=Math.hypot(heightAt(P.x+6,P.y)-heightAt(P.x-6,P.y),heightAt(P.x,P.y+6)-heightAt(P.x,P.y-6))/12;S.L.steep=g>.0024;if(S.L.steep)P.inj*=.92;
+  S.mode='black';showGame(false);boom(.3);
+  var html='<div class="story"><h1><small>APRIL 3 · 扎格罗斯山区</small>落地</h1><p>你重重摔在山坡上，眼前一黑。</p>';
+  if(S.L.seen)html+='<p>失去意识前，你看到山下有人抬头，指着天上的降落伞。</p>';
+  if(S.L.steep)html+='<p>落点是陡坡，左脚踝扭伤了。</p>';
+  html+='<p>……</p></div><div class="row"><button class="go" data-act="toHeli">与此同时……</button></div>';
+  card(html);
+}
+function update(dt){
+  S.t+=dt;S.flash=Math.max(0,S.flash-dt*1.5);
+  if(/play|lift|failwait|trans|heli|a10/.test(S.mode)||S.mode==='strip'&&ST&&ST.st!=='boom')S.fade=Math.max(0,S.fade-dt*1.1);
+  updMsg(dt);
+  if(S.mode==='menu'){S.menuT+=dt}
+  else if(S.mode==='eject'){
+    if(S.t>2&&S.t<3.6&&Math.floor(S.t*4)!==Math.floor((S.t-dt)*4))tone(880,.12,'square',.06);
+    if(S.t>=3.6&&S.t-dt<3.6){boom(1);S.flash=.9}
+    if(S.t>3.6&&!S.ejected&&Math.floor(S.t*3)!==Math.floor((S.t-dt)*3))tone(660,.15,'square',.05);
+    if(S.t>4.3&&!S.ejected)$('bEject').classList.remove('hide');
+    if(S.t>12&&!S.ejected)doEject();
+    if(S.ejected&&S.t-S.ejT>.8)startChute();
+  }else if(S.mode==='chute'){updChute(dt)}
+  else if(S.mode==='play'){updPlay(dt)}
+  else if(S.mode==='heli'){updHeli(dt)}else if(S.mode==='a10'){updA10(dt)}else if(S.mode==='strip'){updStrip(dt)}
+  else if(S.mode==='failwait'){SR.forEach(function(s){if(!s.pinned){s.tx=P.x;s.ty=P.y;s.st='inv';s.tm=5;updS(s,dt)}});if(S.t>1.5&&$('ov').classList.contains('hide'))failCard()}
+  else if(S.mode==='lift'){if(HELO){HELO.sc=1+S.t*.35;HELO.rot+=dt*30;HELO.x+=Math.cos(HELO.a+3.14)*S.t*40*dt;HELO.y-=S.t*25*dt}S.heliVol=Math.max(0,.5-S.t*.12);if(S.t>2.4)S.fade=Math.min(1,(S.t-2.4)/1.2);if(S.t>3.8)stripIntro()}
+  /* smoke at wreck */
+  if((S.mode==='chute'||S.mode==='heli'||S.mode==='play'&&S.phase===1)&&Math.random()<dt*9)PS.push({x:WRECK.x+rnd(-14,14),y:WRECK.y+rnd(-10,10),t:0,l:rnd(5,8),r:rnd(6,10)});
+  PS.forEach(function(p){p.t+=dt;p.x+=dt*9;p.y-=dt*6});PS=PS.filter(function(p){return p.t<p.l});
+  BOOMS.forEach(function(b){b.t+=dt});BOOMS=BOOMS.filter(function(b){return b.t<1.6});
+  /* helicopter rotor sound */
+  if(AC&&S.heliVol>.01&&!muted){S.thT-=dt;if(S.thT<=0){S.thT=1/14;nburst(.05,S.heliVol*.5,150,'lowpass')}}
+  if(S.phase===1&&S.mode==='play')S.heliVol=Math.max(0,S.heliVol-dt*.035);
+  if(AC&&windGain)windGain.gain.value=muted?0:(S.mode==='a10'?.2:S.mode==='chute'?.14:S.mode==='eject'?(S.t>3.6?.2:.05):S.mode==='play'?.035:.02);
+}
+
+/* ================= eject ================= */
+var SMK=[];
+function startEject(){S.mode='eject';S.t=0;S.ejected=false;SMK=[];P.inj=1;S.playT=0;S.maxD=0;S.bursts=0;S.retries=0;showGame(false)}
+function doEject(){if(S.ejected)return;S.ejected=true;S.ejT=S.t;S.react=Math.max(0,S.t-4.3);S.flash=1;$('bEject').classList.add('hide');nburst(.6,.6,2000,'highpass');boom(.4);
+  P.inj=S.react<1.5?1:S.react<3.5?.93:.86}
+function startChute(){S.mode='chute';S.t=0;P.x=700;P.y=1450;PILOT.x=420;PILOT.y=1400;S.phase=0;showGame(false);$('stick').classList.remove('hide');
+  clearMsg();msg(S.react<1.5?'弹射成功。主伞张开——拖动摇杆操纵降落伞，避开村庄。':'你终于拉动了手柄……主伞张开。拖动摇杆，避开村庄。',5)}
+function drawEject(){
+  var t=S.t,hit=t>3.6,ej=S.ejected,shk=hit&&!ej?(t<4.6?11:5):0;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(W/2+rnd(-shk,shk),H/2+rnd(-shk,shk));
+  var roll=hit?(t-3.6)*1.25:Math.sin(t*.8)*.04,hy=hit?Math.sin((t-3.6)*1.3)*H*.28:H*.05,R=Math.hypot(W,H);
+  ctx.save();ctx.rotate(roll);
+  var g=ctx.createLinearGradient(0,-R,0,hy);g.addColorStop(0,'#2d5e9a');g.addColorStop(1,'#d9cfb0');ctx.fillStyle=g;ctx.fillRect(-R,-R,2*R,R+hy);
+  g=ctx.createLinearGradient(0,hy,0,R);g.addColorStop(0,'#8a7a5c');g.addColorStop(1,'#3e3a2a');ctx.fillStyle=g;ctx.fillRect(-R,hy,2*R,R);
+  ctx.fillStyle='#6f6553';ctx.beginPath();ctx.moveTo(-R,hy);for(var i=0;i<=40;i++){var x=-R+i*R/20;ctx.lineTo(x,hy-(Math.sin(i*1.7)*.5+.6)*H*.06-(i%3)*6)}ctx.lineTo(R,hy);ctx.closePath();ctx.fill();
+  ctx.restore();
+  if(t>1.8&&t<3.6){var k=(t-1.8)/1.8,mx=lerp(-W*.45,0,k*k),my=lerp(H*.4,H*.05,k*k);ctx.fillStyle='rgba(255,240,200,.9)';ctx.beginPath();ctx.arc(mx,my,2+k*k*10,0,6.3);ctx.fill();
+    ctx.strokeStyle='rgba(230,230,230,.5)';ctx.lineWidth=3+k*4;ctx.beginPath();ctx.moveTo(-W*.55,H*.5);ctx.quadraticCurveTo(-W*.3,H*.42,mx,my);ctx.stroke()}
+  if(t>2.3&&t<3.5)for(i=0;i<10;i++){var ft=(t-2.3)*2+i*.13;ctx.fillStyle='rgba(255,250,220,'+clamp(1-ft*.3,0,1)+')';ctx.beginPath();ctx.arc(Math.sin(i*2.1)*W*.2*ft*.4,H*.2+ft*H*.12,3,0,6.3);ctx.fill()}
+  ctx.restore();
+  /* smoke & fire */
+  if(hit){if(Math.random()<.6)SMK.push({x:rnd(0,W),y:H+20,r:rnd(30,90),t:0});
+    SMK.forEach(function(s){s.t+=1/60;s.y-=2.4;s.x+=Math.sin(s.t*3)*1.2});SMK=SMK.filter(function(s){return s.t<5});
+    var fg=ctx.createRadialGradient(W*.85,H,10,W*.85,H,H*.8);fg.addColorStop(0,'rgba(255,140,40,.55)');fg.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);
+    SMK.forEach(function(s){ctx.fillStyle='rgba(40,38,36,'+clamp(.5-s.t*.08,0,.5)+')';ctx.beginPath();ctx.arc(s.x,s.y,s.r+s.t*20,0,6.3);ctx.fill()})}
+  /* cockpit frame */
+  ctx.fillStyle='#0c0e10';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,H*.74);ctx.quadraticCurveTo(W*.5,H*.62,W,H*.74);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#121518';ctx.lineWidth=Math.max(10,W*.016);ctx.beginPath();ctx.moveTo(W*.18,0);ctx.quadraticCurveTo(W*.1,H*.4,W*.06,H*.78);ctx.moveTo(W*.82,0);ctx.quadraticCurveTo(W*.9,H*.4,W*.94,H*.78);ctx.stroke();
+  for(i=0;i<5;i++){var px=W*(.3+i*.1),py=H*.8;ctx.fillStyle=hit&&i%2?'rgba(255,60,40,'+(Math.sin(t*14+i)>0?.9:.25)+')':'rgba(110,220,140,.55)';ctx.fillRect(px-W*.035,py,W*.07,H*.09)}
+  if(t>2&&!ej&&Math.sin(t*14)>0){ctx.fillStyle='rgba(255,0,0,.16)';ctx.fillRect(0,0,W,H)}
+  /* text */
+  ctx.textAlign='center';
+  function T(s,y,sz,col){ctx.font='700 '+sz+'px -apple-system,"PingFang SC",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.strokeText(s,W/2,y);ctx.fillStyle=col;ctx.fillText(s,W/2,y)}
+  if(t<2){T('2026年4月3日 · 伊朗西南部上空',H*.2,15,'#e8f1f8');T('F-15E「打击鹰」 · 呼号 DUDE 44',H*.2+24,13,'#ffd66b');T('你是后座的武器系统官',H*.2+46,13,'#c7d6e2')}
+  else if(t<3.6){if(Math.sin(t*16)>0)T('⚠ 导弹逼近！',H*.22,26,'#ff4a3a')}
+  else if(!ej){T('被击中！飞机失控',H*.18,22,'#ffb36b');if(t>4.3)T('拉弹射手柄！',H*.18+32,26,'#ff4a3a')}
+}
+
+/* ================= shared helpers ================= */
+function c130(x,y,a,sc,col){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sc,sc);ctx.fillStyle=col;
+  ctx.fillRect(-36,-5,72,10);ctx.fillRect(-4,-44,12,88);ctx.fillRect(26,-15,8,30);
+  ctx.fillStyle='rgba(0,0,0,.35)';[-32,-18,18,32].forEach(function(e){ctx.fillRect(-10,e-2.5,8,5)});ctx.restore()}
+function wrap(s,mw){var out=[],cur='';for(var i=0;i<s.length;i++){var c=cur+s[i];if(ctx.measureText(c).width>mw){out.push(cur);cur=s[i]}else cur=c}if(cur)out.push(cur);return out}
+function inputXY(){var ix=jx,iy=jy;if(keys.ArrowLeft||keys.KeyA)ix=-1;if(keys.ArrowRight||keys.KeyD)ix=1;if(keys.ArrowUp||keys.KeyW)iy=-1;if(keys.ArrowDown||keys.KeyS)iy=1;
+  var m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}return [ix,iy]}
+function runEV(){for(var i=0;i<EV.length;i++)if(EV[i]&&S.pt>=EV[i][0]){var f=EV[i][1];EV[i]=null;f()}}
+function resetWorld(){SR=[];DOGS=[];DRONE=null;HELO=null;CMD=[];TRAIL=[];EV=[];TRC=[];PULSE=[];BOOMS=[];PS=[];S.flags={};clearMsg();beaconHeld=false;S.D=0;S.heat=0;S.landed=false}
+function chip(title,sub,extra,extraCol){ctx.fillStyle='rgba(4,10,14,.62)';ctx.fillRect(8,8,Math.min(250,W*.52),44);txt(title,16,26,'#e8b33a',12);txt(sub,16,44,'#c7d6e2',11);
+  if(extra)txt(extra,16,70,extraCol||'#7dff9a',13)}
+function panel(items){var bw=118,bx=W-bw-18;ctx.fillStyle='rgba(4,10,14,.62)';ctx.fillRect(bx-8,8,bw+18,8+items.length*22);
+  items.forEach(function(it,i){bar(bx,8+i*22,bw,it[0],it[1],it[2],it[3])})}
+function drawObj(x,y,lab,col){col=col||'#7dff9a';W2S(x,y);
+  if(O.x>20&&O.x<W-20&&O.y>70&&O.y<H-20){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(O.x,O.y-11);ctx.lineTo(O.x+11,O.y);ctx.lineTo(O.x,O.y+11);ctx.lineTo(O.x-11,O.y);ctx.closePath();ctx.stroke();txt(lab,O.x,O.y-16,col,11,'center')}
+  else{var cx=W/2,cy=H/2,a=Math.atan2(O.y-cy,O.x-cx),r=Math.min(W,H)*.4,px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle=col;
+    ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(-7,-8);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.restore();txt(lab,px,py+22,col,11,'center')}}
+function hm(base,rate){var m=Math.floor(base+S.pt*rate)%1440;return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
+function redVig(v){if(v<=.04)return;var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);vg.addColorStop(0,'rgba(160,0,0,0)');vg.addColorStop(1,'rgba(190,0,0,'+clamp(v*.55,0,.7)+')');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
+
+/* ================= chapter 1: daylight pilot rescue (HH-60W) ================= */
+var HL=null,FP=[],HTR=[],SANDY=[],PUFF=[],TK=null;
+function tankPos(){var a=TK.a,x=TK.cx+Math.cos(a)*TK.R,y=TK.cy+Math.sin(a)*TK.R*.62,x2=TK.cx+Math.cos(a+.02)*TK.R,y2=TK.cy+Math.sin(a+.02)*TK.R*.62;
+  TK.x=x;TK.y=y;TK.h=Math.atan2(y2-y,x2-x);var c=Math.cos(TK.h),sn=Math.sin(TK.h);TK.dx=x-c*42+sn*20;TK.dy=y-sn*42-c*20}
+function startHeli(){
+  resetWorld();S.mode='heli';S.chap='heli';S.t=0;S.pt=0;S.fade=1;controls('heli');
+  HL={x:1350,y:1975,vx:0,vy:0,a:-2.4,rot:0,dmg:0,hoist:0,got:false,hov:false,sh:0,wx:1390,wy:1995,wa:-2.4,fuel:.36,fed:false,ct:false};
+  TK={a:.6,cx:1030,cy:1730,R:240,x:0,y:0,h:0,dx:0,dy:0};tankPos();
+  S.sCh=2;S.sRc=0;HTR=[];SANDY=[];PUFF=[];S.heliVol=.45;
+  FP=[[250,1700],[400,1560],[150,1380],[440,1320],[300,1210],[540,1690],[110,1620],[600,1480],[380,1840],[760,1580],[690,1850],[880,1460],[560,1960]].map(function(p){return {x:p[0],y:p[1],r:250,sup:0,on:false,ct:rnd(.6,1.6),seen:false}});
+  EV=[[.3,function(){msg('4月3日，白天。21 架飞机的营救机群低空进入伊朗——你是 HH-60W「Jolly」的机长，A-10「Sandy」在头顶护航。',6)}],
+    [6.5,function(){msg('油不够打个来回。先找到 HC-130J「King」，飞到它左翼后方的加油锥位置，跟住它。',7)}]];
+}
+function updHeli(dt){
+  S.pt+=dt;S.playT+=dt;runEV();
+  var h=HL,iv=inputXY(),acc=80*dt;
+  h.vx+=clamp(iv[0]*100-h.vx,-acc,acc);h.vy+=clamp(iv[1]*100-h.vy,-acc,acc);
+  TK.a+=dt*55/TK.R;tankPos();h.fuel-=dt/70;
+  if(!h.fed){h.ct=dist(h.x,h.y,TK.dx,TK.dy)<24;if(h.ct){h.fuel=Math.min(1,h.fuel+dt*.17);if(!S.flags.ct){S.flags.ct=true;msg('对接上了——跟住它，别撞上去。',3)}}
+    if(h.fuel>=1){h.fed=true;h.ct=false;msg('加满了。Dude 44 Alpha 已用电台报告位置——向西飞，跟着绿色标记。',5);EV.push([S.pt+6,function(){msg('飞得越快越难被打中；悬停吊运最危险——先让 Sandy 把周围的地面火力压下去。',5)}])}}
+  if(h.fuel<=0){fail('燃油耗尽，直升机被迫降落。');return}
+  h.x=clamp(h.x+h.vx*dt,10,WW-10);h.y=clamp(h.y+h.vy*dt,10,WH-10);
+  var sp=Math.hypot(h.vx,h.vy);if(sp>8)h.a=angTo(h.a,Math.atan2(h.vy,h.vx),dt*3);h.rot+=dt*30;h.sh=Math.max(0,h.sh-dt*2);
+  var bx=h.x-Math.cos(h.a)*70+Math.cos(h.a+1.57)*30,by=h.y-Math.sin(h.a)*70+Math.sin(h.a+1.57)*30;
+  h.wx=lerp(h.wx,bx,1-Math.exp(-1.6*dt));h.wy=lerp(h.wy,by,1-Math.exp(-1.6*dt));h.wa=angTo(h.wa,h.a,dt*2);
+  if(S.sCh<2){S.sRc+=dt;if(S.sRc>=7){S.sRc=0;S.sCh++}}
+  FP.forEach(function(f){f.sup=Math.max(0,f.sup-dt);var d=dist(f.x,f.y,h.x,h.y);
+    if(f.sup>0||d>f.r*(h.got?1.25:1)){f.on=false;return}
+    if(!f.on){f.on=true;f.seen=true;if(!S.flags.fp){S.flags.fp=true;msg('地面火力！按【呼叫 Sandy】，让 A-10 压制最近的火力点。',5)}}
+    f.ct-=dt;if(f.ct<=0){f.ct=h.got?rnd(.8,1.5):rnd(1.1,2.1);fireBurst(f,d,sp)}});
+  HTR.forEach(function(t){t.t+=dt;if(!t.done&&t.t>=t.dl+.22){t.done=true;if(t.hit){h.dmg+=rnd(1.8,3.2);h.sh=1;tone(300,.05,'square',.07,160);PUFF.push({x:t.x2,y:t.y2,t:0,c:1})}}});
+  HTR=HTR.filter(function(t){return t.t<t.dl+.5});
+  SANDY.forEach(function(r){updSandy(r,dt)});SANDY=SANDY.filter(function(r){return r.t<2.6});
+  PUFF.forEach(function(p){p.t+=dt});PUFF=PUFF.filter(function(p){return p.t<1.3});
+  if(!h.got){
+    var dp=dist(h.x,h.y,PILOT.x,PILOT.y);h.hov=dp<26&&sp<20;
+    if(h.hov){h.hoist=Math.min(1,h.hoist+dt/5);if(!S.flags.hv){S.flags.hv=true;msg('稳住悬停——伞降救援员正把飞行员吊上来。',4)}}
+    if(h.hoist>=1){h.got=true;h.hov=false;msg('飞行员上机了！向东南撤离——周围所有拿枪的人都在朝你们开火！',5)}
+    if(dp<560&&Math.random()<dt*10)PS.push({x:PILOT.x+rnd(-4,4),y:PILOT.y+rnd(-4,4),t:0,l:rnd(3,5),r:rnd(4,7),o:1});
+  }else if(h.x>WW-45||h.y>WH-45&&h.x>900){heliDone();return}
+  if(h.dmg>25&&!S.flags.hit){S.flags.hit=true;msg('机身中弹！机组有人受伤——还能飞，继续！',4)}
+  S.maxD=Math.max(S.maxD,Math.min(1,h.dmg/100));
+  if(h.dmg>=100){fail('直升机受损过重，被迫返航。');return}
+  S.heliVol=.45;
+}
+function fireBurst(f,d,sp){
+  var p=clamp(.55-sp/280-d/800,.1,.6)*(HL.hov?1.5:1);
+  for(var i=0;i<5;i++){var hit=Math.random()<p*.45,mr=hit?rnd(0,6):rnd(14,46),a=Math.random()*6.28;
+    HTR.push({x1:f.x+rnd(-5,5),y1:f.y+rnd(-5,5),x2:HL.x+HL.vx*.22+Math.cos(a)*mr,y2:HL.y+HL.vy*.22+Math.sin(a)*mr,t:0,dl:i*.08,hit:hit,done:false})}
+  f.flash=.5;nburst(.05,.14,1500,'bandpass');nburst(.05,.12,1500,'bandpass',.12);nburst(.05,.1,1500,'bandpass',.24);
+}
+function callSandy(){
+  if(S.mode!=='heli')return;
+  if(S.sCh<=0){msg('Sandy 正在重新进场，稍等。',2);return}
+  var best=null,bs=1e9;FP.forEach(function(f){if(f.sup>0)return;var d=dist(f.x,f.y,HL.x,HL.y),sc=f.on?d:d+220;if(d<430&&sc<bs){bs=sc;best=f}});
+  if(!best){msg('Sandy：附近没看到火力点。',2);return}
+  S.sCh--;SANDY.push({f:best,t:0,a:Math.random()*6.28,hit:false,snd:false});best.seen=true;msg('「Sandy，请求压制！」——「收到，进场。」',2);
+}
+function updSandy(r,dt){
+  r.t+=dt;
+  if(r.t>.75&&r.t<1.05&&Math.random()<dt*70){var k=(r.t-.75)/.3;PUFF.push({x:r.f.x-Math.cos(r.a)*lerp(110,0,k)+rnd(-9,9),y:r.f.y-Math.sin(r.a)*lerp(110,0,k)+rnd(-9,9),t:0,c:0})}
+  if(r.t>=.75&&!r.snd){r.snd=true;for(var i=0;i<16;i++)nburst(.03,.24,520,'lowpass',i*.017)}
+  if(r.t>=1.05&&!r.hit){r.hit=true;r.f.sup=26;r.f.on=false;if(!S.flags.sp){S.flags.sp=true;msg('Sandy：压制完毕，那个火力点暂时哑了。',3)}}
+}
+function heliDone(){
+  S.mode='trans';controls('none');S.heliVol=.15;
+  card('<div class="story"><h1><small>APRIL 3 · 撤离途中</small>飞行员救回来了</h1><p>Dude 44 Alpha 躺在机舱里，伤得不轻，但还活着。</p>'+
+    '<p>耳机里突然传来护航 A-10 的声音：「我中弹了……左发着火，液压在掉。」</p><p>它飞不回基地了。离得最近的友方领空——科威特。</p></div>'+
+    '<div class="row"><button class="go" data-act="a10">接管 A-10</button></div>');
+}
+function drawHeliW(x,y,a,rot,sc,col){ctx.save();ctx.translate(x+8,y+11);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,0,13*sc,5*sc,0,0,6.3);ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=col||'#4a5148';ctx.beginPath();ctx.ellipse(0,0,12*sc,4.6*sc,0,0,6.3);ctx.fill();
+  ctx.fillRect(-25*sc,-1.1*sc,15*sc,2.2*sc);ctx.fillRect(-27*sc,-4.5*sc,2.4*sc,9*sc);ctx.fillStyle='rgba(25,35,45,.8)';ctx.beginPath();ctx.ellipse(7*sc,0,3.6*sc,3*sc,0,0,6.3);ctx.fill();
+  ctx.fillStyle='rgba(210,215,205,.14)';circ(ctx,0,0,20*sc);ctx.strokeStyle='rgba(25,25,25,.55)';ctx.lineWidth=1.5;
+  for(var i=0;i<4;i++){var ra=rot+i*1.57;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ra)*20*sc,Math.sin(ra)*20*sc);ctx.stroke()}ctx.restore()}
+function drawA10W(x,y,a){ctx.save();ctx.translate(x+14,y+18);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-14,-2,28,4);ctx.fillRect(-2,-17,7,34);ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#6e757c';ctx.fillRect(-14,-2,28,4);ctx.fillRect(-2,-17,7,34);ctx.fillStyle='#5d636a';ctx.fillRect(-9,-5.5,6,3.4);ctx.fillRect(-9,2.1,6,3.4);
+  ctx.fillRect(-15,-7,3.5,14);ctx.fillStyle='#2a3440';ctx.fillRect(8,-1.2,3,2.4);ctx.restore()}
+function drawHeliWorld(){
+  var h=HL;
+  FP.forEach(function(f){if(!f.seen)return;
+    if(f.sup>0){ctx.fillStyle='rgba(160,140,110,.4)';circ(ctx,f.x,f.y,17);ctx.strokeStyle='rgba(60,50,40,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(f.x-6,f.y-6);ctx.lineTo(f.x+6,f.y+6);ctx.moveTo(f.x+6,f.y-6);ctx.lineTo(f.x-6,f.y+6);ctx.stroke();return}
+    for(var j=0;j<3;j++){var px=f.x+Math.cos(j*2.1)*7,py=f.y+Math.sin(j*2.1)*6;ctx.fillStyle='rgba(0,0,0,.3)';circ(ctx,px+1.2,py+1.2,3.4);ctx.fillStyle='#3e3a2c';circ(ctx,px,py,3.4);
+      if(f.on&&(f.flash||0)>0&&Math.random()<.5){ctx.fillStyle='#ffe28a';circ(ctx,px+rnd(-3,3),py+rnd(-3,3),2.8)}}
+    f.flash=Math.max(0,(f.flash||0)-1/60)});
+  PS.forEach(function(p){var k=p.t/p.l;ctx.fillStyle=p.o?'rgba(255,120,30,'+(.55*(1-k))+')':'rgba(40,38,36,'+(.45*(1-k))+')';circ(ctx,p.x,p.y,p.r+k*(p.o?18:26))});
+  if(!h.got){var lift=h.hov?h.hoist:0;ctx.fillStyle='rgba(225,215,195,.85)';ctx.beginPath();ctx.ellipse(PILOT.x+16,PILOT.y+6,15,7,.4,0,6.3);ctx.fill();
+    if(h.hov){ctx.strokeStyle='rgba(30,30,30,.8)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(lerp(PILOT.x,h.x,lift),lerp(PILOT.y,h.y,lift));ctx.stroke()}
+    person(lerp(PILOT.x,h.x,lift),lerp(PILOT.y,h.y,lift),-1.57,'#7d8a62')}
+  PUFF.forEach(function(p){var k=p.t/1.3;if(p.c){ctx.fillStyle='rgba(255,230,150,'+(1-k*3)+')';circ(ctx,p.x,p.y,2+k*4)}else{ctx.fillStyle='rgba(150,125,90,'+(.6*(1-k))+')';circ(ctx,p.x,p.y,4+k*14)}});
+  ctx.save();ctx.translate(TK.x+16,TK.y+22);ctx.rotate(TK.h);ctx.fillStyle='rgba(0,0,0,.16)';ctx.fillRect(-20,-3,40,6);ctx.fillRect(-2,-24,7,48);ctx.restore();
+  ctx.strokeStyle='rgba(40,40,40,.7)';ctx.lineWidth=1;var lw=[TK.x+Math.sin(TK.h)*18-Math.cos(TK.h)*2,TK.y-Math.cos(TK.h)*18-Math.sin(TK.h)*2];ctx.beginPath();ctx.moveTo(lw[0],lw[1]);ctx.lineTo(TK.dx,TK.dy);ctx.stroke();
+  ctx.fillStyle=h.fed?'#555':'#e8e2d0';circ(ctx,TK.dx,TK.dy,2.6);
+  c130(TK.x,TK.y,TK.h,.55,'#7d858c');
+  if(h.ct){ctx.strokeStyle='rgba(30,30,30,.9)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(h.x+Math.cos(h.a)*14,h.y+Math.sin(h.a)*14);ctx.lineTo(TK.dx,TK.dy);ctx.stroke()}
+  drawHeliW(h.wx,h.wy,h.wa,h.rot+.6,1,'#535a50');
+  drawHeliW(h.x+rnd(-h.sh,h.sh),h.y+rnd(-h.sh,h.sh),h.a,h.rot,1);
+  ctx.lineCap='round';HTR.forEach(function(t){if(t.t<t.dl)return;var q=clamp((t.t-t.dl)/.22,0,1),q0=Math.max(0,q-.4);
+    ctx.strokeStyle='rgba(255,205,120,'+(q<1?.95:.95*(1-(t.t-t.dl-.22)/.28))+')';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(lerp(t.x1,t.x2,q0),lerp(t.y1,t.y2,q0));ctx.lineTo(lerp(t.x1,t.x2,q),lerp(t.y1,t.y2,q));ctx.stroke()});ctx.lineCap='butt';
+  SANDY.forEach(function(r){var s=(r.t-1.05)*430;drawA10W(r.f.x+Math.cos(r.a)*s,r.f.y+Math.sin(r.a)*s,r.a)});
+}
+function drawHeliHUD(){
+  var h=HL,sp=Math.hypot(h.vx,h.vy);
+  chip('第一章 · 白昼 · 营救飞行员','4月3日 '+hm(11*60+40,.5)+'　HH-60W「Jolly」');
+  panel([['机体损伤',h.dmg/100,'#ff5a4a'],['燃油',h.fuel,h.fuel<.2?'#ff5a4a':'#7fd0ff',h.fuel<.2],['吊运进度',h.hoist,'#7dff9a'],['Sandy ×'+S.sCh,S.sCh>=2?1:S.sRc/7,'#ffd66b']]);
+  if(!h.fed){drawObj(TK.dx,TK.dy,h.ct?'受油中 '+Math.round(h.fuel*100)+'%':'HC-130J 加油锥','#7fd0ff')}
+  else if(!h.got)drawObj(PILOT.x,PILOT.y,'Dude 44 Alpha '+Math.round(dist(h.x,h.y,PILOT.x,PILOT.y)*2)+'m');
+  else drawObj(WW-30,WH-30,'撤离方向（东南）','#ffd66b');
+  FP.forEach(function(f){if(!f.on)return;W2S(f.x,f.y);if(O.x>=0&&O.x<=W&&O.y>=0&&O.y<=H){txt('!',O.x,O.y-14,'#ff4a3a',16,'center');return}
+    var a=Math.atan2(O.y-H/2,O.x-W/2),ex=clamp(O.x,14,W-14),ey=clamp(O.y,14,H-14);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='rgba(255,90,60,.9)';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore()});
+  if(h.hov)txt('吊运中 '+Math.round(h.hoist*100)+'%　保持悬停',W/2,H*.3,'#7dff9a',16,'center');
+  else if(!h.got&&dist(h.x,h.y,PILOT.x,PILOT.y)<70)txt('减速，悬停到飞行员正上方',W/2,H*.3,'#ffd66b',14,'center');
+  txt('速度 '+Math.round(sp*1.6)+' km/h'+(h.got?'　· 飞行员已上机':''),W/2,H-14,'#e8f1f8',12,'center');
+  redVig(h.sh*.5+h.dmg/250);
+}
+
+/* ================= interlude: the damaged A-10 ================= */
+var A={};
+function startA10(){S.mode='a10';S.chap='a10';S.t=0;S.pt=0;S.fade=1;clearMsg();controls('a10');SMK=[];S.heliVol=0;
+  A={roll:-.15,pitch:0,alt:4200,dist:140,n:0,bias:-.3,over:0,fire:false,hyd:false,done:false,ej:false,ejT:0};
+  msg('Sandy：我中弹了！左发起火、液压在掉——得把它飞进科威特。用摇杆把机翼拉平。',6)}
+function updA10(dt){
+  S.pt+=dt;S.playT+=dt;
+  if(A.ej){if(S.t-A.ejT>.9)a10Card();return}
+  var iv=inputXY();
+  if(!A.done){A.n=clamp(A.n+rnd(-1,1)*dt*1.4,-.45,.45);A.dist=Math.max(0,A.dist-dt*140/45)}
+  A.roll+=(A.bias+A.n+iv[0]*1.6)*dt;
+  A.pitch=clamp(A.pitch+(-iv[1]*.4-.05)*dt,-.35,.3);
+  A.alt+=(Math.sin(A.pitch)*200-Math.abs(Math.sin(A.roll))*160-12)*dt;
+  if(S.t>13&&!A.fire){A.fire=true;msg('左发火警！火势在蔓延。',3);boom(.5);S.flash=.3}
+  if(S.t>27&&!A.hyd){A.hyd=true;A.bias=-.5;msg('液压系统 B 也失效了，飞机越来越往左歪……',4)}
+  A.over=Math.abs(A.roll)>1.3?A.over+dt:Math.max(0,A.over-dt);
+  if(A.over>1.2){fail('A-10 失控，进入螺旋。');return}
+  if(A.alt<=200){fail('高度太低，A-10 坠毁。');return}
+  if(A.dist<=0&&!A.done){A.done=true;msg('已进入科威特空域——这架飞机降落不了。弹射！',5);$('bEject').classList.remove('hide')}
+  if(A.fire&&Math.random()<.5)SMK.push({x:rnd(-40,W*.25),y:rnd(H*.3,H*.9),r:rnd(20,60),t:0});
+  SMK.forEach(function(s){s.t+=dt;s.x-=dt*260;s.y-=dt*40});SMK=SMK.filter(function(s){return s.t<2.5});
+}
+function a10Eject(){if(S.mode!=='a10'||!A.done||A.ej)return;A.ej=true;A.ejT=S.t;S.flash=1;$('bEject').classList.add('hide');nburst(.6,.6,2000,'highpass');boom(.4)}
+function a10Card(){S.mode='trans';controls('none');
+  card('<div class="story"><h1><small>KUWAIT · 傍晚</small>A-10 飞行员获救</h1><p>降落伞在科威特的沙漠上空打开。救援队很快找到了他。</p>'+
+    '<p>白天的营救结束了：前座的飞行员救回来了。</p><p>可后座的武器系统官——你——还躺在扎格罗斯的山坡上。没有人知道你在哪。</p></div>'+
+    '<div class="row"><button class="go" data-act="p1">睁开眼睛</button></div>')}
+function drawA10Scene(){
+  var t=S.t,shk=(A.fire?2.6:1.2)+(A.hyd?1.2:0),R=Math.hypot(W,H),hy=A.pitch*H*1.3;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(W/2+rnd(-shk,shk),H/2+rnd(-shk,shk));ctx.rotate(-A.roll);
+  var g=ctx.createLinearGradient(0,-R,0,hy);g.addColorStop(0,'#3f6ea8');g.addColorStop(1,'#e6d8b4');ctx.fillStyle=g;ctx.fillRect(-R,-R,2*R,R+hy);
+  g=ctx.createLinearGradient(0,hy,0,R);g.addColorStop(0,'#c2a874');g.addColorStop(1,'#6d5a3c');ctx.fillStyle=g;ctx.fillRect(-R,hy,2*R,R);
+  if(A.dist<70){ctx.fillStyle='rgba(70,130,160,'+clamp((70-A.dist)/50,0,.8)+')';ctx.fillRect(R*.05,hy,R,H*.025)}
+  ctx.strokeStyle='rgba(140,255,170,.55)';ctx.lineWidth=1.5;for(var i=-2;i<=2;i++){if(!i)continue;var y=hy-i*H*.18;ctx.beginPath();ctx.moveTo(-W*.12,y);ctx.lineTo(-W*.04,y);ctx.moveTo(W*.04,y);ctx.lineTo(W*.12,y);ctx.stroke()}
+  ctx.strokeStyle='rgba(140,255,170,.8)';ctx.beginPath();ctx.moveTo(-W*.3,hy);ctx.lineTo(W*.3,hy);ctx.stroke();
+  ctx.restore();
+  if(A.fire){var fg=ctx.createRadialGradient(0,H*.75,10,0,H*.75,H*.75);fg.addColorStop(0,'rgba(255,130,40,.5)');fg.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=fg;ctx.fillRect(0,0,W,H)}
+  SMK.forEach(function(s){ctx.fillStyle='rgba(35,32,30,'+clamp(.55-s.t*.2,0,.55)+')';circ(ctx,s.x,s.y,s.r+s.t*30)});
+  ctx.fillStyle='#101214';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,H*.8);ctx.quadraticCurveTo(W*.5,H*.7,W,H*.8);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#15181b';ctx.lineWidth=Math.max(8,W*.012);ctx.beginPath();ctx.moveTo(W*.12,0);ctx.lineTo(W*.05,H*.82);ctx.moveTo(W*.88,0);ctx.lineTo(W*.95,H*.82);ctx.stroke();
+  ctx.strokeStyle='#d8ff7a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(W/2-34,H/2);ctx.lineTo(W/2-12,H/2);ctx.lineTo(W/2-6,H/2+8);ctx.lineTo(W/2,H/2);ctx.lineTo(W/2+6,H/2+8);ctx.lineTo(W/2+12,H/2);ctx.lineTo(W/2+34,H/2);ctx.stroke();
+  var ar=Math.min(W,H)*.32,cy=H*.12+ar;ctx.strokeStyle='rgba(216,255,122,.7)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(W/2,cy,ar,-Math.PI/2-1,-Math.PI/2+1);ctx.stroke();
+  [-60,-30,0,30,60].forEach(function(d){var a=-Math.PI/2+d*Math.PI/180;ctx.beginPath();ctx.moveTo(W/2+Math.cos(a)*ar,cy+Math.sin(a)*ar);ctx.lineTo(W/2+Math.cos(a)*(ar-8),cy+Math.sin(a)*(ar-8));ctx.stroke()});
+  var pa=-Math.PI/2+clamp(-A.roll,-1.05,1.05);ctx.fillStyle=Math.abs(A.roll)>.9?'#ff4a3a':'#d8ff7a';ctx.beginPath();ctx.moveTo(W/2+Math.cos(pa)*(ar-2),cy+Math.sin(pa)*(ar-2));
+  ctx.lineTo(W/2+Math.cos(pa-.04)*(ar-16),cy+Math.sin(pa-.04)*(ar-16));ctx.lineTo(W/2+Math.cos(pa+.04)*(ar-16),cy+Math.sin(pa+.04)*(ar-16));ctx.closePath();ctx.fill();
+  txt('坡度 '+Math.round(A.roll*57.3)+'°',W/2,H*.12-4,Math.abs(A.roll)>.9?'#ff4a3a':'#d8ff7a',12,'center');
+  chip('插曲 · 受伤的 A-10','4月3日 '+hm(16*60+5,.4)+'　呼号 Sandy');
+  panel([['距科威特 '+Math.ceil(A.dist)+'km',1-A.dist/140,'#7dff9a'],['高度 '+Math.max(0,Math.round(A.alt))+'m',clamp(A.alt/4500,0,1),A.alt<1200?'#ff5a4a':'#7fd0ff']]);
+  var wy=H*.86;if(A.fire&&Math.sin(t*12)>0){ctx.fillStyle='#d02a20';ctx.fillRect(W/2-150,wy,92,22);txt('L ENG FIRE',W/2-104,wy+15,'#fff',11,'center')}
+  if(A.hyd){ctx.fillStyle='#c98a10';ctx.fillRect(W/2-46,wy,92,22);txt('HYD PRESS',W/2,wy+15,'#1a1405',11,'center')}
+  if(Math.sin(t*6)>0){ctx.fillStyle='#c98a10';ctx.fillRect(W/2+58,wy,92,22);txt('CAUTION',W/2+104,wy+15,'#1a1405',11,'center')}
+  if(!A.done&&Math.abs(A.roll)>.3)txt(A.roll<0?'向右压杆 ▶▶':'◀◀ 向左压杆',W/2,H*.68,'#ffd66b',20,'center');
+  if(A.alt<1500&&!A.done&&Math.sin(t*8)>0)txt('PULL UP — 往上拉杆',W/2,H*.38,'#ff4a3a',16,'center');
+  redVig(clamp(Math.abs(A.roll)-.6,0,1)*1.2+(A.alt<1200?.4:0));
+}
+
+/* ================= chapter 5: the improvised airstrip ================= */
+var ST=null;
+var SROADS=[[[-40,40],[150,80],[290,152]],[[1040,50],[860,100],[715,160]],[[-40,600],[160,545],[305,472]],[[1040,600],[870,530],[700,474]],[[520,-40],[545,60],[520,140]],[[470,660],[455,570],[485,490]]];
+function roadLen(p){var L=0;for(var i=1;i<p.length;i++)L+=dist(p[i-1][0],p[i-1][1],p[i][0],p[i][1]);return L}
+function roadAt(p,s){for(var i=1;i<p.length;i++){var l=dist(p[i-1][0],p[i-1][1],p[i][0],p[i][1]);if(s<=l||i===p.length-1){var k=clamp(s/l,0,1);return [lerp(p[i-1][0],p[i][0],k),lerp(p[i-1][1],p[i][1],k),Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0])]}s-=l}}
+function stripIntro(){S.mode='trans';controls('none');S.heliVol=0;
+  card('<div class="story"><h1><small>APRIL 5 · 凌晨</small>第五章 · 临时跑道</h1><p>直升机把上校送到伊斯法罕省南部一条废弃的农用跑道，换乘固定翼飞机回家。</p>'+
+    '<p>然后，两架 MC-130J 出了故障，飞不起来了。</p><p>你现在是负责守住跑道的地面指挥。大约 100 名特战队员、一个重伤的上校，都在等替换飞机。</p></div>'+
+    '<div class="row"><button class="go" data-act="strip">守住跑道</button></div>')}
+function startStrip(){
+  resetWorld();S.mode='strip';S.chap='strip';S.t=0;S.pt=0;S.fade=1;controls('strip');S.heliVol=0;
+  ST={cv:[],thr:0,ch:2,rc:0,jam:0,jcd:0,spawn:8,eta:80,st:'hold',pl:null,bt:0,booms:[],bombs:[],wr:[],dots:[],k:1,ox:0,oy:0,to:false,c1:false,c2:false};
+  for(var i=0;i<56;i++){var a=Math.random()*6.283;ST.dots.push({x:500+Math.cos(a)*rnd(90,300),y:315+Math.sin(a)*rnd(45,110),ph:Math.random()*6})}
+  $('bStrike').innerHTML='空袭<br><small>×2</small>';
+  EV=[[.3,function(){msg('4月5日凌晨 · 伊斯法罕省南部。两架 MC-130J 趴在跑道边动不了，替换飞机还要等。',6)}],
+    [6.5,function(){msg('点击车队（或按【空袭】）呼叫空中打击；【电子干扰】能让所有车队暂时慢下来。别让车队冲进虚线警戒圈。',7)}]];
+}
+function strikeCv(c){if(!c||!c.alive||c.tg)return false;c.tg=true;ST.bombs.push({c:c,t:0});return true}
+function stripStrike(target){
+  if(S.mode!=='strip')return;
+  if(ST.st==='destroy'){destroyC130();return}
+  if(ST.st!=='hold')return;
+  if(ST.ch<=0){msg('打击机正在重新进场，稍等。',2);return}
+  var c=target;if(!c){var best=-1;ST.cv.forEach(function(v){if(v.alive&&!v.tg&&v.s/v.L>best){best=v.s/v.L;c=v}})}
+  if(!c){msg('暂时没有可打击的车队。',2);return}
+  if(strikeCv(c)){ST.ch--;$('bStrike').innerHTML='空袭<br><small>×'+ST.ch+'</small>'}
+}
+function jam(){if(S.mode!=='strip'||ST.st!=='hold'||ST.jcd>0)return;ST.jam=6;ST.jcd=16;msg('电子干扰开启——对方的通讯和导航全乱了，车队放慢了。',3);tone(300,.6,'sawtooth',.05,900)}
+function destroyC130(){if(ST.st!=='destroy')return;ST.st='boom';ST.bt=0;controls('none');
+  [[360,382],[560,388]].forEach(function(p,i){setTimeout(function(){ST.booms.push({x:p[0],y:p[1],t:0,big:1});boom(1)},i*700)});msg('两架 MC-130J 被摧毁。',3)}
+function updStrip(dt){
+  S.pt+=dt;S.playT+=dt;runEV();
+  if(ST.ch<2){ST.rc+=dt;if(ST.rc>=6){ST.rc=0;ST.ch++;$('bStrike').innerHTML='空袭<br><small>×'+ST.ch+'</small>'}}
+  ST.jam=Math.max(0,ST.jam-dt);ST.jcd=Math.max(0,ST.jcd-dt);
+  var jt=ST.jcd>0?'干扰<br><small>'+Math.ceil(ST.jcd)+'s</small>':'电子<br>干扰';if($('bJam').innerHTML!==jt)$('bJam').innerHTML=jt;$('bJam').classList.toggle('on',ST.jam>0);
+  if(ST.st==='hold'){
+    ST.spawn-=dt;if(ST.spawn<=0){ST.spawn=Math.max(3.8,8-S.pt*.055);var r=SROADS[(Math.random()*SROADS.length)|0];ST.cv.push({r:r,L:roadLen(r),s:0,sp:rnd(26,34),alive:true,tg:false});
+      if(!ST.c1){ST.c1=true;msg('第一支车队出现了！',2)}}
+    ST.cv.forEach(function(c){if(!c.alive)return;c.s+=c.sp*(ST.jam>0?.35:1)*dt;if(c.s>=c.L){c.alive=false;ST.thr+=34;boom(.25);msg('一支车队冲进了警戒圈！',3)}});
+    if(ST.thr>=100){fail('车队冲到了跑道边，跑道失守。');return}
+    if(S.pt>=ST.eta){ST.st='land';ST.pl={x:1150,t:0};msg('替换飞机进场！空中火力清扫剩余车队。',4);ST.cv.forEach(function(c){strikeCv(c)});controls('none')}
+  }else if(ST.st==='land'){ST.pl.t+=dt;var q=clamp(ST.pl.t/3.5,0,1);ST.pl.x=lerp(1150,640,1-Math.pow(1-q,2));if(q>=1){ST.st='board';ST.bt=0;msg('所有人登机——把上校抬上去。',3)}}
+  else if(ST.st==='board'){ST.bt+=dt;if(ST.bt>4.2){ST.st='destroy';controls('strip');$('bJam').classList.add('hide');$('bStrike').innerHTML='摧毁<br><small>故障飞机</small>';msg('不能把 MC-130J 留给对方——下令摧毁。',6)}}
+  else if(ST.st==='boom'){ST.bt+=dt;if(ST.bt>2.4&&!ST.to){ST.to=true;msg('起飞。目的地：科威特。',3)}if(ST.bt>2.4)ST.pl.x-=Math.pow(ST.bt-2.4,1.6)*140*dt;
+    if(ST.bt>6.4)S.fade=Math.min(1,(ST.bt-6.4)/1.2);if(ST.bt>7.8){debrief();return}}
+  ST.bombs.forEach(function(b){b.t+=dt;if(b.t>=1&&!b.done){b.done=true;var p=roadAt(b.c.r,b.c.s);b.c.alive=false;ST.wr.push({x:p[0],y:p[1],ph:Math.random()*6});ST.booms.push({x:p[0],y:p[1],t:0});boom(.6)}});
+  ST.bombs=ST.bombs.filter(function(b){return b.t<1.2});ST.booms.forEach(function(b){b.t+=dt});ST.booms=ST.booms.filter(function(b){return b.t<(b.big?60:1.6)});
+  S.maxD=Math.max(S.maxD,ST.thr/100);
+}
+function drawStrip(){
+  var t=S.pt,k=Math.min(W/1000,H/620),ox=(W-1000*k)/2,oy=(H-620*k)/2,i;ST.k=k;ST.ox=ox;ST.oy=oy;
+  ctx.fillStyle='#020804';ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(ox,oy);ctx.scale(k,k);
+  var g=ctx.createRadialGradient(500,310,40,500,310,640);g.addColorStop(0,'#173a1c');g.addColorStop(1,'#051007');ctx.fillStyle=g;ctx.fillRect(-300,-200,1600,1020);
+  ctx.strokeStyle='rgba(130,220,140,.16)';ctx.lineWidth=7;ctx.lineCap='round';SROADS.forEach(function(r){ctx.beginPath();r.forEach(function(p,j){j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.stroke()});ctx.lineCap='butt';
+  ctx.setLineDash([10,8]);ctx.strokeStyle='rgba(255,120,90,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(500,315,300,180,0,0,6.3);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#2a4a2c';ctx.fillRect(60,293,880,44);ctx.strokeStyle='rgba(150,255,170,.22)';ctx.lineWidth=1.5;ctx.strokeRect(60,293,880,44);
+  for(i=80;i<930;i+=40){ctx.fillStyle='rgba(170,255,190,.16)';ctx.fillRect(i,314,18,2)}
+  [[360,382,.25],[560,388,-.2]].forEach(function(p){var dead=ST.booms.some(function(b){return b.big&&dist(b.x,b.y,p[0],p[1])<5});c130(p[0],p[1],p[2],1,dead?'#13241a':'#4f8556')});
+  if(ST.pl)c130(ST.pl.x,315,3.14,1.08,'#86d88f');
+  ST.dots.forEach(function(d){if(ST.st==='boom'||ST.st==='destroy')return;var x=d.x,y=d.y;if(ST.st==='board'){var q=clamp(ST.bt/3.6,0,1);x=lerp(d.x,ST.pl.x,q);y=lerp(d.y,315,q)}
+    ctx.fillStyle='rgba(170,255,185,.9)';ctx.fillRect(x-1.5+Math.sin(t*1.3+d.ph)*.8,y-1.5,3,3)});
+  ST.wr.forEach(function(w){var fl=.5+.3*Math.sin(t*9+w.ph);var fg=ctx.createRadialGradient(w.x,w.y,1,w.x,w.y,22);fg.addColorStop(0,'rgba(220,255,200,'+fl+')');fg.addColorStop(1,'rgba(120,255,140,0)');ctx.fillStyle=fg;circ(ctx,w.x,w.y,22)});
+  ST.cv.forEach(function(c){if(!c.alive)return;var near=c.s/c.L>.7;for(var j=0;j<3;j++){var p=roadAt(c.r,Math.max(0,c.s-j*15));ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(p[2]);
+      if(j===0){var hg=ctx.createRadialGradient(6,0,1,40,0,46);hg.addColorStop(0,'rgba(230,255,220,.55)');hg.addColorStop(1,'rgba(200,255,200,0)');ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(48,-14);ctx.lineTo(48,14);ctx.closePath();ctx.fill()}
+      ctx.fillStyle=near?'#ffd0b8':'#c8ffd0';ctx.fillRect(-5,-3,10,6);ctx.restore()}
+    var hp=roadAt(c.r,c.s);if(near&&!c.tg){ctx.strokeStyle='rgba(255,110,80,'+(.5+.5*Math.sin(t*10))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hp[0],hp[1],20,0,6.3);ctx.stroke()}
+    if(c.tg){ctx.save();ctx.translate(hp[0],hp[1]);ctx.rotate(t*3);ctx.strokeStyle='#ff5a4a';ctx.lineWidth=2;ctx.strokeRect(-14,-14,28,28);ctx.restore()}});
+  ST.bombs.forEach(function(b){if(b.done)return;var p=roadAt(b.c.r,b.c.s),q=clamp(b.t,0,1);ctx.strokeStyle='rgba(230,255,220,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0]-160*(1-q),p[1]-260*(1-q));ctx.lineTo(p[0]-160*(1-q)+16,p[1]-260*(1-q)+26);ctx.stroke()});
+  ST.booms.forEach(function(b){var dur=b.big?1.2:.8,q=Math.min(1,b.t/dur),r=(b.big?120:55)*Math.sqrt(q);var fg=ctx.createRadialGradient(b.x,b.y,2,b.x,b.y,Math.max(4,r));
+    var a=b.big?(b.t<dur?1:.45+.15*Math.sin(t*14)):(1-q);fg.addColorStop(0,'rgba(235,255,215,'+a+')');fg.addColorStop(1,'rgba(120,255,140,0)');ctx.fillStyle=fg;circ(ctx,b.x,b.y,Math.max(4,b.big&&b.t>dur?90:r))});
+  if(ST.jam>0)for(i=0;i<3;i++){var rr=((t*160+i*130)%420);ctx.strokeStyle='rgba(150,255,200,'+(.35*(1-rr/420))+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(500,315,rr*1.5,rr*.9,0,0,6.3);ctx.stroke()}
+  ctx.restore();
+  for(i=0;i<240;i++){ctx.fillStyle='rgba(140,255,160,'+(Math.random()*.08)+')';ctx.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}
+  var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.8)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  chip('第五章 · 凌晨 · 临时跑道','4月5日 '+hm(80,1.5)+'　NVG 夜视',ST.st==='hold'?'替换飞机 '+Math.max(0,Math.ceil(ST.eta-S.pt))+' 秒':'',ST.st==='hold'?'#7dff9a':'');
+  panel([['威胁',ST.thr/100,'#ff5a4a'],['替换飞机',ST.st==='hold'?S.pt/ST.eta:1,'#7dff9a'],['空袭 ×'+ST.ch,ST.ch>=2?1:ST.rc/6,'#ffd66b']]);
+  redVig(ST.thr/180);
+}
+function stripTap(e){if(S.mode!=='strip'||ST.st!=='hold')return;var x=(e.clientX-ST.ox)/ST.k,y=(e.clientY-ST.oy)/ST.k,best=null,bd=75;
+  ST.cv.forEach(function(c){if(!c.alive||c.tg)return;var p=roadAt(c.r,c.s),d=dist(p[0],p[1],x,y);if(d<bd){bd=d;best=c}});if(best)stripStrike(best)}
+
+/* ================= rendering ================= */
+var O={};
+function W2S(x,y){O.x=(x-S.cx)*S.z+W/2;O.y=(y-S.cy)*S.z+H/2;return O}
+function setCam(x,y,z){S.z=z;var hw=W/2/z,hh=H/2/z;S.cx=WW<2*hw?WW/2:clamp(x,hw,WW-hw);S.cy=WH<2*hh?WH/2:clamp(y,hh,WH-hh)}
+function zPlay(){return clamp(Math.min(W,H)/360,.9,2.4)}
+function drawTerrain(){var z=S.z,x0=S.cx-W/2/z,y0=S.cy-H/2/z,sx=Math.max(0,x0),sy=Math.max(0,y0),ex=Math.min(WW,x0+W/z),ey=Math.min(WH,y0+H/z);
+  if(ex>sx&&ey>sy)ctx.drawImage(TC,sx,sy,ex-sx,ey-sy,(sx-x0)*z,(sy-y0)*z,(ex-sx)*z,(ey-sy)*z)}
+function circ(c,x,y,r){c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
+function person(x,y,dir,col,low){ctx.fillStyle='rgba(0,0,0,.35)';circ(ctx,x+1.5,y+1.5,4.6);ctx.fillStyle=col;circ(ctx,x,y,low?3.6:4.6);
+  ctx.strokeStyle='#15130f';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(dir)*9,y+Math.sin(dir)*9);ctx.stroke()}
+function chuteCanopy(x,y,r,rot){for(var i=0;i<8;i++){ctx.fillStyle=i%2?'#e7dfca':'#c9642c';ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,rot+i*.785,rot+(i+1)*.785);ctx.closePath();ctx.fill()}
+  ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(x,y,r,0,6.3);ctx.stroke()}
+function drawWorld(){
+  var i;if(VM==='heli'){drawHeliWorld();return}
+  if(S.mode==='chute'){
+    VIL.forEach(function(v){ctx.fillStyle='rgba(255,70,50,.1)';circ(ctx,v.x,v.y,260);ctx.setLineDash([10,8]);ctx.strokeStyle='rgba(255,90,70,.6)';ctx.lineWidth=2/S.z;ctx.beginPath();ctx.arc(v.x,v.y,260,0,6.3);ctx.stroke();ctx.setLineDash([])});
+  }
+  if(S.mode!=='chute'&&S.mode!=='menu'&&S.phase>=1){
+    ctx.save();ctx.translate(SEAT.x,SEAT.y);ctx.fillStyle='rgba(225,215,195,.85)';ctx.beginPath();ctx.ellipse(18,8,18,9,.5,0,6.3);ctx.fill();
+    ctx.fillStyle='rgba(200,100,44,.85)';ctx.beginPath();ctx.ellipse(14,6,10,5,.5,0,6.3);ctx.fill();ctx.fillStyle='#2a2c2e';ctx.fillRect(-5,-4,9,8);ctx.restore();
+  }
+  PS.forEach(function(p){var k=p.t/p.l;ctx.fillStyle='rgba(40,38,36,'+(.45*(1-k))+')';circ(ctx,p.x,p.y,p.r+k*26)});
+  if(S.mode==='chute'||S.phase===1&&S.mode!=='menu'){ctx.fillStyle='rgba(255,'+(110+Math.random()*60|0)+',30,.8)';circ(ctx,WRECK.x+rnd(-2,2),WRECK.y,5+Math.random()*3)}
+  DOGS.forEach(function(d){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(1.5,1.5,6,3,0,0,6.3);ctx.fill();
+    ctx.fillStyle='#6a4a2a';ctx.beginPath();ctx.ellipse(0,0,6,3,0,0,6.3);ctx.fill();circ(ctx,6,0,2.6);ctx.strokeStyle='#6a4a2a';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(-10,Math.sin(S.t*12)*2.5);ctx.stroke();ctx.restore()});
+  SR.forEach(function(s){person(s.x,s.y,s.dir,s.kind==='tribe'?'#5c4632':'#3d4530',s.pinned)});
+  if(S.mode==='play'||S.mode==='failwait'||S.mode==='trans'){
+    ctx.globalAlpha=(P.cover||P.crev)&&!P.moving?.55:1;
+    ctx.fillStyle='rgba(0,0,0,.35)';circ(ctx,P.x+1.5,P.y+1.5,5);ctx.fillStyle='#7d8a62';circ(ctx,P.x,P.y,P.crouch?3.8:4.8);
+    ctx.strokeStyle='#f2f6f9';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(P.x,P.y,P.crouch?3.8:4.8,0,6.3);ctx.stroke();
+    ctx.strokeStyle='#f2f6f9';ctx.beginPath();ctx.moveTo(P.x+Math.cos(P.dir)*5,P.y+Math.sin(P.dir)*5);ctx.lineTo(P.x+Math.cos(P.dir)*9,P.y+Math.sin(P.dir)*9);ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+  if(S.mode==='chute'){
+    var alt=Math.max(0,1-S.t/14);
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x+alt*60,P.y+alt*40,14,10,0,0,6.3);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(PILOT.x+alt*60,PILOT.y+alt*40,12,9,0,0,6.3);ctx.fill();
+    chuteCanopy(PILOT.x,PILOT.y,12,S.t*.4);
+    chuteCanopy(P.x,P.y,15+alt*6,S.t*.3);ctx.fillStyle='#2a2f22';circ(ctx,P.x,P.y,3);
+  }
+}
+function nightCol(k){return [lerp(46,3,k)|0,lerp(22,7,k)|0,lerp(30,18,k)|0]}
+function darkA(){if(S.mode==='menu')return .58;if(S.mode==='chute'||S.mode==='black')return 0;if(S.phase===1)return lerp(.36,.8,nightK());if(S.phase===2)return 0;return .84}
+function hole(x,y,r,a){var g=dctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(0,0,0,'+a+')');g.addColorStop(.5,'rgba(0,0,0,'+a*.8+')');g.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=g;dctx.beginPath();dctx.arc(x,y,r,0,6.3);dctx.fill()}
+function cone(c,x,y,dir,half,r,c0,c1){var g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,c0);g.addColorStop(.75,c1);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.moveTo(x,y);c.arc(x,y,r,dir-half,dir+half);c.closePath();c.fill()}
+function drawDark(a,k){
+  var col=nightCol(k),z=S.z;
+  dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,W,H);dctx.fillStyle='rgba('+col[0]+','+col[1]+','+col[2]+','+a+')';dctx.fillRect(0,0,W,H);
+  dctx.globalCompositeOperation='destination-out';
+  if(S.mode!=='menu'&&S.mode!=='lift'){W2S(P.x,P.y);hole(O.x,O.y,(S.phase===3?95:110)*z,.95)}
+  VIL.forEach(function(v){W2S(v.x,v.y);if(O.x>-200&&O.x<W+200&&O.y>-200&&O.y<H+200)hole(O.x,O.y,95*z,.75)});
+  W2S(CAMP.x,CAMP.y);hole(O.x,O.y,40*z,.6);
+  if(S.phase===1){W2S(WRECK.x,WRECK.y);hole(O.x,O.y,(55+Math.random()*6)*z,.8)}
+  var vp=visP(),fk=clamp((k-.25)/.5,0,1);
+  if(fk>0)SR.forEach(function(s){if(s.pinned)return;W2S(s.x,s.y);if(O.x<-300||O.x>W+300||O.y<-300||O.y>H+300)return;cone(dctx,O.x,O.y,s.dir,vp.h,vp.r*1.08*z,'rgba(0,0,0,'+.95*fk+')','rgba(0,0,0,'+.6*fk+')')});
+  BOOMS.forEach(function(b){W2S(b.x,b.y);hole(O.x,O.y,140*z*(1-b.t/1.6),.8)});
+  dctx.globalCompositeOperation='source-over';
+  ctx.drawImage(dk,0,0,W,H);
+  if(fk>0){ctx.globalCompositeOperation='lighter';SR.forEach(function(s){if(s.pinned)return;W2S(s.x,s.y);if(O.x<-300||O.x>W+300||O.y<-300||O.y>H+300)return;
+    cone(ctx,O.x,O.y,s.dir,vp.h,vp.r*1.08*z,'rgba(255,225,160,'+.2*fk+')','rgba(255,210,140,'+.06*fk+')')});ctx.globalCompositeOperation='source-over'}
+}
+function drawOver(){
+  var z=S.z,k=nightK(),vp=visP(),i;
+  if(S.mode!=='menu'&&k<.6){var dk2=1-k/.6;SR.forEach(function(s){if(s.pinned||s.leave)return;W2S(s.x,s.y);if(O.x<-300||O.x>W+300||O.y<-300||O.y>H+300)return;
+    cone(ctx,O.x,O.y,s.dir,vp.h,vp.r*z,'rgba(255,90,60,'+.2*dk2+')','rgba(255,90,60,'+.08*dk2+')')})}
+  if(DRONE&&S.mode!=='menu'){W2S(DRONE.x,DRONE.y);var dx=O.x,dy=O.y;ctx.save();ctx.strokeStyle='rgba(120,255,150,.75)';ctx.lineWidth=1.6;ctx.setLineDash([7,6]);ctx.lineDashOffset=-S.t*20;
+    ctx.beginPath();ctx.arc(dx,dy,DRONE.sr*z,0,6.3);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(120,255,150,.07)';circ(ctx,dx,dy,DRONE.sr*z);
+    ctx.strokeStyle='rgba(120,255,150,.45)';ctx.beginPath();ctx.moveTo(dx,dy);ctx.lineTo(dx+Math.cos(S.t*3)*DRONE.sr*z,dy+Math.sin(S.t*3)*DRONE.sr*z);ctx.stroke();
+    ctx.translate(dx,dy);ctx.rotate(DRONE.a+1.57);ctx.fillStyle='#d8e2e8';ctx.fillRect(-9,-1.2,18,2.4);ctx.fillRect(-1.2,-5,2.4,10);ctx.fillRect(-4,4,8,1.6);ctx.restore();
+    if(Math.sin(S.t*8)>0){ctx.fillStyle='#ff5040';circ(ctx,dx,dy,1.8)}txt('无人机',dx,dy-DRONE.sr*z-4,'rgba(150,255,170,.9)',10,'center')}
+  PULSE.forEach(function(p){W2S(P.x,P.y);ctx.strokeStyle='rgba(120,255,150,'+(1-p.t/1.2)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(O.x,O.y,(8+p.t*70)*z,0,6.3);ctx.stroke()});
+  if(S.phase===3&&S.mode!=='menu'){
+    if(!S.landed&&S.mode==='play'){W2S(LZ.x,LZ.y);ctx.strokeStyle='rgba(120,255,150,.75)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(O.x,O.y,30*z,0,6.3);ctx.stroke();ctx.setLineDash([])}
+    TRC.forEach(function(t){var a=1-t.t/.3,p1=W2S(t.x1,t.y1),x1=p1.x,y1=p1.y,p2=W2S(t.x2,t.y2);ctx.strokeStyle='rgba(255,190,120,'+a+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(lerp(x1,p2.x,t.t/.3*.7),lerp(y1,p2.y,t.t/.3*.7));ctx.lineTo(p2.x,p2.y);ctx.stroke();
+      ctx.fillStyle='rgba(255,230,180,'+a+')';circ(ctx,p2.x,p2.y,3)});
+    CMD.forEach(function(c){W2S(c.x,c.y);ctx.fillStyle='rgba(140,255,170,.85)';circ(ctx,O.x,O.y,3.4*z/1.2);ctx.strokeStyle='rgba(120,255,150,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(O.x,O.y);ctx.lineTo(O.x+Math.cos(c.a)*90*z,O.y+Math.sin(c.a)*90*z);ctx.stroke()});
+    if(HELO){W2S(HELO.x,HELO.y);var hx=O.x,hy=O.y,sc=z*HELO.sc;ctx.save();ctx.translate(hx,hy);
+      if(HELO.st==='land'||S.mode==='lift'){ctx.strokeStyle='rgba(200,190,160,.25)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,(34+Math.sin(S.t*9)*3)*sc,0,6.3);ctx.stroke()}
+      ctx.rotate(HELO.a);ctx.fillStyle='rgba(60,70,62,.95)';ctx.beginPath();ctx.ellipse(0,0,13*sc,5*sc,0,0,6.3);ctx.fill();ctx.fillRect(-26*sc,-1.2*sc,16*sc,2.4*sc);ctx.fillRect(-28*sc,-5*sc,2.5*sc,10*sc);
+      ctx.fillStyle='rgba(170,200,175,.12)';circ(ctx,0,0,21*sc);ctx.strokeStyle='rgba(190,215,195,.55)';ctx.lineWidth=1.5;for(i=0;i<4;i++){var ra=HELO.rot+i*1.57;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ra)*21*sc,Math.sin(ra)*21*sc);ctx.stroke()}
+      ctx.restore();if(Math.sin(S.t*10)>.3){ctx.fillStyle='#9dff9d';circ(ctx,hx,hy,2.5)}}
+  }
+  /* alert icons */
+  SR.forEach(function(s){if(s.pinned||s.leave)return;var ic=s.sees>0&&S.D>.55?'!':(s.st==='inv'?'?':'');if(!ic)return;W2S(s.x,s.y);if(O.x<0||O.x>W||O.y<0||O.y>H)return;
+    txt(ic,O.x,O.y-10*z-4,ic==='!'?'#ff4a3a':'#ffd66b',16,'center')});
+  if(S.mode==='play'){
+    /* threats off-screen */
+    SR.forEach(function(s){if(s.pinned||s.leave)return;W2S(s.x,s.y);if(O.x>=0&&O.x<=W&&O.y>=0&&O.y<=H)return;if(dist(s.x,s.y,P.x,P.y)>380)return;
+      var cx=W/2,cy=H/2,a=Math.atan2(O.y-cy,O.x-cx),ex=clamp(O.x,14,W-14),ey=clamp(O.y,14,H-14);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='rgba(255,150,80,.85)';
+      ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,-5);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore()});
+    /* objective */
+    var ob=null;if(S.phase===1)ob=[CREV.x,CREV.y,'山脊岩缝'];else if(S.phase===3)ob=S.landed&&HELO?[HELO.x,HELO.y,'直升机']:[LZ.x,LZ.y,'着陆区'];
+    if(ob){W2S(ob[0],ob[1]);var dd=dist(P.x,P.y,ob[0],ob[1])*2,lab=ob[2]+' '+(dd>=1000?(dd/1000).toFixed(1)+'km':Math.round(dd)+'m');
+      if(O.x>20&&O.x<W-20&&O.y>70&&O.y<H-20){ctx.strokeStyle='#7dff9a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(O.x,O.y-10);ctx.lineTo(O.x+10,O.y);ctx.lineTo(O.x,O.y+10);ctx.lineTo(O.x-10,O.y);ctx.closePath();ctx.stroke();txt(lab,O.x,O.y-15,'#7dff9a',11,'center')}
+      else{var cx2=W/2,cy2=H/2,a2=Math.atan2(O.y-cy2,O.x-cx2),r=Math.min(W,H)*.4,px=cx2+Math.cos(a2)*r,py=cy2+Math.sin(a2)*r;ctx.save();ctx.translate(px,py);ctx.rotate(a2);ctx.fillStyle='#7dff9a';
+        ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(-7,-8);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.restore();txt(lab,px,py+22,'#7dff9a',11,'center')}}
+  }
+  /* vignette */
+  var Dv=S.mode==='failwait'?1:S.D;
+  if(Dv>.04&&S.mode!=='menu'){var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);vg.addColorStop(0,'rgba(160,0,0,0)');vg.addColorStop(1,'rgba(190,0,0,'+clamp(Dv*.55*(.8+.2*S.beat),0,.7)+')');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
+}
+function txt(s,x,y,col,size,al){ctx.font='700 '+(size||12)+'px -apple-system,"PingFang SC",sans-serif';ctx.textAlign=al||'left';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
+var TITLES=['','第一章 · 黄昏 · 往山脊逃','第二章 · 白昼 · 岩缝里求救','第三章 · 深夜 · 冲向着陆区'];
+function clock(){var day,base,dm;if(S.phase===1){day='4月3日';base=18*60+40;dm=S.pt*.6}else if(S.phase===2){day='4月4日';base=8*60+10;dm=S.pt*4}else{day='4月4日';base=23*60+20;dm=S.pt*.5}
+  var m=Math.floor(base+dm)%1440;return day+' '+('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
+function bar(x,y,w,label,v,col,flash){ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x,y+13,w,6);ctx.fillStyle=col;ctx.fillRect(x,y+13,w*clamp(v,0,1),6);
+  txt(label,x,y+10,flash?'#ffb36b':'#d5e3ee',10);txt(Math.round(clamp(v,0,1)*100)+'%',x+w,y+10,col,10,'right')}
+function drawHUD(){
+  ctx.fillStyle='rgba(4,10,14,.62)';ctx.fillRect(8,8,Math.min(230,W*.5),44);
+  txt(TITLES[S.phase],16,26,'#e8b33a',12);txt(clock()+'　海拔 '+elev(P.x,P.y)+'m',16,44,'#c7d6e2',11);
+  var bw=118,bx=W-bw-18;ctx.fillStyle='rgba(4,10,14,.62)';ctx.fillRect(bx-8,8,bw+18,72);
+  bar(bx,8,bw,'暴露',S.D,'#ff5a4a');bar(bx,30,bw,'信标定位',S.fix,'#7dff9a');bar(bx,52,bw,'敌方测向',S.heat,'#ffa64a',S.dfFlash>0&&Math.sin(S.t*14)>0);
+  if(S.phase===3){var s2=S.landed?'直升机等待 '+Math.max(0,Math.ceil(S.gT))+' 秒':'直升机抵达 '+Math.max(0,Math.ceil(S.eta-S.pt))+' 秒';txt(s2,16,70,S.landed?'#ff8a6a':'#7dff9a',13)}
+  var st=[];if(P.crev)st.push('岩缝中');else if(P.cover)st.push(P.moving?'穿行树丛':'隐蔽中');if(P.crouch)st.push('蹲伏');if(P.wet)st.push('蹚水');if(!P.moving&&!P.cover&&!P.crev)st.push('静止');
+  txt(st.join(' · '),W/2,H-14,(P.cover||P.crev)&&!P.moving?'#7dff9a':'#e8f1f8',12,'center');
+}
+function drawChuteHUD(){
+  var alt=Math.round(Math.max(0,1-S.t/14)*3000);
+  ctx.fillStyle='rgba(4,10,14,.62)';ctx.fillRect(8,8,Math.min(250,W*.6),44);txt('4月3日 上午 · 伞降',16,26,'#e8b33a',12);txt('高度 '+alt+' m',16,44,'#c7d6e2',12);
+  W2S(PILOT.x,PILOT.y);txt('飞行员 Dude 44 Alpha',O.x,O.y-18*S.z,'#ffd66b',11,'center');
+  W2S(WRECK.x,WRECK.y);txt('F-15E 残骸',O.x,O.y-14,'#ffb36b',11,'center');
+  VIL.forEach(function(v){W2S(v.x,v.y);txt('村庄',O.x,O.y,'#ff8a6a',11,'center')});
+  W2S(CREV.x,CREV.y);txt('▲ 山脊',O.x,O.y,'#d5e3ee',11,'center');
+}
+var VM='menu';
+function render(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);VM=S.mode==='failwait'?S.failFrom:S.mode;
+  if(S.mode==='trans'&&S.chap&&S.chap!=='wso')VM=S.chap;
+  if(VM==='heli'&&!HL||VM==='strip'&&!ST||VM==='a10'&&A.alt===undefined)VM='menu';
+  if(VM==='eject'){drawEject();flashFade();return}
+  if(VM==='a10'){drawA10Scene();flashFade();return}
+  if(VM==='strip'){drawStrip();flashFade();return}
+  ctx.fillStyle='#07090c';ctx.fillRect(0,0,W,H);
+  if(!S.mapReady)return;
+  if(S.mode==='menu')setCam(700+Math.sin(S.menuT*.05)*300,1000+Math.cos(S.menuT*.04)*500,zPlay()*.55);
+  else if(S.mode==='chute'||S.mode==='black'){var q=clamp(S.mode==='black'?1:S.t/14,0,1),e=q*q;setCam(P.x,P.y,lerp(.3,zPlay(),e))}
+  else if(VM==='heli')setCam(HL.x,HL.y,zPlay()*.72);
+  else if(S.mode==='lift'&&HELO)setCam(HELO.x,HELO.y,zPlay()*(1-S.t*.1));
+  else setCam(P.x,P.y,zPlay());
+  drawTerrain();
+  ctx.save();ctx.translate(W/2,H/2);ctx.scale(S.z,S.z);ctx.translate(-S.cx,-S.cy);drawWorld();ctx.restore();
+  if(VM==='heli'){ctx.fillStyle='rgba(255,210,150,.05)';ctx.fillRect(0,0,W,H);drawHeliHUD();if(S.mode==='failwait')redVig(1);flashFade();return}
+  var a=darkA();if(a>0)drawDark(a,nightK());
+  if(S.phase===2&&S.mode!=='menu'){ctx.fillStyle='rgba(255,200,130,.06)';ctx.fillRect(0,0,W,H)}
+  drawOver();
+  if(VM==='play'||VM==='lift'||S.mode==='trans'&&S.chap==='wso')drawHUD();
+  if(S.mode==='chute')drawChuteHUD();
+  flashFade();
+}
+function flashFade(){if(S.fade>0){ctx.fillStyle='rgba(0,0,0,'+S.fade+')';ctx.fillRect(0,0,W,H)}if(S.flash>0){ctx.fillStyle='rgba(255,245,225,'+Math.min(1,S.flash)+')';ctx.fillRect(0,0,W,H)}}
+
+/* ================= UI ================= */
+function controls(m){var v={stick:/wso|heli|a10|chute/.test(m),bCrouch:m==='wso',bBeacon:m==='wso',bSandy:m==='heli',bStrike:m==='strip',bJam:m==='strip'};for(var k in v)$(k).classList.toggle('hide',!v[k]);if(!v.stick){jx=jy=0;$('knob').style.transform=''}if(m!=='a10')$('bEject').classList.add('hide')}
+function showGame(on){controls(on?'wso':'none')}
+function uiCrouch(){$('bCrouch').classList.toggle('on',P.crouch)}
+function card(html){var o=$('ov');o.innerHTML='<div class="card">'+html+'</div>';o.classList.remove('hide')}
+function startCard(){
+  var dis=S.mapReady?'':'disabled';
+  card('<h1><small>DUDE 44 · 2026.4.3–5</small>敌后 48 小时</h1>'+
+  '<p>2026 年 4 月 3 日，一架美军 F-15E「打击鹰」在伊朗西南部扎格罗斯山区上空被击落。两名机组人员弹射，落在相距数英里的山里。接下来的两天，是一场和搜捕队赛跑的营救。</p>'+
+  '<p>你将轮流扮演：<b>后座武器系统官</b>、<b>HH-60W 营救直升机机长</b>、<b>受伤的 A-10 飞行员</b>，以及<b>守临时跑道的地面指挥</b>。</p>'+
+  '<ul><li><b>武器系统官</b>：摇杆移动，蹲伏、躲进树丛/岩石并停下不动；按住信标发送位置——短按、少按</li>'+
+  '<li><b>直升机</b>：摇杆飞行，【呼叫 Sandy】让 A-10 压制火力点，在飞行员正上方悬停吊运</li>'+
+  '<li><b>A-10</b>：摇杆把机翼拉平、保持高度，飞进科威特后弹射</li>'+
+  '<li><b>跑道</b>：点击车队呼叫空袭，用电子干扰拖慢它们，撑到替换飞机降落</li></ul>'+
+  '<div class="row"><button class="go" id="goStart" data-act="start" '+dis+'>'+(S.mapReady?'从头开始':'地图生成中…')+'</button></div>'+
+  '<div class="chs">章节：<button data-act="ch-heli" '+dis+'>一 营救飞行员</button><button data-act="ch-a10" '+dis+'>插曲 A-10</button><button data-act="ch-p1" '+dis+'>二 黄昏</button>'+
+  '<button data-act="ch-p2" '+dis+'>三 岩缝</button><button data-act="ch-p3" '+dis+'>四 着陆区</button><button data-act="ch-strip" '+dis+'>五 跑道</button></div>'+
+  '<p class="note">根据 2026 年 4 月的公开报道改编。时间线取自媒体报道；地形、人物、遭遇和数字均为虚构简化。建议戴耳机、横屏。</p>');
+}
+var CHN={heli:'营救飞行员',a10:'受伤的 A-10',strip:'临时跑道'};
+function failCard(){
+  var n=S.chap==='wso'?['','逃往山脊','岩缝求救','冲向着陆区'][S.phase]:CHN[S.chap];
+  var sub=S.chap==='heli'?'飞行员还在山坡上等你。':S.chap==='a10'?'再试一次——科威特就在前面。':S.chap==='strip'?'上校和 100 名队员都在跑道上。':['','你还没走出多远。','信号把他们引了过来。','着陆区就在眼前。'][S.phase];
+  card('<h1><small>'+(S.chap==='wso'?'COMPROMISED':'MISSION FAILED')+'</small>'+S.failWhy+'</h1><p>'+sub+'</p>'+
+  '<div class="row"><button class="go" data-act="retry">重试「'+n+'」</button><button class="alt" data-act="restart">从头开始</button></div>');
+}
+function debrief(){
+  S.mode='done';controls('none');var m=Math.floor(S.playT/60),s=Math.floor(S.playT%60);
+  card('<h1><small>RECOVERED</small>两名机组人员均已获救</h1>'+
+  '<div class="stat"><div><b>'+m+'分'+('0'+s).slice(-2)+'秒</b>任务用时</div><div><b>'+Math.round(S.maxD*100)+'%</b>最危险的时刻</div><div><b>'+S.bursts+'</b>信标发送次数</div><div><b>'+S.retries+'</b>重试次数</div></div>'+
+  '<p><b>真实事件（据公开报道）</b></p><ul>'+
+  '<li>4 月 3 日凌晨，F-15E（呼号 Dude 44）在伊朗西南部被击落，据报道是被肩扛式防空导弹击中（伊朗方面称是其新型防空系统）。两人弹射后落在相距数英里的敌后。这是二十多年来首架在战斗中被击落的美军战机。</li>'+
+  '<li>确认飞行员位置后几小时内，一支 21 架飞机的搜救机群在白天低空进入伊朗，持续约 7 小时：10 架 A-10C 担任「Sandy」护航压制，HC-130J 在伊朗上空给 HH-60W 直升机空中加油。飞行员被 HH-60W 在近距离枪火下救起；殿后的那架直升机多处中弹，机组人员受轻伤。</li>'+
+  '<li>一直与飞行员保持联络的那架 A-10 被地面火力击中，无法降落；飞行员坚持作战后飞到友方领空弹射，很快获救。</li>'+
+  '<li>武器系统官（上校）轻度脑震荡、短暂昏迷。醒来后爬上约 7000 英尺（约 2100 米）的山脊，藏进岩缝，并刻意限制信标使用；他曾发出一句短讯「God is good」。伊朗悬赏约 6 万美元，号召民众协助搜捕；中文媒体报道称还出动了无人机和警犬。</li>'+
+  '<li>美国中情局散布他「已经获救」的假消息。4 日夜间，特种部队深入伊朗，5 日（复活节）将他救出，距被击落约 50 小时。</li>'+
+  '<li>伊斯法罕南部一条废弃农用跑道上，两架 MC-130J 因故障被困；空中力量轰炸赶来的车队、实施电子干扰。约 100 名特战队员等了约两小时后由替换飞机接走，两架 MC-130J 和四架小型直升机由美军自行摧毁。</li></ul>'+
+  '<p class="note">各方说法有出入：伊朗方面称击落了多架美机（后来修正）、称营救行动失败，伊方公布的己方伤亡数字前后不一；有些报道细节（例如所谓的「心跳探测」技术）未经证实。游戏中的地形、人物和遭遇均为虚构简化。</p>'+
+  '<div class="row"><button class="go" data-act="restart">再玩一次</button></div>');
+}
+function heliIntro(){S.mode='trans';controls('none');
+  card('<div class="story"><h1><small>APRIL 3 · 与此同时</small>第一章 · 营救飞行员</h1><p>前座的飞行员 Dude 44 Alpha 落在几英里外，伤得不轻，但他用电台报告了位置。</p>'+
+  '<p>几个小时内，营救机群就出发了——在大白天，低空，深入伊朗。</p><p>你现在是 HH-60W「Jolly」的机长。</p></div>'+
+  '<div class="row"><button class="go" data-act="heli">起飞</button></div>')}
+function resetStats(){S.playT=0;S.maxD=0;S.bursts=0;S.retries=0;P.inj=1}
+$('ov').addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t||t.disabled)return;var a=t.getAttribute('data-act');
+  initAudio();if(AC&&AC.state==='suspended')AC.resume();
+  $('ov').classList.add('hide');
+  if(a==='start'||a==='restart')startEject();
+  else if(a==='toHeli')heliIntro();
+  else if(a==='heli')startHeli();else if(a==='a10')startA10();else if(a==='strip')startStrip();
+  else if(a==='p1')setupPhase(1);else if(a==='p2')setupPhase(2);else if(a==='p3')setupPhase(3);
+  else if(a.indexOf('ch-')===0){resetStats();var c=a.slice(3);PILOT.x=266;PILOT.y=1498;SEAT.x=784;SEAT.y=1618;S.L={seen:false,steep:false};S.fix1=.2;
+    if(c==='heli')heliIntro();else if(c==='a10')startA10();else if(c==='strip')stripIntro();else setupPhase(+c.slice(1))}
+  else if(a==='retry'){if(S.chap==='heli')startHeli();else if(S.chap==='a10')startA10();else if(S.chap==='strip')startStrip();else{if(S.phase===2)S.fix=S.fix1;setupPhase(S.phase)}}
+});
+$('bEject').addEventListener('click',function(){if(S.mode==='a10')a10Eject();else doEject()});
+$('bSandy').addEventListener('click',callSandy);$('bStrike').addEventListener('click',function(){stripStrike()});$('bJam').addEventListener('click',jam);
+cv.addEventListener('pointerdown',stripTap);
+$('bCrouch').addEventListener('click',function(){P.crouch=!P.crouch;uiCrouch()});
+(function(){var b=$('bBeacon');
+  b.addEventListener('pointerdown',function(e){beaconHeld=true;try{b.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){b.addEventListener(ev,function(){beaconHeld=false})});
+})();
+$('bMute').addEventListener('click',function(){muted=!muted;this.textContent='声音 '+(muted?'关':'开');if(master)master.gain.value=muted?0:.85});
+(function(){
+  var st=$('stick'),kn=$('knob'),id=null;
+  function mv(e){var r=st.getBoundingClientRect(),R=r.width/2,dx=(e.clientX-r.left-R)/R,dy=(e.clientY-r.top-R)/R,l=Math.hypot(dx,dy);
+    if(l>1){dx/=l;dy/=l}jx=dx;jy=dy;kn.style.transform='translate('+dx*R*.7+'px,'+dy*R*.7+'px)'}
+  function up(e){if(e.pointerId!==id)return;id=null;jx=jy=0;kn.style.transform=''}
+  st.addEventListener('pointerdown',function(e){id=e.pointerId;try{st.setPointerCapture(id)}catch(x){}mv(e);e.preventDefault()});
+  st.addEventListener('pointermove',function(e){if(e.pointerId===id)mv(e)});
+  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+})();
+window.addEventListener('keydown',function(e){
+  if(keys[e.code])return;keys[e.code]=true;
+  if(S.mode==='eject'&&(e.code==='Space'||e.code==='Enter')&&S.t>4.3){doEject();return}
+  if(S.mode==='a10'&&(e.code==='Space'||e.code==='Enter')){a10Eject();return}
+  if(S.mode==='heli'&&e.code==='Space'){callSandy();e.preventDefault();return}
+  if(S.mode==='strip'){if(e.code==='Space')stripStrike();if(e.code==='KeyJ')jam();return}
+  if(S.mode!=='play')return;
+  if(e.code==='KeyC'||e.code==='ShiftLeft'){P.crouch=!P.crouch;uiCrouch()}
+  if(e.code==='Space'||e.code==='KeyB'){beaconHeld=true;e.preventDefault()}
+});
+window.addEventListener('keyup',function(e){keys[e.code]=false;if(e.code==='Space'||e.code==='KeyB')beaconHeld=false});
+document.addEventListener('contextmenu',function(e){e.preventDefault()});
+function resize(){W=window.innerWidth;H=window.innerHeight;DPR=Math.min(window.devicePixelRatio||1,2);cv.width=W*DPR;cv.height=H*DPR;dk.width=W;dk.height=H}
+window.addEventListener('resize',resize);resize();
+
+var last=performance.now();
+function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render()}
+startCard();
+setTimeout(function(){buildMap();S.mapReady=true;if(S.mode==='menu')startCard()},30);
+/*HOOK*/
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

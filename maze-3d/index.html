@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>芝麻开门 3D 迷宫寻宝</title>
+<style>
+:root{
+  /* 一千零一夜：夜空靛蓝做底，灯火金做重点，砂岩色只留给 3D 的墙 */
+  --night:#121735;
+  --night-2:#1d2550;
+  --line:#3a4585;
+  --gold:#f0bd4f;
+  --sand:#ecd9ae;
+  --ink:#141a3a;
+  --rose:#e2577a;
+  --p1:#f0bd4f; --p2:#e2577a; --p3:#4fd0c0; --p4:#8fa8ff;
+  --display:"ZCOOL QingKe HuangYou","PingFang SC","Microsoft YaHei",sans-serif;
+  --body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--sand);font-family:var(--body);font-size:15px;line-height:1.6}
+.app{max-width:560px;margin:0 auto;padding:10px 16px 18px;display:flex;flex-direction:column;gap:10px;min-height:100%}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.1;margin:0;color:var(--gold);letter-spacing:.06em}
+.stat{font-size:13px;font-variant-numeric:tabular-nums;color:var(--sand)}
+.view{position:relative;border-radius:14px 14px 6px 6px;overflow:hidden;border:2px solid var(--gold);background:var(--ink)}
+#gl{display:block;width:100%;touch-action:none}
+#map{position:absolute;right:8px;top:8px;width:104px;height:104px;border-radius:8px;background:rgba(18,23,53,.78);border:1px solid var(--line)}
+.nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;text-align:center}
+.pages{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+.pages li{flex:1;padding:5px 6px;border:1px solid var(--line);border-radius:4px 10px 4px 4px;font-size:12.5px;color:#7f89bd;background:var(--night-2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pages li.on{color:var(--ink);background:var(--c);border-color:var(--c);font-weight:700}
+.say{min-height:44px;margin:0;font-size:14px}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.side{display:flex;flex-direction:column;gap:10px;flex:1;max-width:200px}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.btn{background:var(--night-2);border:1.5px solid var(--line);color:var(--sand);border-radius:8px;padding:10px 12px;font-size:14px;text-align:left}
+.btn:disabled{opacity:.45}
+.btn.main{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700;text-align:center;font-size:16px;padding:12px 14px}
+button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:5px;flex:none}
+.dpad button{background:var(--gold);color:var(--ink);border-radius:12px;font-size:15px;font-weight:700;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none}
+.dpad button b{display:block;font-size:22px}
+.dpad button:active{background:var(--sand)}
+.dpad .f{grid-area:1/2}.dpad .l{grid-area:1/1}.dpad .r{grid-area:1/3}.dpad .b{grid-area:2/2}
+.dpad .l,.dpad .r{background:var(--night-2);color:var(--gold);border:1.5px solid var(--gold)}
+
+.veil{position:fixed;inset:0;background:rgba(8,10,28,.84);display:none;align-items:center;justify-content:center;padding:16px;z-index:10;overflow:auto}
+.veil.show{display:flex}
+.panel{background:var(--sand);color:var(--ink);width:100%;max-width:440px;border-radius:120px 120px 10px 10px / 44px 44px 10px 10px;border:3px solid var(--gold);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.inner{padding:26px 18px 18px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.panel h2{font-family:var(--display);font-weight:400;font-size:27px;line-height:1.2;margin:0;text-align:center;text-wrap:balance}
+.panel p{margin:0}
+.who{font-size:46px;line-height:1;text-align:center}
+.note{font-size:14px;min-height:22px;color:#a3264a;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:#fff7e3;border:1.5px solid var(--ink);border-radius:8px;padding:11px 12px;text-align:left;font-size:15px;color:var(--ink)}
+.opt:active{background:var(--gold)}
+.opt.no{border-color:#b7a988;color:#9a8d70;text-decoration:line-through}
+.opt b{font-family:var(--display);font-weight:400;font-size:19px;margin-right:8px}
+.ghost{background:none;border:1.5px solid #b7a988;border-radius:8px;padding:10px;color:#5d5a6e;font-size:14px}
+.pips{display:flex;gap:6px;justify-content:center}
+.pips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.pips i.on{background:var(--rose)}
+.card{border-left:4px solid var(--c,var(--gold));padding:2px 0 2px 12px;font-size:14.5px}
+/* 神灯 */
+.lamp{font-size:84px;line-height:1.1;text-align:center;background:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.lamp:active{transform:rotate(-8deg) scale(.95)}
+.meter{height:16px;border-radius:8px;border:2px solid var(--ink);overflow:hidden;background:#fff7e3}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rose))}
+/* 飞毯翻牌 */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.tile{aspect-ratio:1;border-radius:8px;font-size:30px;background:repeating-linear-gradient(45deg,#2b3a8c 0 8px,#b3325a 8px 16px);border:2px solid var(--ink);color:transparent}
+.tile.up{background:#fff7e3;color:inherit}
+.tile.done{background:var(--gold);color:inherit}
+/* 大鱼岛 */
+.sea{display:flex;justify-content:space-around;align-items:flex-end;height:150px;border-radius:10px;padding:0 6px 26px;background:linear-gradient(#9fd8ff 0 52%,#2b6fb5 52% 100%)}
+.isle{font-size:54px;line-height:1;background:none;padding:4px}
+.isle.wig{animation:wig 1.9s ease-in-out infinite}
+@keyframes wig{0%,70%,100%{transform:translateY(0)}78%{transform:translateY(calc(var(--amp)*-1)) rotate(-2deg)}86%{transform:translateY(var(--amp)) rotate(2deg)}93%{transform:translateY(calc(var(--amp)*-.5))}}
+/* 故事书 */
+.book{font-size:96px;line-height:1.1;text-align:center;filter:drop-shadow(0 0 18px var(--gold));animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{transform:translateY(-6px) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.book{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>芝麻开门</h1>
+    <span class="stat">金币 <span id="coins">0</span>/<span id="coinsAll">0</span> · <span id="steps">0</span> 步</span>
+  </header>
+  <div class="view" id="view">
+    <canvas id="gl" aria-label="藏宝洞的 3D 画面"></canvas>
+    <canvas id="map" width="208" height="208" aria-label="小地图"></canvas>
+    <div class="nogl" id="nogl">这台设备打不开 3D 画面。换一个浏览器或者更新系统后再试试。</div>
+  </div>
+  <ul class="pages" id="pages" aria-label="已经找到的故事页">
+    <li style="--c:var(--p1)">阿里巴巴</li>
+    <li style="--c:var(--p2)">阿拉丁</li>
+    <li style="--c:var(--p3)">飞毯</li>
+    <li style="--c:var(--p4)">辛巴达</li>
+  </ul>
+  <p class="say" id="say" aria-live="polite"></p>
+  <div class="controls">
+    <div class="side">
+      <button class="btn" id="hint">🦅 请神鹰指路（<span id="hintN">3</span>）</button>
+      <button class="btn" id="again">换一座藏宝洞</button>
+    </div>
+    <div class="dpad" aria-label="方向键">
+      <button class="l" data-a="L" aria-label="向左转"><b>↶</b>左转</button>
+      <button class="f" data-a="F" aria-label="向前走"><b>▲</b>前进</button>
+      <button class="r" data-a="R" aria-label="向右转"><b>↷</b>右转</button>
+      <button class="b" data-a="B" aria-label="向后退"><b>▼</b>后退</button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true"><div class="panel"><div class="inner" id="inner"></div></div></div>
+
+<script src="../assets/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var veil=$("veil"),inner=$("inner"),glc=$("gl"),mapc=$("map"),mctx=mapc.getContext("2d");
+var DX=[0,1,0,-1],DY=[-1,0,1,0],BIT=[1,2,4,8],OPP=[2,3,0,1];
+var CS=2,H=2.1,EYE=1.0;
+var TYPES=["ali","aladdin","carpet","sinbad"];
+var INFO={
+  ali:{icon:"🚪",name:"藏宝洞的石门",page:"阿里巴巴",c:"--p1",col:"#f0bd4f",
+    card:"《阿里巴巴和四十大盗》里，藏宝洞只听一句咒语：芝麻开门。阿里巴巴的哥哥卡西姆进了洞，却把咒语忘了，怎么喊「大麦开门」都出不来。"},
+  aladdin:{icon:"🧞",name:"阿拉丁的神灯",page:"阿拉丁",c:"--p2",col:"#e2577a",
+    card:"阿拉丁在地下洞穴里找到一盏旧油灯，一擦，灯神就冒了出来。故事里说阿拉丁住在遥远的中国，讲故事的阿拉伯人把那里想成了世界的尽头。"},
+  carpet:{icon:"🧶",name:"飞毯",page:"飞毯",c:"--p3",col:"#4fd0c0",
+    card:"飞毯出自三位王子的故事：他们比赛寻找世上最稀奇的宝贝，大王子侯赛因买到一张毯子，坐上去想到哪儿，一眨眼就到哪儿。"},
+  sinbad:{icon:"⛵",name:"水手辛巴达",page:"辛巴达",c:"--p4",col:"#8fa8ff",
+    card:"水手辛巴达一共出海七次。第一次航海，他和伙伴登上一座小岛生火做饭，小岛忽然动了起来，原来那是一条睡着的大鱼。"},
+  final:{icon:"📖",name:"洞穴最深处",col:"#ffffff"}
+};
+var S=null,timers=[],modalOpen=false,hintUntil=0,hintCells=[],queued=null,anim=null;
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- 迷宫 ---------- */
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function carve(n){
+  var cells=[],seen=[],i;for(i=0;i<n*n;i++){cells.push(15);seen.push(false)}
+  var stack=[[0,0]];seen[0]=true;
+  while(stack.length){
+    var cur=stack[stack.length-1],x=cur[0],y=cur[1],dirs=shuffle([0,1,2,3]),moved=false;
+    for(i=0;i<4;i++){var d=dirs[i],nx=x+DX[d],ny=y+DY[d];
+      if(nx<0||ny<0||nx>=n||ny>=n||seen[ny*n+nx])continue;
+      cells[y*n+x]&=~BIT[d];cells[ny*n+nx]&=~BIT[OPP[d]];seen[ny*n+nx]=true;stack.push([nx,ny]);moved=true;break}
+    if(!moved)stack.pop();
+  }
+  return cells;
+}
+function bfs(cells,n,sx,sy){
+  var prev=new Array(n*n).fill(-2),dist=new Array(n*n).fill(-1),q=[sy*n+sx];prev[q[0]]=-1;dist[q[0]]=0;
+  for(var h=0;h<q.length;h++){var k=q[h],x=k%n,y=(k-x)/n;
+    for(var d=0;d<4;d++){if(cells[k]&BIT[d])continue;var nk=(y+DY[d])*n+x+DX[d];
+      if(prev[nk]!==-2)continue;prev[nk]=k;dist[nk]=dist[k]+1;q.push(nk)}}
+  return {prev:prev,dist:dist};
+}
+function pathTo(r,k){var p=[];while(k!==-1){p.push(k);k=r.prev[k]}return p.reverse()}
+function newGame(n){
+  var cells,r,far,path,i;
+  do{cells=carve(n);r=bfs(cells,n,0,0);far=0;
+    for(i=0;i<n*n;i++)if(r.dist[i]>r.dist[far])far=i;
+    path=pathTo(r,far);
+  }while(path.length<12);
+  var st=[],used={0:1};
+  for(var k=0;k<4;k++){var c=path[Math.round(path.length*(k+1)/5)];used[c]=1;st.push({x:c%n,y:Math.floor(c/n),type:TYPES[k],solved:false})}
+  used[far]=1;st.push({x:far%n,y:Math.floor(far/n),type:"final",solved:false});
+  var free=[];for(i=0;i<n*n;i++)if(!used[i])free.push(i);
+  var coins=shuffle(free).slice(0,Math.round(n*n/5));
+  // 出发时面向一条能走的路
+  var dir=0;for(i=0;i<4;i++)if(!(cells[0]&BIT[i])){dir=i;break}
+  S={n:n,cells:cells,px:0,py:0,dir:dir,st:st,coins:coins,got:0,coinsAll:coins.length,seen:[0],hints:3,steps:0,won:false};
+  hintCells=[];
+  say("洞里很黑，你举着火把。按「前进」往前走，按「左转」「右转」换方向。");
+  build();refresh();
+}
+function stationAt(x,y){for(var i=0;i<S.st.length;i++)if(S.st[i].x===x&&S.st[i].y===y)return S.st[i];return null}
+function nextStation(){for(var i=0;i<S.st.length;i++)if(!S.st[i].solved)return S.st[i];return null}
+
+/* ---------- 3D ---------- */
+var T=window.THREE,renderer=null,scene,camera,world=null,objs={},coinMesh={},yaw=0,ok3d=false;
+function tex(draw,size){var c=document.createElement("canvas");c.width=c.height=size||256;draw(c.getContext("2d"),c.width);var t=new T.CanvasTexture(c);return t}
+function wallTex(){return tex(function(g,s){
+  g.fillStyle="#d8b77c";g.fillRect(0,0,s,s);
+  var rows=5,rh=s/rows;
+  for(var r=0;r<rows;r++){var off=r%2?s/6:0;
+    for(var x=-1;x<4;x++){var bx=x*s/3+off,v=Math.floor(Math.random()*26);
+      g.fillStyle="rgb("+(196+v)+","+(160+v)+","+(104+v)+")";g.fillRect(bx+2,r*rh+2,s/3-4,rh-4)}}
+  for(var i=0;i<500;i++){g.fillStyle="rgba(90,60,20,"+(Math.random()*0.12)+")";g.fillRect(Math.random()*s,Math.random()*s,2,2)}
+  // 顶上一条青金石色的花边
+  g.fillStyle="#2b4fa3";g.fillRect(0,0,s,s*0.11);g.fillStyle="#f0bd4f";
+  for(var k=0;k<8;k++){var cx=(k+.5)*s/8,cy=s*0.055,q=s*0.032;g.beginPath();g.moveTo(cx,cy-q);g.lineTo(cx+q,cy);g.lineTo(cx,cy+q);g.lineTo(cx-q,cy);g.fill()}
+  g.fillStyle="rgba(60,35,10,.35)";g.fillRect(0,s*0.93,s,s*0.07);
+})}
+function floorTex(){return tex(function(g,s){
+  g.fillStyle="#7a5a3a";g.fillRect(0,0,s,s);var h=s/2;
+  g.fillStyle="#8d6a45";g.fillRect(0,0,h,h);g.fillRect(h,h,h,h);
+  g.strokeStyle="#4c3622";g.lineWidth=4;g.strokeRect(0,0,h,h);g.strokeRect(h,h,h,h);g.strokeRect(h,0,h,h);g.strokeRect(0,h,h,h);
+  for(var i=0;i<300;i++){g.fillStyle="rgba(30,20,10,"+(Math.random()*0.15)+")";g.fillRect(Math.random()*s,Math.random()*s,2,2)}
+},128)}
+function emojiSprite(ch,col){
+  var t=tex(function(g,s){
+    var gr=g.createRadialGradient(s/2,s/2,s*0.1,s/2,s/2,s/2);gr.addColorStop(0,col);gr.addColorStop(.45,col+"66");gr.addColorStop(1,"rgba(0,0,0,0)");
+    g.fillStyle=gr;g.fillRect(0,0,s,s);
+    g.font=(s*0.52)+"px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(ch,s/2,s*0.54);
+  },256);
+  var sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false}));sp.scale.set(1.5,1.5,1);return sp;
+}
+function init3d(){
+  if(!T)return false;
+  try{renderer=new T.WebGLRenderer({canvas:glc,antialias:true})}catch(e){return false}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  scene=new T.Scene();scene.background=new T.Color(0x0d1130);scene.fog=new T.Fog(0x0d1130,3,15);
+  camera=new T.PerspectiveCamera(78,1.2,0.05,200);scene.add(camera);
+  scene.add(new T.AmbientLight(0x9aa4dc,0.62));
+  var torch=new T.PointLight(0xffc071,1.25,11,2);torch.position.set(0,0.2,0);camera.add(torch);
+  // 洞顶裂开，能看见星星和月亮
+  var pts=[],i;for(i=0;i<500;i++){var a=Math.random()*Math.PI*2,e=0.25+Math.random()*1.3,r=90;
+    pts.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}
+  var sg=new T.BufferGeometry();sg.setAttribute("position",new T.Float32BufferAttribute(pts,3));
+  var stars=new T.Points(sg,new T.PointsMaterial({color:0xfff2c4,size:1.1,sizeAttenuation:true,fog:false}));camera.add(stars);
+  stars.matrixAutoUpdate=true;objs.stars=stars;
+  var moon=emojiSprite("🌙","#fff2c4");moon.material.fog=false;moon.scale.set(22,22,1);moon.position.set(40,70,-40);scene.add(moon);objs.moon=moon;
+  return true;
+}
+function build(){
+  if(!ok3d)return;
+  if(world){scene.remove(world);world.traverse(function(o){if(o.geometry)o.geometry.dispose()})}
+  world=new T.Group();scene.add(world);coinMesh={};objs.st=[];
+  var n=S.n,L=n*CS,x,y,th=0.16;
+  var wt=wallTex();var wm=new T.MeshLambertMaterial({map:wt});
+  var gN=new T.BoxGeometry(CS+th,H,th),gW=new T.BoxGeometry(th,H,CS+th);
+  function wall(g,px,pz){var m=new T.Mesh(g,wm);m.position.set(px,H/2,pz);world.add(m)}
+  for(y=0;y<n;y++)for(x=0;x<n;x++){var w=S.cells[y*n+x],cx=x*CS+CS/2,cz=y*CS+CS/2;
+    if(w&1)wall(gN,cx,y*CS);
+    if(w&8)wall(gW,x*CS,cz);
+    if(x===n-1&&(w&2))wall(gW,L,cz);
+    if(y===n-1&&(w&4))wall(gN,cx,L);}
+  var ft=floorTex();ft.wrapS=ft.wrapT=T.RepeatWrapping;ft.repeat.set(n,n);
+  var floor=new T.Mesh(new T.PlaneGeometry(L,L),new T.MeshLambertMaterial({map:ft}));floor.rotation.x=-Math.PI/2;floor.position.set(L/2,0,L/2);world.add(floor);
+  var cg=new T.CylinderGeometry(0.2,0.2,0.05,18),cm=new T.MeshLambertMaterial({color:0xf0bd4f,emissive:0x8a5a00});
+  S.coins.forEach(function(k){var m=new T.Mesh(cg,cm);m.rotation.x=Math.PI/2;m.position.set((k%n)*CS+CS/2,0.55,Math.floor(k/n)*CS+CS/2);world.add(m);coinMesh[k]=m});
+  S.st.forEach(function(s){if(s.solved&&s.type!=="final"){objs.st.push(null);return}
+    var sp=emojiSprite(INFO[s.type].icon,INFO[s.type].col);sp.position.set(s.x*CS+CS/2,0.95,s.y*CS+CS/2);world.add(sp);objs.st.push(sp)});
+  yaw=-S.dir*Math.PI/2;anim=null;place(S.px*CS+CS/2,S.py*CS+CS/2,yaw,0);
+  objs.moon.position.set(L/2+40,70,L/2-40);
+  resize();
+}
+function place(x,z,a,bob){camera.position.set(x,EYE+bob,z);camera.rotation.set(0,a,0)}
+function resize(){
+  var w=$("view").clientWidth,h=Math.round(Math.max(210,Math.min(w*0.82,window.innerHeight-300)));
+  glc.style.height=h+"px";
+  if(ok3d){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+}
+function loop(t){
+  requestAnimationFrame(loop);if(!ok3d||!S)return;
+  if(anim){var k=Math.min(1,(t-anim.t0)/anim.dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    place(anim.fx+(anim.tx-anim.fx)*e,anim.fz+(anim.tz-anim.fz)*e,anim.fa+(anim.ta-anim.fa)*e,anim.walk&&!reduce?Math.sin(k*Math.PI)*0.05:0);
+    if(k>=1){var done=anim.done;anim=null;if(done)done();if(queued&&!modalOpen){var q=queued;queued=null;act(q)}}}
+  var s=t/1000,i;
+  for(i in coinMesh)coinMesh[i].rotation.z=s*2.2;
+  for(i=0;i<objs.st.length;i++)if(objs.st[i])objs.st[i].position.y=0.95+Math.sin(s*2+i)*0.07;
+  objs.stars.rotation.y=-camera.rotation.y; // 星星不跟着头转
+  renderer.render(scene,camera);drawMap();
+}
+
+/* ---------- 小地图 ---------- */
+function drawMap(){
+  var n=S.n,W=208,c=W/n,g=mctx,i;g.clearRect(0,0,W,W);
+  if(Date.now()<hintUntil){g.fillStyle="#f0bd4f";for(i=0;i<hintCells.length;i++){var k=hintCells[i];
+      g.globalAlpha=.5+.4*Math.sin(Date.now()/170+i);g.beginPath();g.arc((k%n+.5)*c,(Math.floor(k/n)+.5)*c,c*0.16,0,7);g.fill()}g.globalAlpha=1}
+  g.strokeStyle="#ecd9ae";g.lineWidth=3;g.lineCap="round";
+  for(i=0;i<S.seen.length;i++){var s=S.seen[i],x=s%n,y=Math.floor(s/n),w=S.cells[s];
+    g.fillStyle="rgba(236,217,174,.16)";g.fillRect(x*c,y*c,c,c);g.beginPath();
+    if(w&1){g.moveTo(x*c,y*c);g.lineTo((x+1)*c,y*c)}if(w&2){g.moveTo((x+1)*c,y*c);g.lineTo((x+1)*c,(y+1)*c)}
+    if(w&4){g.moveTo(x*c,(y+1)*c);g.lineTo((x+1)*c,(y+1)*c)}if(w&8){g.moveTo(x*c,y*c);g.lineTo(x*c,(y+1)*c)}g.stroke()}
+  var nx=nextStation();
+  if(nx&&Date.now()<hintUntil){g.fillStyle=INFO[nx.type].col;g.beginPath();g.arc((nx.x+.5)*c,(nx.y+.5)*c,c*0.3,0,7);g.fill()}
+  g.save();g.translate((S.px+.5)*c,(S.py+.5)*c);g.rotate(S.dir*Math.PI/2);g.fillStyle="#e2577a";
+  g.beginPath();g.moveTo(0,-c*0.4);g.lineTo(c*0.3,c*0.32);g.lineTo(-c*0.3,c*0.32);g.closePath();g.fill();g.restore();
+}
+
+/* ---------- 走路 ---------- */
+function refresh(){
+  $("steps").textContent=S.steps;$("coins").textContent=S.got;$("coinsAll").textContent=S.coinsAll;
+  $("hintN").textContent=S.hints;$("hint").disabled=S.hints<=0||S.won;
+  var li=$("pages").children;for(var i=0;i<4;i++)li[i].classList.toggle("on",S.st[i].solved);
+}
+function say(t){$("say").textContent=t}
+function arrive(){
+  var k=S.py*S.n+S.px;if(S.seen.indexOf(k)<0)S.seen.push(k);
+  var ci=S.coins.indexOf(k);
+  if(ci>=0){S.coins.splice(ci,1);S.got++;tone(1175,.15);later2(function(){tone(1568,.2)},90);
+    if(coinMesh[k]){world.remove(coinMesh[k]);delete coinMesh[k]}say("捡到一枚金币！")}
+  refresh();
+}
+function go(tx,ty,done){
+  S.px=tx;S.py=ty;S.steps++;
+  var fx=camera.position.x,fz=camera.position.z;
+  anim={t0:performance.now(),dur:reduce?1:240,fx:fx,fz:fz,fa:yaw,tx:tx*CS+CS/2,tz:ty*CS+CS/2,ta:yaw,walk:true,done:function(){arrive();if(done)done()}};
+}
+function act(a){
+  if(!S||!ok3d||modalOpen||S.won)return;
+  if(anim){queued=a;return}
+  if(a==="L"||a==="R"){
+    S.dir=(S.dir+(a==="L"?3:1))%4;var ta=yaw+(a==="L"?1:-1)*Math.PI/2;
+    anim={t0:performance.now(),dur:reduce?1:200,fx:camera.position.x,fz:camera.position.z,tx:camera.position.x,tz:camera.position.z,fa:yaw,ta:ta};yaw=ta;return}
+  var d=a==="F"?S.dir:(S.dir+2)%4;
+  if(S.cells[S.py*S.n+S.px]&BIT[d]){say(a==="F"?"前面是墙。转个方向看看。":"后面是墙。");tone(150,.12);return}
+  var tx=S.px+DX[d],ty=S.py+DY[d],s=stationAt(tx,ty);
+  if(s&&!s.solved){challenge(s);return}
+  if($("say").textContent.indexOf("墙")>=0)say("");
+  go(tx,ty);
+}
+function hint(){
+  if(!S||S.won||S.hints<=0||modalOpen)return;
+  var target=nextStation();if(!target)return;
+  var r=bfs(S.cells,S.n,S.px,S.py),p=pathTo(r,target.y*S.n+target.x);
+  hintCells=p.slice(1);hintUntil=Date.now()+6000;S.hints--;refresh();
+  say("神鹰在洞顶盘旋了一圈。看右上角的小地图，亮点通向"+INFO[target.type].name+"。");
+}
+
+/* ---------- 声音 ---------- */
+var ac=null;
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}}
+function tone(f,dur,type){
+  try{unlock();var o=ac.createOscillator(),g=ac.createGain();o.type=type||"triangle";o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.22,ac.currentTime+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(dur||.3));
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(dur||.3)+.05)}catch(e){}
+}
+function later2(fn,ms){setTimeout(fn,ms)}
+function chime(){[587,740,880,1175].forEach(function(f,i){later2(function(){tone(f,.4)},i*110)})}
+
+/* ---------- 弹窗 ---------- */
+function later(fn,ms){var id=setTimeout(fn,ms);timers.push(id);return id}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function show(nodes){clearTimers();inner.innerHTML="";nodes.forEach(function(n){if(n)inner.appendChild(n)});veil.classList.add("show");modalOpen=true;queued=null;stopHold();inner.scrollTop=0}
+function hide(){clearTimers();veil.classList.remove("show");modalOpen=false}
+function leaveBtn(){var b=el("button","ghost","等会儿再来");b.onclick=hide;return b}
+function pips(){var p=el("div","pips");for(var i=0;i<3;i++)p.appendChild(el("i"));return p}
+function challenge(s){({ali:ali,aladdin:aladdin,carpet:carpet,sinbad:sinbad,final:finale})[s.type](s)}
+function solved(s){
+  s.solved=true;var i=S.st.indexOf(s);
+  if(objs.st[i]){world.remove(objs.st[i]);objs.st[i]=null}
+  chime();refresh();
+  var I=INFO[s.type],card=el("p","card",I.card);card.style.setProperty("--c","var("+I.c+")");
+  var b=el("button","btn main","收好这一页，继续走");
+  b.onclick=function(){hide();say("你找到了「"+I.page+"」这一页故事。");go(s.x,s.y)};
+  show([el("div","who","📜"),el("h2",null,"一页故事："+I.page),card,b]);
+}
+
+/* 石门：咒语 */
+function ali(s){
+  var Q=[{q:"石门关得紧紧的，上面刻着一行字：说出咒语，我就打开。",a:"芝麻开门",o:["大麦开门","西瓜开门","豆子开门"],h:"它很小很香，可以撒在烧饼上。"},
+         {q:"强盗在阿里巴巴家的门上画了个记号，想晚上来找他。聪明的女仆马尔吉娜该怎么办？",a:"在每一家的门上都画上一样的记号",o:["把门漆成红色","在门口放一只小狗"],h:"要是每扇门看上去都一样，强盗还认得出吗？"}];
+  var list=S.n>6?Q:[Q[0]],idx=0;
+  function ask(){var r=list[idx],note=el("p","note",""),opts=el("div","opts");
+    shuffle([r.a].concat(r.o)).forEach(function(t){var b=el("button","opt",t);
+      b.onclick=function(){if(t===r.a){tone(784,.3);idx++;if(idx<list.length)ask();else solved(s)}
+        else{tone(196,.3);b.classList.add("no");note.textContent="石门一动不动。提示："+r.h}};opts.appendChild(b)});
+    show([el("div","who",idx?"🏺":"🚪"),el("h2",null,idx?"门上的记号":"藏宝洞的石门"),el("p",null,r.q),opts,note,leaveBtn()])}
+  ask();
+}
+/* 神灯：擦亮 */
+function aladdin(s){
+  var v=0,done=false,bar=el("div","meter"),fill=el("i");bar.appendChild(fill);
+  var lamp=el("button","lamp","🪔"),note=el("p","note","灯上全是灰。");
+  lamp.setAttribute("aria-label","擦神灯");
+  var decay=S.n<=6?1.0:S.n<=8?1.6:2.2;
+  lamp.onclick=function(){if(done)return;v=Math.min(100,v+11);tone(300+v*6,.1);fill.style.width=v+"%";
+    note.textContent=v<40?"再擦擦，开始发亮了。":v<80?"灯里冒烟了，别停！":"就差一点点！";
+    if(v>=100){done=true;clearTimers();lamp.textContent="🧞";note.textContent="灯神伸了个大懒腰：是谁叫醒了我？";later(function(){solved(s)},1100)}};
+  function tick(){if(done)return;v=Math.max(0,v-decay);fill.style.width=v+"%";later(tick,100)}
+  show([el("h2",null,"一盏旧油灯"),el("p",null,"角落里躺着一盏油灯。用手指快快地擦它，把下面的长条擦满。手一停，光就会暗下去。"),lamp,bar,note,leaveBtn()]);
+  tick();
+}
+/* 飞毯：翻出一样的花纹 */
+function carpet(s){
+  var pairs=S.n<=6?3:S.n<=8?4:6,sym=shuffle(["🌙","⭐","🐪","🕌","🌴","🏺"]).slice(0,pairs);
+  var deck=shuffle(sym.concat(sym)),grid=el("div","grid"+(pairs===3?" three":"")),open=[],lock=false,left=pairs;
+  var note=el("p","note","");
+  deck.forEach(function(ch){var b=el("button","tile",ch);b.setAttribute("aria-label","一块花纹");
+    b.onclick=function(){if(lock||b.classList.contains("up")||b.classList.contains("done"))return;
+      b.classList.add("up");tone(520,.1);open.push(b);
+      if(open.length===2){lock=true;var a=open[0],c=open[1];open=[];
+        if(a.textContent===c.textContent){later(function(){a.classList.add("done");c.classList.add("done");tone(880,.2);lock=false;left--;
+            note.textContent=left?"对上了一对！":"花纹都补好了，飞毯抖了抖，飘了起来。";if(!left)later(function(){solved(s)},900)},300)}
+        else later(function(){a.classList.remove("up");c.classList.remove("up");lock=false;note.textContent="不一样。记住它们在哪儿。"},800)}};
+    grid.appendChild(b)});
+  show([el("h2",null,"飞不起来的飞毯"),el("p",null,"飞毯上的花纹被风吹乱了。每次翻两块，把一样的花纹配成一对，全部配好它才能飞。"),grid,note,leaveBtn()]);
+}
+/* 辛巴达：哪座岛是大鱼 */
+function sinbad(s){
+  var round=0,amps=S.n<=6?[7,5,4]:S.n<=8?[6,4,2.5]:[5,3,1.8],pp=pips(),note=el("p","note",""),sea=el("div","sea");
+  function deal(){sea.innerHTML="";var whale=Math.floor(Math.random()*3);note.textContent="仔细看，哪一座在轻轻地动？";
+    for(var i=0;i<3;i++)(function(i){var b=el("button","isle","🏝️");b.setAttribute("aria-label","第"+(i+1)+"座岛");
+      if(i===whale){b.classList.add("wig");b.style.setProperty("--amp",amps[round]+"px");b.style.animationDelay=(-Math.random()*1.5)+"s"}
+      b.onclick=function(){if(i===whale){b.classList.remove("wig");b.textContent="🐋";tone(660+round*120,.3);pp.children[round].classList.add("on");round++;
+          note.textContent="找到了！大鱼打了个哈欠，游走了。";Array.prototype.forEach.call(sea.children,function(x){x.onclick=null});
+          later(function(){if(round>=3)solved(s);else deal()},1000)}
+        else{tone(196,.25);note.textContent="这座是真的岛，可以放心上去。再看看别的。"}};
+      sea.appendChild(b)})(i)}
+  show([el("h2",null,"辛巴达的难题"),el("p",null,"水手辛巴达想靠岸生火做饭。三座小岛里有一座其实是睡着的大鱼，它会偷偷动一下。帮他找出来，一共三次。"),sea,pp,note,leaveBtn()]);
+  deal();
+}
+/* 最深处：山鲁佐德 */
+function finale(s){
+  var note=el("p","note",""),opts=el("div","opts"),A="把四页故事装订成的那本书";
+  shuffle(["堆成小山的金币","比鸡蛋还大的红宝石",A]).forEach(function(t){var b=el("button","opt",t);
+    b.onclick=function(){if(t===A){s.solved=true;S.won=true;refresh();win()}
+      else{tone(196,.3);b.classList.add("no");note.textContent="山鲁佐德笑着摇头：那些总有花完的一天。再想想。"}};opts.appendChild(b)});
+  show([el("div","who","👑"),el("h2",null,"洞穴的最深处"),
+    el("p",null,"金币和宝石堆到了洞顶。讲故事的姑娘山鲁佐德坐在中间，她说：这里的宝贝你只能带走一样。哪一样最珍贵？"),opts,note,leaveBtn()]);
+}
+function win(){
+  chime();var b=el("button","btn main","再闯一座藏宝洞");b.onclick=intro;
+  say("你带走了《一千零一夜》！");
+  show([el("div","book","📖"),el("h2",null,"一千零一夜"),
+    el("p",null,"四页故事合成了一本书。金币会花完，好故事讲上一千零一个夜晚也讲不完，还能讲给别人听。"),
+    el("p","card","山鲁佐德每晚给国王讲一个故事，讲到最精彩的地方天就亮了，国王只好等到第二天晚上。她一连讲了一千零一夜。你走了 "+S.steps+" 步，捡到 "+S.got+"/"+S.coinsAll+" 枚金币。"),b]);
+}
+function intro(){
+  var lvl=el("div","opts");
+  [[6,"小小探险家","洞小一点，挑战慢一点"],[8,"机灵的阿里巴巴","刚刚好"],[10,"航海家辛巴达","洞更大，挑战更难"]].forEach(function(o){
+    var b=el("button","opt");b.appendChild(el("b",null,o[1]));b.appendChild(document.createTextNode(o[2]));
+    b.onclick=function(){unlock();tone(523,.2);newGame(o[0]);hide()};lvl.appendChild(b)});
+  show([el("h2",null,"一千零一夜的藏宝洞"),
+    el("p",null,"沙漠里有一座山洞，里面弯弯曲曲像迷宫。传说最深处藏着世界上最珍贵的宝贝。"),
+    el("p",null,"洞里散落着四页故事：阿里巴巴、阿拉丁、飞毯和辛巴达。举起火把，把它们都找回来。"),
+    el("p",null,"选一个难度，出发："),lvl]);
+}
+
+/* ---------- 输入 ---------- */
+var hold=null;
+function stopHold(){if(hold){clearInterval(hold);hold=null}}
+Array.prototype.forEach.call(document.querySelectorAll(".dpad button"),function(b){
+  var a=b.dataset.a;
+  b.addEventListener("pointerdown",function(e){e.preventDefault();unlock();stopHold();act(a);if(a==="F")hold=setInterval(function(){if(!anim)act(a)},90)});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){b.addEventListener(ev,stopHold)});
+  b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();act(a)}});
+});
+document.addEventListener("keydown",function(e){
+  var m={ArrowUp:"F",ArrowRight:"R",ArrowDown:"B",ArrowLeft:"L"}[e.key];
+  if(m&&!modalOpen){e.preventDefault();unlock();act(m)}
+});
+var sx=0,sy=0,sw=false;
+glc.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;sw=true});
+glc.addEventListener("pointerup",function(e){if(!sw)return;sw=false;unlock();var dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20){act("F");return}
+  if(Math.abs(dx)>Math.abs(dy))act(dx>0?"R":"L");else act(dy<0?"F":"B")});
+$("hint").onclick=hint;
+$("again").onclick=intro;
+window.addEventListener("resize",resize);
+
+/* ---------- 启动 ---------- */
+function start(data){
+  ok3d=init3d();
+  if(!ok3d){$("nogl").style.display="flex";resize();return}
+  if(data&&data.cells&&data.st&&data.coins){S=data;build();refresh();if(S.won)intro()}
+  else{newGame(8);intro()}
+  requestAnimationFrame(loop);
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return S});
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>迷宫寻宝 心之宝石</title>
+<style>
+:root{
+  /* 黑绘陶瓶：黑釉底、陶土色迷宫、骨白文字，爱琴海蓝只用在可点的东西上 */
+  --glaze:#1c1410;
+  --glaze-2:#2b201a;
+  --clay:#d9753a;
+  --clay-light:#f0b77e;
+  --bone:#f6ead7;
+  --aegean:#2aa3b8;
+  --thread:#c2202b;
+  --wisdom:#5db7ff; --courage:#ff6b5a; --love:#ffc94d; --hope:#7fe0a0;
+  --display:"ZCOOL XiaoWei","Songti SC","STSong","SimSun",serif;
+  --body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--glaze);color:var(--bone);font-family:var(--body);font-size:15px;line-height:1.6}
+.app{max-width:520px;margin:0 auto;padding:10px 16px 18px;display:flex;flex-direction:column;gap:10px;min-height:100%}
+.key{height:12px;background-repeat:repeat-x;background-size:12px 12px;opacity:.9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M0 18H18V2H5V13H12V8' fill='none' stroke='%23d9753a' stroke-width='2.4'/%3E%3C/svg%3E")}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1;margin:0;letter-spacing:.08em;color:var(--clay-light)}
+.steps{font-size:13px;color:var(--clay-light);font-variant-numeric:tabular-nums}
+.shards{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+.shards li{flex:1;display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #4a372c;border-radius:4px;font-size:13px;color:#8d7767;background:var(--glaze-2)}
+.shards i{width:12px;height:12px;transform:rotate(45deg);border:1.5px solid #6b5546;flex:none}
+.shards li.on{color:var(--bone);border-color:var(--c)}
+.shards li.on i{background:var(--c);border-color:var(--c);box-shadow:0 0 10px var(--c)}
+.board{display:flex;justify-content:center}
+canvas{display:block;border-radius:6px;touch-action:none;background:var(--clay)}
+.say{min-height:44px;margin:0;font-size:14px;color:var(--bone)}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.side{display:flex;flex-direction:column;gap:10px;flex:1;max-width:190px}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.btn{background:var(--glaze-2);border:1.5px solid var(--aegean);color:var(--bone);border-radius:6px;padding:10px 12px;font-size:14px;text-align:left}
+.btn:disabled{opacity:.45;border-color:#4a372c}
+.btn.main{background:var(--clay);border-color:var(--clay);color:var(--glaze);font-weight:700;text-align:center;font-size:16px;padding:12px 14px}
+button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px;flex:none}
+.dpad button{background:var(--clay);color:var(--glaze);border-radius:10px;font-size:24px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none}
+.dpad button:active{background:var(--clay-light)}
+.dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .r{grid-area:2/3}.dpad .d{grid-area:3/2}
+.dpad .mid{grid-area:2/2;border-radius:50%;background:var(--glaze-2);border:1.5px solid #4a372c}
+
+.veil{position:fixed;inset:0;background:rgba(12,8,6,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:10;overflow:auto}
+.veil.show{display:flex}
+.panel{background:var(--bone);color:var(--glaze);width:100%;max-width:440px;border-radius:8px;overflow:hidden;max-height:100%;display:flex;flex-direction:column}
+.panel .key{background-color:var(--glaze);flex:none}
+.inner{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.panel h2{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.2;margin:0;letter-spacing:.04em;text-wrap:balance}
+.panel p{margin:0}
+.who{font-size:44px;line-height:1;text-align:center}
+.note{font-size:14px;min-height:22px;color:#8a3a12;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:#fff8ea;border:1.5px solid var(--glaze);border-radius:6px;padding:11px 12px;text-align:left;font-size:15px;color:var(--glaze)}
+.opt:active{background:var(--clay-light)}
+.opt.no{border-color:#b9a892;color:#9a8a78;text-decoration:line-through}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.ghost{background:none;border:1.5px solid #b9a892;border-radius:6px;padding:10px;color:#6a5646;font-size:14px}
+.pips{display:flex;gap:6px;justify-content:center}
+.pips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--glaze)}
+.pips i.on{background:var(--clay)}
+.card{border-left:4px solid var(--c,var(--clay));padding:2px 0 2px 12px;font-size:14.5px}
+.lvl{display:flex;flex-direction:column;gap:8px}
+.lvl .opt b{font-family:var(--display);font-weight:400;font-size:19px;margin-right:8px}
+
+/* 美杜莎 */
+.medusa{position:relative;width:210px;max-width:100%;margin:0 auto}
+.medusa svg{display:block;width:100%;height:auto;transform-origin:50% 90%}
+.medusa.sing svg{animation:sway 1.7s ease-in-out infinite}
+.medusa .lit,.medusa .o{display:none}
+.medusa.open .lit{display:block;filter:drop-shadow(0 0 7px #ffe14d)}
+.medusa.open .shut{display:none}
+.medusa.sing .o{display:block}
+.medusa.sing .smile{display:none}
+.medusa .n{position:absolute;top:42%;font-size:24px;color:#1f8a6b;animation:rise 1s ease-out forwards;pointer-events:none}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-70px)}}
+/* 里拉琴 */
+.heads{display:flex;justify-content:center;gap:6px;font-size:38px;line-height:1}
+.lyre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lyre button{height:92px;border-radius:8px;border:2px solid var(--glaze);background:var(--s);opacity:.55;font-size:15px;font-weight:700;color:var(--glaze)}
+.lyre button.lit{opacity:1;transform:translateY(-4px);box-shadow:0 0 18px var(--s)}
+.lyre.wait button{pointer-events:none}
+/* 潘多拉 */
+.sky{position:relative;height:230px;background:var(--glaze);border-radius:8px;overflow:hidden;touch-action:none}
+.sky button{position:absolute;left:0;top:0;padding:7px 10px;border-radius:16px;font-size:14px;transition:transform .85s ease-in-out;white-space:nowrap}
+.sky .bad{background:#4b4039;color:#c9b9a8}
+.sky .good{background:var(--hope);color:var(--glaze);font-weight:700;box-shadow:0 0 16px 4px var(--hope)}
+/* 宝石 */
+.gem{width:130px;height:130px;margin:14px auto 6px;position:relative;animation:spin 6s linear infinite}
+.gem i{position:absolute;inset:0}
+.gem i:nth-child(1){background:var(--wisdom);clip-path:polygon(50% 0,50% 50%,0 50%)}
+.gem i:nth-child(2){background:var(--courage);clip-path:polygon(50% 0,100% 50%,50% 50%)}
+.gem i:nth-child(3){background:var(--love);clip-path:polygon(0 50%,50% 50%,50% 100%)}
+.gem i:nth-child(4){background:var(--hope);clip-path:polygon(50% 50%,100% 50%,50% 100%)}
+.gem{filter:drop-shadow(0 0 16px #fff3c4)}
+@keyframes spin{0%,100%{transform:rotateY(0) scale(1)}50%{transform:rotateY(180deg) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.gem,.medusa.sing svg{animation:none}.medusa .n{display:none}.sky button{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="key" aria-hidden="true"></div>
+  <header>
+    <h1>迷宫寻宝</h1>
+    <span class="steps">走了 <span id="steps">0</span> 步</span>
+  </header>
+  <ul class="shards" id="shards" aria-label="已经得到的光">
+    <li style="--c:var(--wisdom)"><i></i>智慧</li>
+    <li style="--c:var(--courage)"><i></i>勇气</li>
+    <li style="--c:var(--love)"><i></i>友爱</li>
+    <li style="--c:var(--hope)"><i></i>希望</li>
+  </ul>
+  <div class="board" id="board"><canvas id="cv" aria-label="迷宫"></canvas></div>
+  <p class="say" id="say" aria-live="polite"></p>
+  <div class="controls">
+    <div class="side">
+      <button class="btn" id="hint">🦉 问问猫头鹰（<span id="hintN">3</span>）</button>
+      <button class="btn" id="again">换一座迷宫</button>
+    </div>
+    <div class="dpad" aria-label="方向键">
+      <button class="u" data-d="0" aria-label="向上">▲</button>
+      <button class="l" data-d="3" aria-label="向左">◀</button>
+      <span class="mid" aria-hidden="true"></span>
+      <button class="r" data-d="1" aria-label="向右">▶</button>
+      <button class="d" data-d="2" aria-label="向下">▼</button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true">
+  <div class="panel"><div class="key" aria-hidden="true"></div><div class="inner" id="inner"></div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var cv=$("cv"),ctx=cv.getContext("2d"),veil=$("veil"),inner=$("inner");
+var DX=[0,1,0,-1],DY=[-1,0,1,0],BIT=[1,2,4,8],OPP=[2,3,0,1];
+var TYPES=["sphinx","medusa","cerberus","pandora"];
+var INFO={
+  sphinx:{icon:"🦁",name:"斯芬克斯",light:"智慧之光",c:"--wisdom",
+    card:"传说斯芬克斯长着狮子的身体和鹰的翅膀，守在忒拜城外，拿同一个谜语考每个过路人。俄狄浦斯答出了「人」，她才让开了路。"},
+  medusa:{icon:"👸",name:"美杜莎",light:"勇气之光",c:"--courage",
+    card:"罗马诗人奥维德写过，美杜莎原本是一位头发特别美的少女，后来头发变成了小蛇，谁直视她就会变成石头。英雄珀尔修斯向女神雅典娜借来亮闪闪的铜盾当镜子，只看盾里的倒影。雅典娜在罗马神话里叫密涅瓦。"},
+  cerberus:{icon:"🐶",name:"三头犬刻耳柏洛斯",light:"友爱之光",c:"--love",
+    card:"刻耳柏洛斯是看守冥界大门的三头犬。音乐家俄耳甫斯没有动手，他弹起里拉琴，三个脑袋就都睡着了。冥界的主人哈迪斯，罗马人叫他普路托。"},
+  pandora:{icon:"🎁",name:"潘多拉的盒子",light:"希望之光",c:"--hope",
+    card:"潘多拉忍不住打开了宙斯送来的盒子，烦恼一下子飞向人间。她赶紧盖上盖子，盒底还留着一样东西，就是希望。宙斯在罗马神话里叫朱庇特。"},
+  final:{icon:"🏛️",name:"神殿",c:"--clay"}
+};
+var S=null,timers=[],modalOpen=false,hintUntil=0,hintCells=[];
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- 迷宫 ---------- */
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function carve(n){
+  var cells=[],seen=[],i;for(i=0;i<n*n;i++){cells.push(15);seen.push(false)}
+  var stack=[[0,0]];seen[0]=true;
+  while(stack.length){
+    var cur=stack[stack.length-1],x=cur[0],y=cur[1],dirs=shuffle([0,1,2,3]),moved=false;
+    for(i=0;i<4;i++){var d=dirs[i],nx=x+DX[d],ny=y+DY[d];
+      if(nx<0||ny<0||nx>=n||ny>=n||seen[ny*n+nx])continue;
+      cells[y*n+x]&=~BIT[d];cells[ny*n+nx]&=~BIT[OPP[d]];seen[ny*n+nx]=true;stack.push([nx,ny]);moved=true;break}
+    if(!moved)stack.pop();
+  }
+  return cells;
+}
+function open(x,y,d){return !(S.cells[y*S.n+x]&BIT[d])}
+function bfs(cells,n,sx,sy){
+  var prev=new Array(n*n).fill(-2),dist=new Array(n*n).fill(-1),q=[sy*n+sx];prev[q[0]]=-1;dist[q[0]]=0;
+  for(var h=0;h<q.length;h++){var k=q[h],x=k%n,y=(k-x)/n;
+    for(var d=0;d<4;d++){if(cells[k]&BIT[d])continue;var nk=(y+DY[d])*n+x+DX[d];
+      if(prev[nk]!==-2)continue;prev[nk]=k;dist[nk]=dist[k]+1;q.push(nk)}}
+  return {prev:prev,dist:dist};
+}
+function pathTo(r,k){var p=[];while(k!==-1){p.push(k);k=r.prev[k]}return p.reverse()}
+function newGame(n){
+  var cells,r,far,path;
+  do{cells=carve(n);r=bfs(cells,n,0,0);far=0;
+    for(var i=0;i<n*n;i++)if(r.dist[i]>r.dist[far])far=i;
+    path=pathTo(r,far);
+  }while(path.length<12);
+  var st=[];
+  for(var k=0;k<4;k++){var c=path[Math.round(path.length*(k+1)/5)];st.push({x:c%n,y:Math.floor(c/n),type:TYPES[k],solved:false})}
+  st.push({x:far%n,y:Math.floor(far/n),type:"final",solved:false});
+  S={n:n,cells:cells,px:0,py:0,ax:0,ay:0,trail:[[0,0]],st:st,hints:3,steps:0,won:false};
+  hintCells=[];
+  say("阿里阿德涅的红线会记住你走过的路。出发吧，小英雄！");
+  refresh();
+}
+function stationAt(x,y){for(var i=0;i<S.st.length;i++)if(S.st[i].x===x&&S.st[i].y===y)return S.st[i];return null}
+function nextStation(){for(var i=0;i<S.st.length;i++)if(!S.st[i].solved)return S.st[i];return null}
+
+/* ---------- 画面 ---------- */
+var W=300;
+function resize(){
+  var w=$("board").clientWidth,h=window.innerHeight-300;
+  W=Math.max(240,Math.min(w,Math.max(h,280),480));
+  var dpr=window.devicePixelRatio||1;
+  cv.style.width=W+"px";cv.style.height=W+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(W*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+var COL={};
+function draw(){
+  if(!S)return;
+  var n=S.n,lw=Math.max(3,W/n*0.13),pad=lw/2+1,c=(W-2*pad)/n,i,x,y;
+  ctx.clearRect(0,0,W,W);ctx.fillStyle=COL.clay;ctx.fillRect(0,0,W,W);
+  ctx.save();ctx.translate(pad,pad);
+  // 走过的格子颜色浅一点
+  // 红线
+  ctx.strokeStyle=COL.thread;ctx.lineWidth=Math.max(2,c*0.09);ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
+  for(i=0;i<S.trail.length-1;i++){x=(S.trail[i][0]+.5)*c;y=(S.trail[i][1]+.5)*c;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}
+  if(S.trail.length===1)ctx.moveTo(.5*c,.5*c);
+  ctx.lineTo((S.ax+.5)*c,(S.ay+.5)*c);ctx.stroke();
+  // 猫头鹰的提示
+  if(Date.now()<hintUntil){ctx.fillStyle=COL.bone;
+    for(i=0;i<hintCells.length;i++){var k=hintCells[i];ctx.globalAlpha=.55+.4*Math.sin(Date.now()/160+i);
+      ctx.beginPath();ctx.arc((k%n+.5)*c,(Math.floor(k/n)+.5)*c,c*0.14,0,7);ctx.fill()}
+    ctx.globalAlpha=1}
+  // 关卡
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  for(i=0;i<S.st.length;i++){var s=S.st[i],cx=(s.x+.5)*c,cy=(s.y+.5)*c;
+    if(s.solved&&s.type!=="final"){ctx.fillStyle=COL[s.type];ctx.strokeStyle=COL.glaze;ctx.lineWidth=1.5;var g=c*0.2;
+      ctx.beginPath();ctx.moveTo(cx,cy-g);ctx.lineTo(cx+g,cy);ctx.lineTo(cx,cy+g);ctx.lineTo(cx-g,cy);ctx.closePath();ctx.fill();ctx.stroke()}
+    else{ctx.font=Math.round(c*0.62)+"px serif";ctx.fillStyle=COL.glaze;ctx.fillText(INFO[s.type].icon,cx,cy+c*0.04)}}
+  // 墙
+  ctx.strokeStyle=COL.glaze;ctx.lineWidth=lw;ctx.lineCap="round";ctx.beginPath();
+  for(y=0;y<n;y++)for(x=0;x<n;x++){var w=S.cells[y*n+x];
+    if(w&1){ctx.moveTo(x*c,y*c);ctx.lineTo((x+1)*c,y*c)}
+    if(w&8){ctx.moveTo(x*c,y*c);ctx.lineTo(x*c,(y+1)*c)}
+    if(x===n-1&&(w&2)){ctx.moveTo(n*c,y*c);ctx.lineTo(n*c,(y+1)*c)}
+    if(y===n-1&&(w&4)){ctx.moveTo(x*c,n*c);ctx.lineTo((x+1)*c,n*c)}}
+  ctx.stroke();
+  // 小英雄：黑釉圆盾，红色盔缨
+  var hx=(S.ax+.5)*c,hy=(S.ay+.5)*c,r=c*0.27;
+  ctx.fillStyle=COL.thread;ctx.beginPath();ctx.arc(hx,hy-r*0.55,r*0.8,Math.PI,0);ctx.fill();
+  ctx.fillStyle=COL.glaze;ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.fill();
+  ctx.strokeStyle=COL.bone;ctx.lineWidth=Math.max(1.5,r*0.16);ctx.beginPath();ctx.arc(hx,hy,r*0.62,0,7);ctx.stroke();
+  ctx.fillStyle=COL.bone;ctx.beginPath();ctx.arc(hx,hy,r*0.18,0,7);ctx.fill();
+  ctx.restore();
+}
+function loop(){
+  if(S){var k=reduce?1:0.35;S.ax+=(S.px-S.ax)*k;S.ay+=(S.py-S.ay)*k;
+    if(Math.abs(S.px-S.ax)<0.01)S.ax=S.px;if(Math.abs(S.py-S.ay)<0.01)S.ay=S.py}
+  draw();requestAnimationFrame(loop);
+}
+function refresh(){
+  $("steps").textContent=S.steps;$("hintN").textContent=S.hints;$("hint").disabled=S.hints<=0||S.won;
+  var li=$("shards").children;for(var i=0;i<4;i++)li[i].classList.toggle("on",S.st[i].solved);
+}
+function say(t){$("say").textContent=t}
+
+/* ---------- 走路 ---------- */
+function step(tx,ty){
+  var t=S.trail;
+  if(t.length>1&&t[t.length-2][0]===tx&&t[t.length-2][1]===ty)t.pop();else t.push([tx,ty]);
+  S.px=tx;S.py=ty;S.steps++;refresh();
+}
+function move(d){
+  if(!S||modalOpen||S.won)return;
+  if(!open(S.px,S.py,d)){say("这边是墙，换个方向试试。");return}
+  var tx=S.px+DX[d],ty=S.py+DY[d],s=stationAt(tx,ty);
+  if(s&&!s.solved){challenge(s);return}
+  step(tx,ty);
+  var p=$("say");if(p.textContent.indexOf("墙")>=0)say("");
+}
+function hint(){
+  if(!S||S.won||S.hints<=0||modalOpen)return;
+  var target=nextStation();if(!target)return;
+  var r=bfs(S.cells,S.n,S.px,S.py),p=pathTo(r,target.y*S.n+target.x);
+  hintCells=p.slice(1,5);hintUntil=Date.now()+3000;S.hints--;refresh();
+  say("雅典娜的猫头鹰扑了扑翅膀：跟着亮点走，前面是"+INFO[target.type].name+"。");
+}
+
+/* ---------- 声音 ---------- */
+var ac=null;
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}}
+function tone(f,dur,type){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+    var o=ac.createOscillator(),g=ac.createGain();o.type=type||"triangle";o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(dur||.35));
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(dur||.35)+.05)}catch(e){}
+}
+function chime(){[523,659,784,1047].forEach(function(f,i){later(function(){tone(f,.4)},i*110)})}
+
+/* ---------- 弹窗 ---------- */
+function later(fn,ms){var id=setTimeout(fn,ms);timers.push(id);return id}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function show(nodes){clearTimers();inner.innerHTML="";nodes.forEach(function(n){if(n)inner.appendChild(n)});veil.classList.add("show");modalOpen=true;inner.scrollTop=0}
+function hide(){clearTimers();veil.classList.remove("show");modalOpen=false}
+function leaveBtn(){var b=el("button","ghost","等会儿再来");b.onclick=hide;return b}
+function head(s,title,text){return [el("div","who",INFO[s.type].icon),el("h2",null,title),el("p",null,text)]}
+
+function challenge(s){({sphinx:sphinx,medusa:medusa,cerberus:cerberus,pandora:pandora,final:finale})[s.type](s)}
+function solved(s){
+  s.solved=true;step(s.x,s.y);chime();
+  var I=INFO[s.type],card=el("p","card",I.card);card.style.setProperty("--c","var("+I.c+")");
+  var go=el("button","btn main","继续前进");go.onclick=function(){hide();say("你得到了"+I.light+"。红线还在手里，接着走。")};
+  show([el("div","who","✨"),el("h2",null,"你得到了"+I.light),card,go]);
+}
+
+/* 斯芬克斯：谜语 */
+var RIDDLES=[
+  {q:"什么东西早上用四条腿走路，中午用两条腿，晚上用三条腿？",a:"人",o:["小狗","桌子"],h:"想想小宝宝怎么爬，老爷爷手里拿着什么。"},
+  {q:"什么东西有牙齿，却从来不咬人？",a:"梳子",o:["鳄鱼","老虎"],h:"每天早上它都会碰到你的头发。"},
+  {q:"什么东西越洗越脏？",a:"水",o:["衣服","小手"],h:"洗手的时候，是谁把泥巴带走了？"},
+  {q:"什么东西你一叫出它的名字，它就不见了？",a:"安静",o:["影子","月亮"],h:"嘘，小声一点。"}
+];
+function sphinx(s){
+  var list=[RIDDLES[0]].concat(shuffle(RIDDLES.slice(1)).slice(0,S.n>7?1:0)),idx=0;
+  function ask(){
+    var r=list[idx],note=el("p","note",""),opts=el("div","opts");
+    shuffle([r.a].concat(r.o)).forEach(function(t){var b=el("button","opt",t);
+      b.onclick=function(){
+        if(t===r.a){tone(784,.3);idx++;if(idx<list.length){note.textContent="";ask()}else solved(s)}
+        else{tone(196,.3);b.classList.add("no");note.textContent="斯芬克斯摇摇头。提示："+r.h}};
+      opts.appendChild(b)});
+    show(head(s,"斯芬克斯的谜语",list.length>1?"答对两个谜语，我就让你过去。（第 "+(idx+1)+" 个）":"答对我的谜语，我就让你过去。")
+      .concat([el("p",null,r.q),opts,note,leaveBtn()]));
+  }
+  ask();
+}
+
+/* 美杜莎：听歌，举镜盾 */
+var MEDUSA_SVG='<svg viewBox="0 0 200 190" aria-hidden="true"><g fill="none" stroke="#1f8a6b" stroke-width="13" stroke-linecap="round">'
+ +'<path d="M70 70C40 60 30 85 14 78"/><path d="M72 55C50 30 30 45 22 28"/><path d="M88 45C80 15 55 22 58 8"/><path d="M100 42C94 24 108 18 100 6"/>'
+ +'<path d="M112 45C120 15 145 22 142 8"/><path d="M128 55C150 30 170 45 178 28"/><path d="M130 70C160 60 170 85 186 78"/>'
+ +'<path d="M62 92C40 120 54 150 36 174" stroke-width="15"/><path d="M138 92C160 120 146 150 164 174" stroke-width="15"/></g>'
+ +'<g fill="#e6b422"><circle cx="14" cy="78" r="6"/><circle cx="22" cy="28" r="6"/><circle cx="58" cy="8" r="6"/><circle cx="100" cy="6" r="6"/><circle cx="142" cy="8" r="6"/><circle cx="178" cy="28" r="6"/><circle cx="186" cy="78" r="6"/></g>'
+ +'<ellipse cx="100" cy="80" rx="50" ry="44" fill="#1f8a6b"/><ellipse cx="100" cy="102" rx="38" ry="44" fill="#f6d2b0"/>'
+ +'<path d="M64 80Q100 56 136 80" fill="none" stroke="#e6b422" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="67" r="5" fill="#ff6b5a"/>'
+ +'<circle cx="77" cy="117" r="7" fill="#f49a9a" opacity=".65"/><circle cx="123" cy="117" r="7" fill="#f49a9a" opacity=".65"/>'
+ +'<g class="shut" fill="none" stroke="#1c1410" stroke-width="3" stroke-linecap="round"><path d="M73 100Q83 109 93 100"/><path d="M107 100Q117 109 127 100"/><path d="M73 100l-4 -3M127 100l4 -3"/></g>'
+ +'<g class="lit" fill="#ffe14d" stroke="#e6b422" stroke-width="2"><circle cx="83" cy="101" r="9"/><circle cx="117" cy="101" r="9"/></g>'
+ +'<path class="smile" d="M90 126Q100 135 110 126" fill="none" stroke="#b5433f" stroke-width="3" stroke-linecap="round"/><ellipse class="o" cx="100" cy="128" rx="6" ry="7" fill="#b5433f"/></svg>';
+var TUNE=[523,659,784,880,784,659,587,659,784,1047,880,784,659,587,523,587];
+function medusa(s){
+  var face=el("div","medusa");face.innerHTML=MEDUSA_SVG;
+  var pips=el("div","pips"),note=el("p","note","她闭着眼睛在唱歌，先听一听。"),got=0,isOpen=false,hit=false,ti=0;
+  for(var i=0;i<3;i++)pips.appendChild(el("i"));
+  var shield=el("button","btn main","🛡 举起镜盾");
+  var win=S.n<=7?1500:S.n<=9?1200:950,gap=430;
+  function singNote(){
+    tone(TUNE[ti++%TUNE.length],.45,"sine");
+    var n=el("span","n",ti%2?"♪":"♫");n.style.left=(20+Math.random()*60)+"%";face.appendChild(n);
+    setTimeout(function(){n.remove()},1000);
+  }
+  function cycle(){
+    isOpen=false;hit=false;face.classList.remove("open");
+    var k=3+Math.floor(Math.random()*3);
+    later(function(){face.classList.add("sing")},600);
+    for(var j=0;j<k;j++)later(singNote,600+j*gap);
+    later(function(){
+      face.classList.remove("sing");isOpen=true;face.classList.add("open");note.textContent="她唱完一句，睁眼了，快举盾！";
+      later(function(){if(!hit){note.textContent="慢了一点点，被石化了一秒钟。听她再唱一句。"}cycle()},win);
+    },600+k*gap+200);
+  }
+  shield.onclick=function(){
+    if(!isOpen){note.textContent="太早啦，等她唱完睁开眼睛再举盾。";return}
+    if(hit)return;hit=true;got++;tone(880,.25);face.classList.remove("open");
+    pips.children[got-1].classList.add("on");note.textContent="挡住了！她在镜子里看见自己，害羞地笑了。";
+    if(got>=3){clearTimers();later(function(){solved(s)},700)}
+  };
+  show([el("h2",null,"爱唱歌的美杜莎"),
+    el("p",null,"美杜莎的歌真好听，可是千万别直视她的眼睛。她每唱完一句就会睁眼，那一瞬间举起镜盾，挡住三次。"),
+    face,pips,note,shield,leaveBtn()]);
+  cycle();
+}
+
+/* 三头犬：里拉琴 */
+function cerberus(s){
+  var F=[392,440,523,659],C=["#5db7ff","#ff6b5a","#ffc94d","#7fe0a0"],N=["一","二","三","四"];
+  var lens=S.n<=7?[2,2,3]:S.n<=9?[2,3,4]:[3,4,5],round=0,seq=[],pos=0;
+  var heads=el("div","heads","🐶🐶🐶"),note=el("p","note",""),lyre=el("div","lyre wait"),btns=[];
+  F.forEach(function(f,i){var b=el("button",null,N[i]);b.style.setProperty("--s",C[i]);
+    b.onclick=function(){flash(i);
+      if(i===seq[pos]){pos++;if(pos===seq.length){round++;heads.textContent="😴".repeat(round)+"🐶".repeat(3-round);
+          if(round>=3){lyre.classList.add("wait");note.textContent="三个脑袋都睡着了。";later(function(){solved(s)},700)}
+          else{note.textContent="一个脑袋打起了呼噜。再来一段！";lyre.classList.add("wait");later(play,1000)}}}
+      else{note.textContent="弹错了一个音，再听一遍。";lyre.classList.add("wait");later(function(){replay()},900)}};
+    btns.push(b);lyre.appendChild(b)});
+  function flash(i){tone(F[i],.4);btns[i].classList.add("lit");setTimeout(function(){btns[i].classList.remove("lit")},280)}
+  function replay(){pos=0;lyre.classList.add("wait");note.textContent="仔细听……";
+    seq.forEach(function(i,k){later(function(){flash(i)},500+k*600)});
+    later(function(){lyre.classList.remove("wait");note.textContent="轮到你了，照着弹一遍。"},500+seq.length*600)}
+  function play(){seq=[];for(var k=0;k<lens[round];k++)seq.push(Math.floor(Math.random()*4));replay()}
+  var start=el("button","btn main","开始听琴");
+  start.onclick=function(){start.remove();play()};
+  show(head(s,"三头犬挡住了路","它不坏，只是在站岗。学俄耳甫斯弹里拉琴，把听到的旋律照着弹出来，哄三个脑袋睡觉。").slice(1)
+    .concat([heads,lyre,note,start,leaveBtn()]));
+}
+
+/* 潘多拉：抓住希望 */
+function pandora(s){
+  var sky=el("div","sky"),note=el("p","note","烦恼飞得到处都是。点住发光的「希望」，三次。"),pips=el("div","pips"),got=0,items=[];
+  for(var i=0;i<3;i++)pips.appendChild(el("i"));
+  ["烦恼","嫉妒","懒惰","害怕","生气","谎话"].slice(0,S.n<=7?4:6).forEach(function(t){
+    var b=el("button","bad",t);b.onpointerdown=function(){note.textContent="那是「"+t+"」，让它飞走吧。找发光的那一个。";tone(196,.2)};
+    items.push(b);sky.appendChild(b)});
+  var good=el("button","good","希望");
+  good.onpointerdown=function(){got++;tone(660+got*110,.3);pips.children[got-1].classList.add("on");
+    if(got>=3){clearTimers();note.textContent="你把希望捧在了手心。";later(function(){solved(s)},600)}
+    else{note.textContent="抓到了！它又飞起来了。";fly()}};
+  items.push(good);sky.appendChild(good);
+  function fly(){var w=sky.clientWidth||300,h=sky.clientHeight||230;
+    items.forEach(function(b){b.style.transform="translate("+Math.round(Math.random()*(w-70))+"px,"+Math.round(Math.random()*(h-40))+"px)"})}
+  function tick(){fly();later(tick,S.n<=7?1500:S.n<=9?1200:1000)}
+  show(head(s,"潘多拉的盒子","盒子已经打开了。").slice(1).concat([sky,pips,note,leaveBtn()]));
+  tick();
+}
+
+/* 神殿：最后一问 */
+function finale(s){
+  var note=el("p","note",""),opts=el("div","opts");
+  var A="我一路上得到的智慧、勇气、友爱和希望";
+  shuffle(["世界上最大的钻石","国王弥诺斯的黄金",A]).forEach(function(t){var b=el("button","opt",t);
+    b.onclick=function(){if(t===A){s.solved=true;step(s.x,s.y);S.won=true;refresh();win()}
+      else{tone(196,.3);b.classList.add("no");note.textContent="牛头人摇摇头：那些都会被人抢走。再想想。"}};
+    opts.appendChild(b)});
+  show([el("div","who","🐂"),el("h2",null,"迷宫的中心"),
+    el("p",null,"牛头人弥诺陶洛斯守在神殿门口。他没有生气，只问了你一个问题：世界上最珍贵的宝石是什么？"),opts,note,leaveBtn()]);
+}
+function win(){
+  chime();var gem=el("div","gem");for(var i=0;i<4;i++)gem.appendChild(el("i"));
+  var again=el("button","btn main","再闯一座迷宫");again.onclick=intro;
+  say("你找到了心之宝石！");
+  show([gem,el("h2",null,"心之宝石"),
+    el("p",null,"四道光合在一起，变成了一颗宝石。牛头人笑了：它谁也抢不走，因为它住在你心里。"),
+    el("p","card","这座迷宫是巧匠代达罗斯造的。你像英雄忒修斯一样，靠阿里阿德涅的红线走通了它，一共走了 "+S.steps+" 步。"),again]);
+}
+
+/* 开始 */
+function intro(){
+  var lvl=el("div","lvl");
+  [[7,"小小冒险家","迷宫小一点，挑战慢一点"],[9,"少年英雄","刚刚好"],[11,"传奇英雄","迷宫更大，挑战更快"]].forEach(function(o){
+    var b=el("button","opt");b.appendChild(el("b",null,o[1]));b.appendChild(document.createTextNode(o[2]));
+    b.onclick=function(){tone(523,.2);newGame(o[0]);hide()};lvl.appendChild(b)});
+  show([el("h2",null,"克里特岛的迷宫"),
+    el("p",null,"很久以前，巧匠代达罗斯造了一座谁也走不出来的迷宫。传说它的中心藏着世界上最珍贵的宝石。"),
+    el("p",null,"公主阿里阿德涅送给你一团红线。路上你会遇到斯芬克斯、美杜莎、三头犬和潘多拉的盒子，每过一关，就能得到一道光。"),
+    el("p",null,"选一个难度，出发："),lvl]);
+}
+
+/* ---------- 输入 ---------- */
+var hold=null;
+function stopHold(){if(hold){clearInterval(hold);hold=null}}
+Array.prototype.forEach.call(document.querySelectorAll(".dpad button"),function(b){
+  var d=+b.dataset.d;
+  b.addEventListener("pointerdown",function(e){e.preventDefault();unlock();stopHold();move(d);hold=setInterval(function(){move(d)},170)});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){b.addEventListener(ev,stopHold)});
+  b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();move(d)}});
+});
+document.addEventListener("keydown",function(e){
+  var m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];
+  if(m!=null&&!modalOpen){e.preventDefault();unlock();move(m)}
+});
+var sx=0,sy=0,sw=false;
+cv.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;sw=true});
+cv.addEventListener("pointerup",function(e){if(!sw)return;sw=false;unlock();var dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+  move(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))});
+$("hint").onclick=hint;
+$("again").onclick=intro;
+window.addEventListener("resize",resize);
+
+/* ---------- 启动 ---------- */
+function start(data){
+  ["clay","glaze","bone","thread"].forEach(function(k){COL[k]=css("--"+k)});
+  COL.sphinx=css("--wisdom");COL.medusa=css("--courage");COL.cerberus=css("--love");COL.pandora=css("--hope");
+  resize();
+  if(data&&data.cells&&data.st){S=data;S.ax=S.px;S.ay=S.py;refresh();if(S.won)intro()}
+  else{newGame(9);intro()}
+  requestAnimationFrame(loop);
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return S});
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
