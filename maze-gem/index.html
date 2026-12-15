@@ -96,17 +96,11 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 .sky .bad{background:#4b4039;color:#c9b9a8}
 .sky .good{background:var(--hope);color:var(--glaze);font-weight:700;box-shadow:0 0 16px 4px var(--hope)}
 /* 宝石 */
-.gem{width:130px;height:130px;margin:14px auto 6px;position:relative;animation:spin 6s linear infinite}
-.gem i{position:absolute;inset:0}
-.gem i:nth-child(1){background:var(--wisdom);clip-path:polygon(50% 0,50% 50%,0 50%)}
-.gem i:nth-child(2){background:var(--courage);clip-path:polygon(50% 0,100% 50%,50% 50%)}
-.gem i:nth-child(3){background:var(--love);clip-path:polygon(0 50%,50% 50%,50% 100%)}
-.gem i:nth-child(4){background:var(--hope);clip-path:polygon(50% 50%,100% 50%,50% 100%)}
-.gem{filter:drop-shadow(0 0 16px #fff3c4)}
-@keyframes spin{0%,100%{transform:rotateY(0) scale(1)}50%{transform:rotateY(180deg) scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.gem,.medusa.sing svg{animation:none}.medusa .n{display:none}.sky button{transition:none}}
+@media(prefers-reduced-motion:reduce){.medusa.sing svg{animation:none}.medusa .n{display:none}}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
+<link rel="stylesheet" href="../assets/story.css">
+<script src="../assets/story.js"></script>
 </head>
 <body>
 <div class="app">
@@ -228,11 +222,12 @@ function savedMaze(){
 }
 
 function resize(){
-  var w=$("board").clientWidth,h=window.innerHeight-368;
-  W=Math.max(240,Math.min(w,Math.max(h,280),480));
+  const wide=matchMedia("(min-width:900px) and (min-height:570px), (max-height:570px) and (orientation:landscape) and (min-width:620px)").matches;
+  var w=$("board").clientWidth,h=window.innerHeight-(wide?46:378);
+  W=Math.max(240,Math.min(w,Math.max(h,246),wide?740:492));
   var dpr=window.devicePixelRatio||1;
   cv.style.width=W+"px";cv.style.height=W+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(W*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.setTransform(dpr,0,0,dpr,0,0);delete cv.dataset.ready;
 }
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 var COL={};
@@ -280,7 +275,7 @@ function draw(){
         for(let j=0;j<3;j++){let a=time*1.5+j*2.094; sparkle(cx+c*.39*Math.cos(a),cy+c*.39*Math.sin(a),c*.09)}
       }
       cy+=Math.sin(time*2+i)*c*.035;
-      ctx.font=Math.round(c*0.62)+"px serif";ctx.fillStyle=COL.glaze;ctx.fillText(INFO[s.type].icon,cx,cy+c*0.04)}}
+      Story.icon(ctx,s.type,cx,cy,c*.41,time)}}
   // 墙
   ctx.strokeStyle=COL.glaze;ctx.lineWidth=lw;ctx.lineCap="round";ctx.beginPath();
   for(y=0;y<n;y++)for(x=0;x<n;x++){var w=S.cells[y*n+x];
@@ -310,11 +305,17 @@ function draw(){
   ctx.save();ctx.translate(hx,hy);ctx.scale(r,r);
   const stride=reduce?0:Math.min(1,Math.hypot(S.px-S.ax,S.py-S.ay)*4);
   ctx.rotate(stride*(S.px-S.ax)*.24);
+  const cheer=!reduce&&age<1?Math.sin(age*Math.PI):0;
+  const swing=Math.sin(time*17)*stride;
+  for(const side of [-1,1]){
+    ctx.save();ctx.translate(side*.55,.38);ctx.rotate(side*(-.55-1.77*cheer)+swing*.5);
+    oval(0,.23,.18,.32,"#247383");oval(0,.47,.17,.17,"#ffc381");ctx.restore()
+  }
   function oval(x,y,w,h,color){
     ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()
   }
   for(const side of [-1,1]){
-    oval(side*.38,.77+side*stride*.18,.27,.2,"#552825")
+    oval(side*.38,.77+side*swing*.26,.27,.2,"#552825")
   }
   oval(0,.46,.73,.43,"#be3521");oval(0,.37,.53,.42,"#1b5469");
   oval(0,-.1,.92,.93,"#47291a");
@@ -335,7 +336,7 @@ function draw(){
 function loop(){
   if(S){const now=performance.now();var k=reduce?1:1-Math.exp(-(now-previousFrame)/42);previousFrame=now;S.ax+=(S.px-S.ax)*k;S.ay+=(S.py-S.ay)*k;
     if(Math.abs(S.px-S.ax)<0.01)S.ax=S.px;if(Math.abs(S.py-S.ay)<0.01)S.ay=S.py}
-  draw();requestAnimationFrame(loop);
+  if(!modalOpen||!cv.dataset.ready){draw();cv.dataset.ready="1"}requestAnimationFrame(loop);
 }
 function refresh(){
   storeMaze();
@@ -353,7 +354,7 @@ function step(tx,ty){
 }
 function move(d){
   if(!S||modalOpen||S.won)return;
-  if(!open(S.px,S.py,d)){say("这边是墙，换个方向试试。");return}
+  if(!open(S.px,S.py,d)){if(!reduce)cv.animate([{transform:"translate(0)"},{transform:"translate("+DX[d]*3+"px,"+DY[d]*3+"px)"},{transform:"translate(0)"}],{duration:145});say("这边是墙，换个方向试试。");return}
   var tx=S.px+DX[d],ty=S.py+DY[d],s=stationAt(tx,ty);
   if(s&&!s.solved){challenge(s);return}
   step(tx,ty);
@@ -377,7 +378,7 @@ function tone(f,dur,type){
     g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(dur||.35));
     o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(dur||.35)+.05)}catch(e){}
 }
-function chime(){[523,659,784,1047].forEach(function(f,i){later(function(){tone(f,.4)},i*110)})}
+function chime(){[523,659,784,1047].forEach(function(f,i){setTimeout(function(){tone(f,.4)},i*110)})}
 
 /* ---------- 弹窗 ---------- */
 function later(fn,ms){var id=setTimeout(fn,ms);timers.push(id);return id}
@@ -386,7 +387,7 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 function show(nodes){clearTimers();inner.innerHTML="";nodes.forEach(function(n){if(n)inner.appendChild(n)});veil.classList.add("show");modalOpen=true;inner.scrollTop=0}
 function hide(){clearTimers();veil.classList.remove("show");modalOpen=false}
 function leaveBtn(){var b=el("button","ghost","等会儿再来");b.onclick=hide;return b}
-function head(s,title,text){return [el("div","who",INFO[s.type].icon),el("h2",null,title),el("p",null,text)]}
+function head(s,title,text){return [s.type==="sphinx"?Story.stage(s.type,INFO[s.type].name):null,el("h2",null,title),el("p",null,text)]}
 
 function challenge(s){({sphinx:sphinx,medusa:medusa,cerberus:cerberus,pandora:pandora,final:finale})[s.type](s)}
 function solved(s){
@@ -395,7 +396,9 @@ function solved(s){
   s.solved=true;step(s.x,s.y);chime();
   var I=INFO[s.type],card=el("p","card",I.card);card.style.setProperty("--c","var("+I.c+")");
   var go=el("button","btn main","继续前进");go.onclick=function(){burstAt=performance.now();hide();say("你得到了"+I.light+"。红线还在手里，接着走。")};
-  show([el("div","who","✨"),el("h2",null,"你得到了"+I.light),card,go]);
+  const picture=Story.stage(s.type==="cerberus"?"dogs":s.type,I.name);
+  if(s.type==="cerberus")picture.pose.asleep=3;
+  show([picture,el("h2",null,"你得到了"+I.light),card,go]);
 }
 
 /* 斯芬克斯：谜语 */
@@ -445,7 +448,7 @@ function medusa(s){
     setTimeout(function(){n.remove()},1000);
   }
   function cycle(){
-    isOpen=false;hit=false;face.classList.remove("open");
+    isOpen=false;hit=false;face.classList.remove("open","success");
     var k=3+Math.floor(Math.random()*3);
     later(function(){face.classList.add("sing")},600);
     for(var j=0;j<k;j++)later(singNote,600+j*gap);
@@ -456,7 +459,7 @@ function medusa(s){
   }
   shield.onclick=function(){
     if(!isOpen){note.textContent="太早啦，等她唱完睁开眼睛再举盾。";return}
-    if(hit)return;hit=true;got++;tone(880,.25);face.classList.remove("open");
+    if(hit)return;hit=true;face.classList.add("success");got++;tone(880,.25);face.classList.remove("open");
     pips.children[got-1].classList.add("on");note.textContent="挡住了！她在镜子里看见自己，害羞地笑了。";
     if(got>=3){clearTimers();later(function(){solved(s)},700)}
   };
@@ -470,11 +473,11 @@ function medusa(s){
 function cerberus(s){
   var F=[392,440,523,659],C=["#5db7ff","#ff6b5a","#ffc94d","#7fe0a0"],N=["一","二","三","四"];
   var lens=S.n<=7?[2,2,3]:S.n<=9?[2,3,4]:[3,4,5],round=0,seq=[],pos=0;
-  var heads=el("div","heads","🐶🐶🐶"),note=el("p","note",""),lyre=el("div","lyre wait"),btns=[];
+  var heads=Story.stage("dogs","三头犬"),note=el("p","note",""),lyre=el("div","lyre wait"),btns=[];
   F.forEach(function(f,i){var b=el("button",null,N[i]);b.style.setProperty("--s",C[i]);
-    b.onclick=function(){flash(i);
-      if(i===seq[pos]){pos++;if(pos===seq.length){round++;heads.textContent="😴".repeat(round)+"🐶".repeat(3-round);
-          if(round>=3){lyre.classList.add("wait");note.textContent="三个脑袋都睡着了。";later(function(){solved(s)},700)}
+    b.onclick=function(){if(lyre.classList.contains("wait"))return;flash(i);
+      if(i===seq[pos]){pos++;if(pos===seq.length){round++;heads.pose.asleep=round;if(reduce)heads.redraw();
+          if(round>=3){lyre.classList.add("wait");note.textContent="三个脑袋都睡着了。";later(function(){solved(s)},1350)}
           else{note.textContent="一个脑袋打起了呼噜。再来一段！";lyre.classList.add("wait");later(play,1000)}}}
       else{note.textContent="弹错了一个音，再听一遍。";lyre.classList.add("wait");later(function(){replay()},900)}};
     btns.push(b);lyre.appendChild(b)});
@@ -491,19 +494,20 @@ function cerberus(s){
 
 /* 潘多拉：抓住希望 */
 function pandora(s){
-  var sky=el("div","sky"),note=el("p","note","烦恼飞得到处都是。点住发光的「希望」，三次。"),pips=el("div","pips"),got=0,items=[];
+  var sky=el("div","sky"),note=el("p","note","烦恼飞得到处都是。点三次发光的「希望」。"),pips=el("div","pips"),got=0,items=[];
   for(var i=0;i<3;i++)pips.appendChild(el("i"));
+  sky.appendChild(Story.stage("pandora","潘多拉打开宝盒"));
   ["烦恼","嫉妒","懒惰","害怕","生气","谎话"].slice(0,S.n<=7?4:6).forEach(function(t){
-    var b=el("button","bad",t);b.onpointerdown=function(){note.textContent="那是「"+t+"」，让它飞走吧。找发光的那一个。";tone(196,.2)};
+    var b=el("button","bad",t);b.onclick=function(){note.textContent="那是「"+t+"」，让它飞走吧。找发光的那一个。";tone(196,.2)};
     items.push(b);sky.appendChild(b)});
   var good=el("button","good","希望");
-  good.onpointerdown=function(){if(got>=3)return;got++;tone(660+got*110,.3);pips.children[got-1].classList.add("on");
+  good.onclick=function(){if(got>=3)return;got++;tone(660+got*110,.3);pips.children[got-1].classList.add("on");
     if(got>=3){clearTimers();note.textContent="你把希望捧在了手心。";later(function(){solved(s)},600)}
     else{note.textContent="抓到了！它又飞起来了。";fly()}};
   items.push(good);sky.appendChild(good);
-  function fly(){var w=sky.clientWidth||300,h=sky.clientHeight||230;
+  function fly(){var w=sky.clientWidth||300,h=(sky.clientHeight||230)-48;
     items.forEach(function(b){b.style.transform="translate("+Math.round(Math.random()*(w-70))+"px,"+Math.round(Math.random()*(h-40))+"px)"})}
-  function tick(){fly();later(tick,S.n<=7?1500:S.n<=9?1200:1000)}
+  function tick(){fly();if(!reduce)later(tick,S.n<=7?1500:S.n<=9?1200:1000)}
   show(head(s,"潘多拉的盒子","盒子已经打开了。").slice(1).concat([sky,pips,note,leaveBtn()]));
   tick();
 }
@@ -516,11 +520,11 @@ function finale(s){
     b.onclick=function(){if(t===A){s.solved=true;step(s.x,s.y);S.won=true;refresh();win()}
       else{tone(196,.3);b.classList.add("no");note.textContent="牛头人摇摇头：那些都会被人抢走。再想想。"}};
     opts.appendChild(b)});
-  show([el("div","who","🐂"),el("h2",null,"迷宫的中心"),
+  show([Story.stage("final","牛头人"),el("h2",null,"迷宫的中心"),
     el("p",null,"牛头人弥诺陶洛斯守在神殿门口。他没有生气，只问了你一个问题：世界上最珍贵的宝石是什么？"),opts,note,leaveBtn()]);
 }
 function win(){
-  chime();var gem=el("div","gem");for(var i=0;i<4;i++)gem.appendChild(el("i"));
+  chime();const gem=Story.stage("heart","四道光汇成心形宝石");
   var again=el("button","btn main","再闯一座迷宫");again.onclick=intro;
   say("你找到了心之宝石！");
   show([gem,el("h2",null,"心之宝石"),
@@ -530,6 +534,7 @@ function win(){
 
 /* 开始 */
 function intro(){
+  const home=el("a","homeLink","返回游戏合集");home.href="../index.html";
   var lvl=el("div","lvl"),saved=savedMaze();
   if(saved){
     const resume=el("button","btn main","继续上次迷宫 · "+saved.steps+" 步");
@@ -539,10 +544,10 @@ function intro(){
   [[7,"小小冒险家","迷宫小一点，挑战慢一点"],[9,"少年英雄","刚刚好"],[11,"传奇英雄","迷宫更大，挑战更快"]].forEach(function(o){
     var b=el("button","opt");b.appendChild(el("b",null,o[1]));b.appendChild(document.createTextNode(o[2]));
     b.onclick=function(){tone(523,.2);try{localStorage.removeItem("gem-v1")}catch{} newGame(o[0]);hide()};lvl.appendChild(b)});
-  show([el("h2",null,"克里特岛的迷宫"),
-    el("p",null,"很久以前，巧匠代达罗斯造了一座谁也走不出来的迷宫。传说它的中心藏着世界上最珍贵的宝石。"),
-    el("p",null,"公主阿里阿德涅送给你一团红线。路上你会遇到斯芬克斯、美杜莎、三头犬和潘多拉的盒子，每过一关，就能得到一道光。"),
-    el("p",null,"选一个难度，出发："),lvl]);
+  show([Story.stage("crete","黄昏的克里特岛"),el("h2",null,"心之宝石"),
+    el("p",null,"克里特岛上，代达罗斯的迷宫深处藏着一颗宝石。"),
+    el("p",null,"带上公主的红线，解开四个挑战，找齐智慧、勇气、友爱与希望。"),
+    lvl,home]);
 }
 
 /* ---------- 输入 ---------- */

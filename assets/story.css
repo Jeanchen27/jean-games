@@ -1,0 +1,110 @@
+:root{--paper:#ffefd0;--type:#34223a;--paint:#a13f32;--edge:#c67f43;--surface:#412233}
+body{background:radial-gradient(ellipse at 48% 8%,var(--surface),#1b1420 85%);background-attachment:fixed}
+body.cave{--type:#221d44;--paint:#394487;--paper:#fff1ce;--edge:#d3a451;--surface:#303676;background:radial-gradient(ellipse at 50% 15%,#353573,#10132f 75%) fixed}
+.veil{background:linear-gradient(#100d2099,#160d1cdd);backdrop-filter:blur(6px);padding:12px}
+.panel{border:2px solid var(--edge);border-radius:24px;background:var(--paper);color:var(--type);box-shadow:0 24px 64px #0009;max-width:484px}
+.panel .key{display:none}
+.inner{padding:22px;gap:12px;overscroll-behavior:contain}
+.inner>*{flex-shrink:0}
+.inner .painting{width:100%;height:auto;border-radius:13px;display:block}
+.inner>.painting:first-child{width:calc(100% + 44px);margin:-22px -22px 3px;border-radius:0}
+.panel h2{font:900 clamp(22px,5vw,29px)/1.24 "Songti SC",serif;text-align:center;letter-spacing:.05em}
+.panel p{line-height:1.65}
+.panel .opt,.panel .btn.main,.panel .ghost{border-radius:13px;min-height:45px;box-shadow:0 3px 0 #47243026}
+.panel .opt{border:1px solid #ceaa78;color:var(--type);background:#fff9ed;padding:11px 13px}
+.panel .opt b,.lvl .opt b{font:700 17px system-ui;color:var(--paint)}
+.panel .opt:enabled:hover{background:#ffe7ab;border-color:var(--paint)}
+.panel .btn.main{background:var(--paint);color:white;border:0;text-align:center;font-weight:700}
+.panel .opt.no{opacity:.55}
+.panel .ghost{box-shadow:none}
+.panel .note:empty{display:none}
+.homeLink{font-size:14px;color:var(--paint);text-align:center;text-decoration:underline;text-underline-offset:4px}
+.panel .pips i{border-color:var(--paint)}
+.panel .pips i.on{background:#ffaf3a}
+#cv,.view{box-shadow:0 14px 36px #0005,0 0 0 4px #271728,0 0 0 6px #cf9755}
+.board,.view{margin:6px 0}
+.app{gap:12px;padding:16px 18px}
+.app h1{font-weight:800}
+.shards li,.pages li{color:#efe3c9;background:#211a2dbd;border-radius:8px}
+.app button{border-radius:12px}
+.app .side button{min-height:48px}
+.dpad button:active{filter:brightness(1.23)}
+#say{padding:5px 2px;font-size:15px}
+#map{width:clamp(74px,21vw,122px);height:auto}
+.cave .app{max-width:880px}
+.cave #gl{border-radius:0}
+.cave .side{max-width:242px}
+.panel .medusa{width:min(185px,40vw)}
+.medusa .o,.medusa svg g:first-child path{transform-box:fill-box;transform-origin:center bottom}
+.medusa.sing .o{animation:vowel .43s ease-in-out infinite}
+.medusa.sing svg g:first-child path{animation:curl .86s alternate ease-in-out infinite}
+.medusa.sing svg g:first-child path:nth-child(2n){animation-delay:-.45s}
+.medusa.success:after{content:"✦";position:absolute;inset:20% 0 auto;text-align:center;font-size:72px;color:#fff7ac;text-shadow:0 0 22px #ffac23;animation:shine .6s both}
+@keyframes shine{from{transform:scale(.3);opacity:0}40%{opacity:1}to{transform:translateY(-30px) scale(1.6);opacity:0}}
+@keyframes vowel{50%{transform:scale(1.35,.42)}}
+@keyframes curl{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+.lyre button{height:72px;border:1px solid #4d2138;box-shadow:inset 0 -7px #56263229}
+.lyre.wait button.lit{color:#170d21;filter:brightness(1.25)}
+.sky{background:radial-gradient(ellipse at 50% 110%,#9d4855,#222043 69%);isolation:isolate}
+.sky .painting{position:absolute;inset:auto 0 0;z-index:-1;opacity:.88}
+.sky .good{z-index:1}
+.panel .lamp{padding:0;width:100%;border-radius:14px;touch-action:none}
+.panel .tile{border:1px solid #91533f;box-shadow:0 3px 0 #935134;transition:transform .27s}
+.panel .tile.up{transform:rotateY(360deg)}
+.panel .sea{background:linear-gradient(#71cfe0 60%,#207caa 60%);padding:23px 0 15px;border-radius:16px;display:flex;gap:0}
+.panel .isle{width:33%;padding:1px}
+.panel .isle canvas{width:100%;display:block;background:none}
+.cave .panel .grid.flying{animation:flyAway .9s ease-in forwards}
+@keyframes flyAway{to{transform:perspective(450px) rotateX(54deg) translateY(-125px) scale(.42);opacity:0}}
+@media(min-width:900px) and (min-height:570px){
+ .app,.cave .app{max-width:1160px;display:grid;align-content:center;grid-template-columns:minmax(0,1fr) 256px;grid-template-rows:auto auto auto auto;gap:16px 32px;min-height:100dvh}
+ .board,.view{grid-column:1;grid-row:1/5;align-self:center}
+ header,.pages,.shards,.say,.controls{grid-column:2}
+ header{align-self:end}
+ .controls{flex-direction:column;align-self:start}
+ .app .side,.cave .side{max-width:none;width:100%;display:grid;grid-template-columns:1fr}
+ .shards,.pages{display:grid;grid-template-columns:1fr 1fr;align-self:end}
+ .shards li,.pages li{padding:8px}
+ .say{align-self:start}
+ .app .dpad{align-self:center}
+}
+@media(max-width:440px){
+ .app{padding:10px 12px;gap:8px}
+ .inner{padding:16px;gap:10px}
+ .inner>.painting:first-child{width:calc(100% + 32px);margin:-16px -16px 2px}
+ .panel .opt{font-size:14px}
+ .panel .opt b,.lvl .opt b{font-size:16px}
+ .controls{gap:8px}
+ .app .side button{font-size:13px;padding:6px}
+ .app .shards li{padding:5px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .medusa.sing svg g:first-child path,.medusa.sing .o,.medusa.success:after,.cave .panel .grid.flying,.panel .isle.wig{animation:none}
+ .panel .isle.wig{outline:3px dashed #fff1a3;border-radius:12px}
+ .panel .tile,.sky button{transition:none}
+}
+@media(min-width:900px) and (min-height:570px){
+ .app>.key{display:none}
+ .app header{grid-row:1}
+ .app .shards,.app .pages{grid-row:2}
+ .app .say{grid-row:3}
+ .app .controls{grid-row:4}
+ .app{grid-template-rows:auto max-content max-content auto}
+ .app .controls{align-self:start}
+}
+.app .shards li.on{background:#3c2435}
+@media(max-height:570px) and (orientation:landscape) and (min-width:620px){
+ .app,.cave .app{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:7px 18px;max-width:960px;padding:8px 12px;align-content:center}
+ .app>.key{display:none}
+ .board,.view{grid-column:1;grid-row:1/5;align-self:center}
+ header,.pages,.shards,.say,.controls{grid-column:2}
+ .app header h1{font-size:22px}
+ .app .side{gap:6px}
+ .app .side button{padding:5px;font-size:12px;min-height:40px}
+ .app .controls{gap:4px}
+ .app .dpad{zoom:.74}
+ .app .pages,.app .shards{gap:3px;display:grid;grid-template-columns:1fr 1fr}
+ .app .pages li,.app .shards li{font-size:12px;padding:2px 4px}
+ .app #say{font-size:12px;min-height:32px;line-height:1.35}
+ .inner>.painting:first-child{max-height:106px;object-fit:cover}
+}
