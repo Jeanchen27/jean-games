@@ -84,12 +84,76 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--abyss);font-fami
 .need.no{color:var(--coral)}
 .quiz button{display:block;width:100%;text-align:left;margin-top:8px}
 .stars{font-size:34px;color:var(--sun);letter-spacing:4px;text-align:center}
+#modal.landing{justify-content:flex-start;padding:clamp(20px,6vw,110px);background:linear-gradient(90deg,#02182ff5,#03203994 38%,transparent 76%)}
+.landing .box{width:min(390px,45vw);background:none;border:none;box-shadow:none;gap:16px;padding:6px}
+.landing h1{font:900 clamp(52px,6.4vw,92px)/1.13 system-ui;color:white;letter-spacing:.045em;text-shadow:0 5px 27px #002a48}
+.landing h1 span{display:block;font-size:.42em;color:#85f8eb;letter-spacing:.25em;margin-top:5px}
+.topline,.sail{display:flex;align-items:center;justify-content:space-between}
+.topline a,.link{color:#d6feff;font:600 14px system-ui;border:0;background:none;text-decoration:none;padding:10px 0;cursor:pointer}
+.sail{min-height:61px;padding:14px 20px;border-radius:18px;font-size:21px}
+.sail span{font-size:14px;font-weight:500}
+.sail.alt,.entry{background:#062e48ca}
+.box .intro{color:#d8edf9;margin:0 0 10px}
+.tour{padding:19px 16px;background:linear-gradient(115deg,#106d76,#073349)}
+.tour:nth-child(2){background:linear-gradient(115deg,#185698,#112e52)}
+.tour:nth-child(3){background:linear-gradient(115deg,#523485,#102143)}
+.tour .t b{font-size:20px;margin-bottom:5px}
+.catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.entry{display:grid;gap:8px;padding:18px 4px;color:#84fcef;border:1px solid #3e9bad;border-radius:13px;font:17px system-ui;cursor:pointer}
+.entry small{font-size:12px;color:#c1dae4}
+.entry:disabled{color:#adc3cc;border-color:#325369;background:#102c40;cursor:default}
+#photo{width:100%;max-height:57vh;object-fit:contain;min-height:90px}
+#download{text-decoration:none}
+#cockpit{background:radial-gradient(ellipse 63% 59% at 50% 43%,transparent 64%,#8aeaff42 69%,#a5f3f599 69.4%,#0b3347 70%,#041929 73%,#082639 75%,#021522 77%)}
+#cockpit:before{content:"";position:absolute;inset:0;background:linear-gradient(124deg,transparent 27%,#c8fffb17 27.6%,transparent 36%,#c8fffb0f 37%,transparent 44%)}
+#meters{position:absolute;width:min(32vw,290px);bottom:9%;left:50%;transform:translateX(-50%);border:1px solid #468995;background:#021926d9;border-radius:30px;box-shadow:0 0 22px #42cfc51a}
+#mark{position:absolute;transform:translate(-50%,-50%);border:1px solid #ffe586;color:#ffeb9a;background:#102835bf;padding:5px 10px;border-radius:18px;font-size:13px;white-space:nowrap;pointer-events:none}
+.free #inv,.free #bShop,.free #btns .fire,.free #bMine,body:not(.free) .tourOnly{display:none}
+.free #btns{grid-template-columns:repeat(2,62px)}
+.free #btns [data-act="ping"]{display:none}
+.free .mini .tourOnly:last-child{grid-column:span 2}
+.free #heading{top:56%}
+#toast{pointer-events:none}
+@media(max-width:740px) and (orientation:portrait){
+ #modal.landing{align-items:flex-end;padding:16px;background:linear-gradient(transparent 18%,#031a2b38 38%,#031928ed 66%,#031928)}
+ .landing .box{width:100%;gap:10px}
+ .landing h1{font-size:44px}.landing h1 span{display:inline;font-size:21px;margin-left:10px;letter-spacing:.08em}
+ .sail{min-height:52px}.box .intro{font-size:14px;margin-bottom:4px}
+ #meters{bottom:21%;width:155px}.free #meters{bottom:23%}
+ .free #tr{padding:5px}.free #radar{width:76px;height:76px}
+ .free #mission{max-width:52vw;top:116px}
+ .free #toast{bottom:31%;width:84%;font-size:13px}
+}
+@media(max-height:520px){
+ #modal.landing{padding:8px 24px}.landing .box{gap:7px;width:46vw}
+ .landing h1{font-size:36px}.landing h1 span{display:inline;font-size:18px;margin-left:8px}
+ .sail{min-height:42px;font-size:16px;padding:9px 13px}
+ .box .intro{font-size:13px;margin:0}
+ #tr{flex-direction:row;gap:3px}#radar{width:60px;height:60px}
+ #meters{bottom:3%;width:160px}#toast{bottom:25%;width:40%;font-size:12px}
+ .free #mission{top:8px;left:50%;transform:translateX(-50%);max-width:31vw}
+ #joy{width:98px;height:98px}#btns .ab{width:51px;height:51px}
+}
+.miniature{width:26%;aspect-ratio:1.25;object-fit:cover;border-radius:10px}
+.entry img{width:100%;border-radius:8px;aspect-ratio:1.65;object-fit:cover}
+.entry:enabled{padding:4px 4px 9px}
+.portrait{width:100%;max-height:36vh;object-fit:contain;border-radius:12px}
+#photo,.portrait{flex-shrink:0}
+@media(max-height:520px){.tour{padding:9px}.miniature{width:76px}.portrait{max-height:32vh}}
+#found{position:absolute;left:16px;top:32%;border:1px solid #79ecd6;border-radius:14px;overflow:hidden;padding:0;background:#052331;color:#e4fffc;cursor:pointer;box-shadow:0 9px 28px #00142859}
+#found img{width:144px;display:block}
+#found span{display:block;font:600 13px system-ui;padding:8px}
+@media(max-width:600px){#found{left:8px;top:24%}#found img{width:99px}#found span{font-size:11px;padding:6px}}
+@media(prefers-reduced-motion:no-preference){
+ #found:not([hidden]){animation:surfaceCard .45s ease-out}
+ @keyframes surfaceCard{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
+}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="cockpit"><div class="ret"></div><div id="heading">航向 北 0°</div></div>
+<div id="cockpit"><canvas id="meters" width="440" height="124"></canvas><div class="ret"></div><div id="heading">航向 北 0°</div></div>
 <div id="hurt"></div>
 <div id="hud">
   <div id="tl" class="panel">
@@ -99,15 +163,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--abyss);font-fami
     <div id="spd">航速 0 节</div>
     <div id="hpbar" title="艇体"><i></i></div>
   </div>
-  <div id="mission" class="panel"></div>
+  <button id="found" hidden type="button"><img alt=""><span></span></button><div id="mark" hidden></div><div id="mission" class="panel"></div>
   <div id="tr" class="panel">
     <div id="inv"></div>
     <canvas id="radar" width="208" height="208"></canvas>
     <div class="mini">
-      <button id="bShop" class="main" type="button">工坊</button>
+      <button class="tourOnly" id="snap">拍照</button><button class="tourOnly" id="library">图鉴</button><button id="bShop" class="main" type="button">工坊</button>
       <button id="bView" type="button">驾驶舱</button>
       <button id="bMenu" type="button">菜单</button>
-      <button id="bMute" type="button">静音</button>
+      <button id="bMute" type="button">静音</button><button class="tourOnly" id="travel">换海域</button>
     </div>
   </div>
   <div id="keys" class="panel">W S 前进后退 · A D 转向 · R F 上浮下潜<br>Q 声呐 · 按住 E 采矿 · 空格 鱼雷 · M 导弹 · C 工坊 · V 视角</div>
@@ -140,6 +204,7 @@ function mesh(geo,mat,x,y,z,parent){const m=new THREE.Mesh(geo,mat);m.position.s
 /* ---------- 存档 ---------- */
 let save={stars:[],found:[]};
 try{const s=JSON.parse(localStorage.getItem('deepblue-sub')||'null');if(s&&s.stars)save=s}catch(e){}
+save.found=[...new Set(Array.isArray(save.found)?save.found:[])];
 function store(){try{localStorage.setItem('deepblue-sub',JSON.stringify(save))}catch(e){}}
 
 /* ---------- 声音 ---------- */
@@ -150,6 +215,45 @@ function tone(f,d,type,v,f2,delay){if(mute)return;try{AC=AC||new(window.AudioCon
 const snd={ping(){tone(1400,.9,'sine',.14,1250);tone(1400,.6,'sine',.05,1250,.5)},boom(){tone(140,.6,'sawtooth',.22,30);tone(70,.7,'square',.12,25)},
   get(){tone(660,.12,'triangle',.14);tone(990,.18,'triangle',.14,0,.1)},hit(){tone(180,.3,'square',.18,60)},fire(){tone(300,.35,'sawtooth',.1,90)},
   ok(){tone(523,.14,'triangle',.14);tone(659,.14,'triangle',.14,0,.13);tone(784,.3,'triangle',.14,0,.26)},laser(){tone(880,.08,'square',.03,700)},launch(){tone(60,2.2,'sawtooth',.2,240)}};
+
+// Soft surf and a short, pitched bubble trail. Start only after a user gesture.
+let ambience;
+function soundscape(){
+ if(mute)return;
+ try{
+   AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+   AC.resume().catch(()=>{});
+   if(ambience)return;
+   const water=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate);
+   const samples=water.getChannelData(0);
+   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+   const source=AC.createBufferSource(),filter=AC.createBiquadFilter(),gain=AC.createGain();
+   source.buffer=water;source.loop=true;filter.type='lowpass';filter.frequency.value=290;
+   gain.gain.value=0;source.connect(filter).connect(gain).connect(AC.destination);source.start();
+   ambience={gain,filter,next:0}
+ }catch{}
+}
+function mixSea(){
+ if(!ambience)return;
+ const now=AC.currentTime;
+ const quiet=mute||paused||document.hidden;
+ const level=(voice.paused ? .12 : .036)*(1+Math.abs(sub.speed)*.04);
+ ambience.gain.gain.setTargetAtTime(quiet?0:level,now,.16);
+ ambience.filter.frequency.setTargetAtTime(165+Math.abs(sub.speed)*9+(L.base===0?150:0),now,.3);
+ if(!quiet&&exploring()&&now>ambience.next&&voice.paused){
+   ambience.next=now+4+Math.random()*4;
+   if(region===1){
+     tone(134,2.8,'sine',.039,77);tone(266,2.4,'sine',.011,154,.06)
+   }else{
+     tone(380,.13,'sine',.03,790);tone(495,.1,'sine',.018,950,.18)
+   }
+ }
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!AC)return;
+ if(document.hidden){hush();AC.suspend().catch(()=>{})}
+ else AC.resume().catch(()=>{})
+});
 
 const voice=new Audio();let curVoice=null;
 function say(k){if(mute||!k)return;try{voice.pause();voice.src='audio/'+k+'.mp3';voice.currentTime=0;const p=voice.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -187,7 +291,7 @@ const LEVELS=[
   const pts=[[0,-12,45],[26,-24,92],[52,-36,140],[22,-24,190],[-18,-13,238]];
   pts.forEach((p,i)=>{const m=mesh(new THREE.TorusGeometry(5.5,.45,8,28),B(0xffe36e,{fog:false}),p[0],p[1],p[2],world);const q=pts[i-1]||[0,-10,0];m.lookAt(q[0],q[1],q[2]);rings.push({m,pos:m.position,done:false})});
   [[-30,270],[10,300],[-60,230],[60,250]].forEach(p=>addOre('fe',p[0],p[1]));scatter('fe',4,60,200);
-  corals(26);kelp(26);rocks(26,0xb9a777);
+  reef([[-22,29,1.75],[19,48,1.8],[12,60,1.1],[-24,137,1.6],[56,146,1.4],[5,216,1.7]]);coralSpot=[12,floorY(12,60)+4,60];kelp(46);rocks(26,0xb9a777);
   school(0xffa23a,8,30,-20,70);school(0xffbb47,7,12,-12,16);school(0x65ece4,6,-15,-15,24);school(0x6ee7ff,8,-40,-30,160);school(0xff5fa2,8,60,-18,220);
   spot('fish',30,-20,70,28);
   const t=turtle();orbit(t,new V3(-10,-22,120),45,.12,3);spot('turtle',t,null,null,26);
@@ -253,10 +357,10 @@ window.addEventListener('resize',resize);resize();
 
 /* ---------- 潜艇模型 ---------- */
 function buildSub(){
- const g=new THREE.Group(),hullM=P(0x35608c,{shininess:70,side:THREE.DoubleSide}),dark=P(0x172a41),orange=P(0xff8a2a),
-  glow=P(0x8ff6ff,{emissive:0x35e0ff,emissiveIntensity:1}),warm=P(0xffe9a0,{emissive:0xffc94d,emissiveIntensity:1});
+ const g=new THREE.Group(),hullM=P(0x367d99,{flatShading:false,specular:0xacdded,shininess:85,side:THREE.DoubleSide}),dark=P(0x172a41),orange=P(0xff8a2a),
+  glow=P(0x8ff6ff,{emissive:0x35e0ff,emissiveIntensity:1});
  const pts=[[0,-7],[.45,-6.3],[.9,-4.8],[1.2,-2.8],[1.25,3.8],[1.15,5.4],[.85,6.4],[.4,7],[0,7.15]].map(p=>new THREE.Vector2(p[0],p[1]));
- const hg=new THREE.LatheGeometry(pts,18);hg.rotateX(Math.PI/2);mesh(hg,hullM,0,0,0,g);
+ const hg=new THREE.LatheGeometry(pts,48);hg.rotateX(Math.PI/2);mesh(hg,hullM,0,0,0,g);
  mesh(new THREE.BoxGeometry(.5,.25,9),P(0xc8452e),0,-1.18,0,g);                         // 红色龙骨
  mesh(new THREE.BoxGeometry(1.8,.6,5.6),dark,0,1.05,-1.3,g);                            // 导弹舱“龟背”
  for(let i=0;i<4;i++)for(const sx of[-.45,.45])mesh(new THREE.CylinderGeometry(.3,.3,.1,10),orange,sx,1.38,-3.3+i*1.3,g);
@@ -274,9 +378,20 @@ function buildSub(){
  for(const sx of[-1,1]){const arm=mesh(new THREE.CylinderGeometry(.13,.13,1.8,6),dark,sx*1.05,-.85,5.4,g);arm.rotation.x=Math.PI/2;
   const d=mesh(new THREE.ConeGeometry(.34,1,8),orange,sx*1.05,-.85,6.8,g);d.rotation.x=Math.PI/2;drills.push(d);
   const tank=mesh(new THREE.SphereGeometry(.45,8,6),P(0xffc04d,{emissive:0xff9a1e,emissiveIntensity:.6,transparent:true,opacity:.9}),sx*1.3,-.35,0,g);tank.scale.z=2.4;
-  for(let i=0;i<5;i++)mesh(new THREE.SphereGeometry(.11,6,5),warm,sx*1.22,.45,4-i*1.5,g)}
+  }
  const lamp=new THREE.PointLight(0xbfefff,1,95,1.6);lamp.position.set(0,1,9);g.add(lamp);
  const fill=new THREE.PointLight(0xd8f2ff,.9,34,1.2);fill.position.set(0,9,-12);g.add(fill);
+ const steel=P(0xb1d4d7,{specular:0xffffff,shininess:95});
+ for(const side of [-1,1]){
+   for(const z of [-2.7,-1.1,.5,2.1,3.7]){
+     const bezel=mesh(new THREE.TorusGeometry(.24,.05,8,20),steel,side*1.2,.33,z,g);
+     bezel.rotation.y=Math.PI/2;
+     oval(g,glow,side*1.205,.33,z,.09,.205,.205)
+   }
+   oval(g,orange,side*1.12,-.49,-.3,.095,.11,4.35);
+   oval(g,steel,side*.43,2.51,3,.09,.19,.88)
+ }
+ for(const z of [-2.15,2.9])mesh(new THREE.TorusGeometry(1.25,.035,6,40),steel,0,0,z,g);
  g.rotation.order='YXZ';g.userData={prop,drills,lamp};return g;
 }
 const stillWater=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -329,34 +444,204 @@ function corals(n){const cols=[0xff6b8b,0xff9a3c,0xb86bff,0xffe14d,0xff5fd0].map
  for(let i=0;i<n;i++){const x=i?R(-200,200):12,z=i?R(-40,300):60,y=floorY(x,z);if(!i)coralSpot=[x,y+3,z];
   for(let j=0;j<3;j++){const m=cols[(i+j)%5],ox=R(-2.5,2.5),oz=R(-2.5,2.5);
    if(rnd()<.5){const h=R(2,5.5);mesh(new THREE.ConeGeometry(R(.7,1.5),h,6),m,x+ox,y+h/2-.3,z+oz,world)}else{const s=R(1,2.2);mesh(new THREE.SphereGeometry(s,7,5),m,x+ox,y+s*.5,z+oz,world)}}}}
-function kelp(n){const m=P(0x2fae5e);for(let i=0;i<n;i++){const x=R(-200,200),z=R(-60,300),h=R(8,18);const k=mesh(new THREE.ConeGeometry(.7,h,5),m,x,floorY(x,z)+h/2-.5,z,world);k.rotation.z=R(-.12,.12);critters.push({m:k,up(){k.rotation.x=Math.sin(T*.8+i)*.07}})}}
-function fishMesh(col,s){const g=new THREE.Group(),m=P(col,{emissive:col,emissiveIntensity:.15});const b=mesh(new THREE.SphereGeometry(1,7,5),m,0,0,0,g);b.scale.set(.45,.75,1.5);
+// Smooth, tapered forms for marine life.
+function oval(group,mat,x,y,z,w,h,d){
+ const part=mesh(new THREE.SphereGeometry(1,18,12),mat,x,y,z,group);
+ part.scale.set(w,h,d);
+ return part
+}
+function turtle(){
+ const body=new THREE.Group(),jade=P(0x6aaf76),shell=P(0x385b45),rim=P(0xe7bf74);
+ oval(body,rim,0,0,0,1.62,.51,2.04);
+ oval(body,shell,0,.19,0,1.57,.73,1.97);
+ for(let i=-1;i<=1;i++)for(let k=-1;k<=1;k++){
+   const tile=mesh(new THREE.CylinderGeometry(.55,.63,.15,6),P((i+k)%2?0x889748:0xabc66a),i*.88,.9-.22*(i*i+k*k),k*1.04,body);
+   tile.rotation.set(k*.29,.5,-i*.35)
+ }
+ oval(body,jade,0,.05,2.12,.61,.48,.77);
+ const fins=[];
+ for(const side of [-1,1]){
+   oval(body,P(0x081d30),side*.48,.17,2.47,.115,.13,.13);
+   const pivot=new THREE.Group();pivot.position.set(side*1.15,-.13,.94);body.add(pivot);
+   oval(pivot,jade,side*1.03,0,-.35,1.44,.14,.48).rotation.y=side*.45;
+   oval(body,jade,side*1.12,-.08,-1.51,.76,.15,.43).rotation.y=side*.75;
+   fins.push({side,pivot})
+ }
+ body.userData.swim=t=>{
+   for(const {side,pivot} of fins){
+     pivot.rotation.z=side*(.56*Math.sin(2.1*t)-.16);
+     pivot.rotation.y=side*(.15+.26*Math.cos(2.1*t))
+   }
+ };
+ return body
+}
+function jelly(col){
+ const g=new THREE.Group();
+ const bell=new THREE.Group();g.add(bell);
+ const skin=P(col,{emissive:col,emissiveIntensity:.46,transparent:true,opacity:.56,side:THREE.DoubleSide,depthWrite:false});
+ mesh(new THREE.SphereGeometry(2,28,14,0,Math.PI*2,0,Math.PI*.56),skin,0,0,0,bell);
+ const edge=B(col,{transparent:true,opacity:.8});
+ mesh(new THREE.TorusGeometry(1.96,.052,6,36),edge,0,-.36,0,bell).rotation.x=Math.PI/2;
+ for(let j=0;j<4;j++)oval(bell,edge,.58*Math.cos(j*1.57),.52,.58*Math.sin(j*1.57),.36,.22,.36);
+ const aura=new THREE.Sprite(new THREE.SpriteMaterial({map:bloomMap,color:col,transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending}));
+ aura.scale.set(10,10,1);bell.add(aura);
+ const tendrils=[];
+ for(let j=0;j<11;j++){
+   const a=j*2*Math.PI/11;
+   const curve=new THREE.CatmullRomCurve3(Array.from({length:7},(_,k)=>new V3(.24*Math.sin(k+j),-k*(.65+.18*Math.cos(j*4)),.19*Math.cos(k+j))));
+   const ribbon=mesh(new THREE.TubeGeometry(curve,15,.057,4,false),edge,1.28*Math.cos(a),0,1.28*Math.sin(a),g);
+   tendrils.push(ribbon)
+ }
+ const phase=R(0,6);
+ critters.push({m:g,up(){
+   const pulse=Math.sin(T*2.3+phase);
+   bell.scale.set(1-.13*pulse,1+.2*pulse,1-.13*pulse);
+   tendrils.forEach((r,j)=>{r.rotation.z=.19*Math.sin(T*1.8+j*.55+phase);r.scale.y=1+.09*pulse})
+ }});
+ return g
+}
+function whale(){
+ const g=new THREE.Group();
+ const slate=P(0x356d92,{shininess:44}),white=P(0xb7d6db);
+ const profile=[[.68,-8],[1.22,-6],[2.21,-3],[2.67,1],[2.48,5],[2.1,7],[1.34,9],[0,9.7]];
+ const shape=new THREE.LatheGeometry(profile.map(([r,z])=>new THREE.Vector2(r,z)),32);
+ shape.rotateX(Math.PI/2);
+ mesh(shape,slate,0,0,0,g).scale.x=1.14;
+ oval(g,white,0,-1.14,2,2.76,1.66,7.5);
+ const tail=new THREE.Group();tail.position.z=-7.4;g.add(tail);
+ oval(tail,slate,0,0,-1.42,.82,.73,2.42);
+ for(const side of [-1,1]){
+   oval(tail,slate,side*2.2,0,-3.45,2.9,.27,1.05).rotation.y=side*.35;
+   oval(g,slate,side*3.22,-1.33,.7,3.52,.25,1.02).rotation.set(0,side*.78,-side*.31);
+   oval(g,P(0x09182e),side*2.51,-.2,6.08,.17,.17,.24);
+   for(let i=0;i<7;i++)oval(g,white,side*(2.8-.027*i*i),.36+.4*Math.sin(i),3-i,.18,.09,.34)
+ }
+ g.userData.swim=t=>{tail.rotation.x=.38*Math.sin(t*1.55);g.rotation.x=.064*Math.sin(t*1.55-.9)};
+ return g
+}
+
+// Batch the branching reef into a few draw calls.
+function reef(gardens){
+ const branches=[],buds=[],stones=[];
+ const colors=[0xff6954,0xffb837,0xda62bc,0xff9560,0x9a77ec];
+ const up=new V3(0,1,0);
+ function branch(root,angle,length,width,depth,color,turn){
+   const delta=new V3(Math.sin(angle)*Math.cos(turn),Math.cos(angle),Math.sin(angle)*Math.sin(turn)).multiplyScalar(length);
+   const end=root.clone().add(delta);
+   const q=new THREE.Quaternion().setFromUnitVectors(up,delta.clone().normalize());
+   branches.push([root.clone().lerp(end,.5),q,new V3(width,length,width),color]);
+   if(depth){
+     for(const direction of [-1,1])branch(end,angle*.67+direction*R(.36,.86),length*R(.58,.81),width*.65,depth-1,color,turn+R(-.34,.34))
+   }else buds.push([end,q,new V3(width,width*1.6,width),0xffdea0])
+ }
+ for(const [x,z,size] of gardens){
+   for(let i=0;i<9;i++){
+     const px=x+R(-6,6)*size,pz=z+R(-5,5)*size;
+     const at=floorY(px,pz),height=R(1.1,3.8)*size;
+     stones.push([new V3(px,at,pz),new THREE.Quaternion(),new V3(3*size,height,3*size),i%2?0x436780:0x33556d]);
+     branch(new V3(px,at+.66*height,pz),R(-.55,.55),R(1.3,2.9)*size,.38*size,3,colors[i%5],R(-1.3,1.3))
+   }
+ }
+ function batch(items,geometry){
+   const group=new THREE.InstancedMesh(geometry,P(0xffffff),items.length);
+   const matrix=new THREE.Matrix4();
+   items.forEach(([p,q,scale,color],i)=>{group.setMatrixAt(i,matrix.compose(p,q,scale));group.setColorAt(i,new THREE.Color(color))});
+   world.add(group)
+ }
+ batch(branches,new THREE.CylinderGeometry(.62,1,1,6));
+ batch(buds,new THREE.IcosahedronGeometry(1,0));
+ batch(stones,new THREE.DodecahedronGeometry(1,0))
+}
+function kelp(count){
+ const blade=new THREE.PlaneGeometry(1,1,2,12);
+ const vertex=blade.attributes.position;
+ for(let i=0;i<vertex.count;i++){
+   const t=vertex.getY(i)+.5;
+   vertex.setXYZ(i,vertex.getX(i)*Math.sin(t*Math.PI)+.27*Math.sin(8*t),t,.14*Math.sin(t*6))
+ }
+ blade.computeVertexNormals();
+ const grass=new THREE.InstancedMesh(blade,P(0xffffff,{side:THREE.DoubleSide}),count*4);
+ const plants=[];
+ for(let j=0;j<count;j++){
+   const x=R(-90,90),z=R(-25,175);
+   for(let b=0;b<4;b++){
+     const node=new THREE.Object3D();
+     node.position.set(x+R(-2,2),floorY(x,z)-.5,z+R(-2,2));
+     node.rotation.y=R(0,6.28);node.scale.set(R(1,2.6),R(6,17),1);
+     grass.setColorAt(plants.length,new THREE.Color([0x0aba87,0x29a27a,0x95cc53,0x288866][b]));
+     plants.push(node)
+   }
+ }
+ const animate=()=>{plants.forEach((node,i)=>{
+   node.rotation.z=.18*Math.sin(tide.value*1.1+node.position.z*.08)+.09*Math.sin(i);
+   node.updateMatrix();grass.setMatrixAt(i,node.matrix)
+ });grass.instanceMatrix.needsUpdate=true};
+ animate();world.add(grass);critters.push({m:grass,up:animate})
+}
+
+function fishMesh(col,s){const g=new THREE.Group(),m=P(col,{emissive:col,emissiveIntensity:.15});const b=mesh(new THREE.SphereGeometry(1,16,10),m,0,0,0,g);b.scale.set(.45,.75,1.5);
+ const stripe=B(0xfff6d5);
+ if(col===0xff9b24||col===0xffbb47||col===0xffa23a){
+   for(const z of [-.83,.38]){
+     const band=mesh(new THREE.TorusGeometry(.58,.088,6,16),stripe,0,0,z,g);
+     band.scale.set(.74,1.23,1.9).multiplyScalar(Math.sqrt(1-z*z/2.25))
+   }
+ }
+ const dorsal=oval(g,m,0,.62,-.18,.055,.34,.64);dorsal.rotation.x=.23;
+
  const t=mesh(new THREE.ConeGeometry(.7,1,4),m,0,0,-1.8,g);t.rotation.x=Math.PI/2;t.scale.x=.2;g.userData.fin=t;
  const eye=B(0x092942);
  for(const sign of [-1,1])mesh(new THREE.SphereGeometry(.115,6,4),eye,.34*sign,.17,.76,g);
  g.scale.setScalar(s||1);return g}
 function orbit(m,c,r,sp,bob){world.add(m);const o={m,a:R(0,6.28),up(dt){o.a+=sp*dt;
+ if(m.userData.swim)m.userData.swim(T+o.a);
  if(m.userData.fin){m.userData.fin.rotation.z=Math.sin(T*10+o.a)*.52;m.userData.fin.position.x=.27*Math.sin(T*10+o.a)}
  m.position.set(c.x+Math.cos(o.a)*r,c.y+Math.sin(o.a*3)*bob,c.z+Math.sin(o.a)*r);m.rotation.y=Math.atan2(-Math.sin(o.a)*sp,Math.cos(o.a)*sp)}};o.up(0);critters.push(o);return o}
 function school(col,n,x,y,z){for(let i=0;i<n;i++)orbit(fishMesh(col,R(.7,1.2)),new V3(x+R(-4,4),y+R(-5,5),z+R(-4,4)),R(9,20),R(.35,.6),1.5)}
-function turtle(){const g=new THREE.Group(),sh=P(0x3f9a58),sk=P(0x9bd17a);const s=mesh(new THREE.SphereGeometry(1.6,8,6),sh,0,0,0,g);s.scale.set(1,.5,1.25);
- mesh(new THREE.SphereGeometry(.55,6,5),sk,0,0,2.1,g);for(const sx of[-1,1]){const f=mesh(new THREE.BoxGeometry(1.8,.12,.7),sk,sx*1.9,0,.9,g);f.rotation.y=sx*.5;mesh(new THREE.BoxGeometry(.9,.12,.5),sk,sx*1.3,0,-1.5,g)}return g}
-function jelly(col){const g=new THREE.Group(),m=P(col,{emissive:col,emissiveIntensity:.8,transparent:true,opacity:.75,side:THREE.DoubleSide});
- mesh(new THREE.SphereGeometry(2,10,6,0,Math.PI*2,0,Math.PI/2),m,0,0,0,g);for(let i=0;i<5;i++){const a=i/5*6.28;mesh(new THREE.CylinderGeometry(.08,.03,4,4),m,Math.cos(a)*1.1,-2,Math.sin(a)*1.1,g)}return g}
+
 function angler(){const g=new THREE.Group(),m=P(0x3a2f45);const b=mesh(new THREE.SphereGeometry(1.5,8,6),m,0,0,0,g);b.scale.z=1.3;const t=mesh(new THREE.ConeGeometry(.9,1.2,4),m,0,0,-2.2,g);t.rotation.x=Math.PI/2;t.scale.x=.2;
  const st=mesh(new THREE.CylinderGeometry(.05,.05,1.8,4),m,0,1.6,1.2,g);st.rotation.x=.7;mesh(new THREE.SphereGeometry(.3,6,5),B(0xfff7a0,{fog:false}),0,2.3,1.9,g);
- for(const sx of[-.6,.6])mesh(new THREE.SphereGeometry(.2,6,5),B(0xffffff),sx,.4,1.6,g);return g}
-function whale(){const g=new THREE.Group(),m=P(0x4f7fa8),bl=P(0xd7e7f2);const b=mesh(new THREE.SphereGeometry(1,12,8),m,0,0,0,g);b.scale.set(3.4,3,11);
- const u=mesh(new THREE.SphereGeometry(1,10,6),bl,0,-.9,1.5,g);u.scale.set(3,2.4,8.5);
- const fl=mesh(new THREE.BoxGeometry(8,.4,2.6),m,0,.2,-11.5,g);critters.push({m:fl,up(){fl.rotation.x=Math.sin(T*1.2)*.35}});
- for(const sx of[-1,1]){const f=mesh(new THREE.BoxGeometry(4.5,.3,1.6),m,sx*4.4,-1.2,3.5,g);f.rotation.z=sx*-.4}return g}
+ for(const sx of [-1,1]){
+   oval(g,B(0xc7f9f9),sx*.78,.44,1.53,.26,.28,.27);
+   oval(g,B(0x061126),sx*.89,.44,1.69,.15,.17,.17);
+   oval(g,P(0x506581),sx*1.46,-.22,-.15,.69,.09,.52).rotation.z=sx*.45
+ }
+ const light=new THREE.Sprite(new THREE.SpriteMaterial({map:bloomMap,color:0xffe279,transparent:true,opacity:.64,depthWrite:false,blending:THREE.AdditiveBlending}));
+ light.position.set(0,2.3,1.9);light.scale.setScalar(2.2);g.add(light);
+ return g}
+
 function wreck(x,z){const g=new THREE.Group(),w=P(0x6a4a33),y=floorY(x,z);g.position.set(x,y+3,z);g.rotation.set(0,.6,.32);
  mesh(new THREE.BoxGeometry(9,6,30),w,0,0,0,g);const bow=mesh(new THREE.ConeGeometry(4.6,9,4),w,0,0,19,g);bow.rotation.x=Math.PI/2;bow.rotation.y=Math.PI/4;
- mesh(new THREE.CylinderGeometry(.4,.5,18,6),w,0,11,5,g);const m2=mesh(new THREE.CylinderGeometry(.4,.5,13,6),w,3,7,-7,g);m2.rotation.z=-.7;mesh(new THREE.BoxGeometry(9.5,3,7),P(0x54392a),0,4,-11,g);world.add(g)}
+ mesh(new THREE.CylinderGeometry(.4,.5,18,6),w,0,11,5,g);const m2=mesh(new THREE.CylinderGeometry(.4,.5,13,6),w,3,7,-7,g);m2.rotation.z=-.7;mesh(new THREE.BoxGeometry(9.5,3,7),P(0x54392a),0,4,-11,g);
+ const rail=P(0xb88d60),brass=P(0xce945f),dark=P(0x222b34);
+ for(let i=0;i<13;i++){
+   mesh(new THREE.BoxGeometry(8.93,.23,1.96),i%2?rail:w,0,3.08,-12+i*2.1,g)
+ }
+ for(const side of [-1,1]){
+   for(let i=0;i<7;i++){
+     const z=-12+i*4;
+     mesh(new THREE.BoxGeometry(.2,1.4,.2),rail,side*4.42,3.73,z,g);
+     mesh(new THREE.TorusGeometry(.59,.13,5,16),brass,side*4.52,1,z,g).rotation.y=Math.PI/2;
+     mesh(new THREE.CircleGeometry(.56,16),dark,side*4.53,1,z,g).rotation.y=side*Math.PI/2
+   }
+   mesh(new THREE.BoxGeometry(.26,.18,25),rail,side*4.42,4.37,0,g)
+ }
+ for(const h of [11,17])mesh(new THREE.BoxGeometry(11,.24,.35),rail,0,h,5,g);
+ const rope=P(0x40372c);
+ for(const z of [-13,16]){
+   const curve=new THREE.CatmullRomCurve3([new V3(0,18,5),new V3(0,9,(z+5)/2),new V3(0,4,z)]);
+   mesh(new THREE.TubeGeometry(curve,12,.085,4,false),rope,0,0,0,g)
+ }
+ world.add(g)}
 function addVent(x,z){const y=floorY(x,z),m=P(0x1d1a22);mesh(new THREE.ConeGeometry(5,15,7),m,x,y+7,z,world);mesh(new THREE.ConeGeometry(3,9,6),m,x+5,y+4,z-3,world);
  mesh(new THREE.SphereGeometry(1.3,8,6),B(0xff7a2a,{fog:false}),x,y+14.6,z,world);const l=new THREE.PointLight(0xff6a2a,1.4,60,1.5);l.position.set(x,y+17,z);world.add(l);
  const wm=P(0xf4f0e8),rm=P(0xe33b3b,{emissive:0x7a1010});
  for(let i=0;i<9;i++){const a=R(0,6.28),r=R(7,11),h=R(2,5),wx=x+Math.cos(a)*r,wz=z+Math.sin(a)*r,wy=floorY(wx,wz);mesh(new THREE.CylinderGeometry(.3,.3,h,5),wm,wx,wy+h/2,wz,world);mesh(new THREE.CylinderGeometry(.22,.3,.9,5),rm,wx,wy+h+.4,wz,world)}
+ for(let i=0;i<14;i++){
+   const a=i*2.4,r=2+(i%4)*2.5;
+   const rock=mesh(new THREE.DodecahedronGeometry(1.5+i%3,0),m,x+Math.cos(a)*r,y-.2,z+Math.sin(a)*r,world);
+   rock.scale.y=.45
+ }
  vents.push({x,z,top:y+15});if(vents.length===1)spot('worm',x+9,y+3,z,16)}
 function addOre(t,x,z){const g=new THREE.Group(),y=floorY(x,z);g.position.set(x,y,z);
  const mat=P(ORE[t].c,t==='cr'?{emissive:0x22ccbb,emissiveIntensity:.9,transparent:true,opacity:.92}:t==='mn'?{emissive:0x3a2060,emissiveIntensity:.6,shininess:80}:{emissive:ORE[t].c,emissiveIntensity:.25});
@@ -389,13 +674,31 @@ function explode(pos,k){snd.boom();for(let i=0;i<24;i++)puff(i%2?'f':'y',pos,R(-
 const sonar=mesh((()=>{const g=new THREE.RingGeometry(.93,1,56);g.rotateX(-Math.PI/2);return g})(),B(0x7ef0ff,{transparent:true,opacity:.8,side:THREE.DoubleSide,fog:false,depthWrite:false}),0,0,0,scene);sonar.visible=false;
 let sonarT=9,sonarCd=0,shake=0;
 const beam=mesh((()=>{const g=new THREE.CylinderGeometry(.16,.16,1,6);g.rotateX(Math.PI/2);return g})(),B(0x9dffb0,{fog:false,transparent:true,opacity:.85}),0,0,0,scene);beam.visible=false;
+const bloomMap=(()=>{
+ const disc=document.createElement('canvas');disc.width=disc.height=96;
+ const ctx=disc.getContext('2d'),grad=ctx.createRadialGradient(48,48,0,48,48,48);
+ grad.addColorStop(0,'#ffffff');grad.addColorStop(.3,'#ffffff99');grad.addColorStop(1,'#ffffff00');
+ ctx.fillStyle=grad;ctx.fillRect(0,0,96,96);return new THREE.CanvasTexture(disc)
+})();
 const snow=(()=>{const n=420,a=new Float32Array(n*3);for(let i=0;i<n*3;i++)a[i]=(Math.random()-.5)*130;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
- const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xdff6ff,size:.28,transparent:true,opacity:.7}));p.frustumCulled=false;scene.add(p);return p})();
+ const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xdff6ff,map:bloomMap,size:.45,transparent:true,depthWrite:false,opacity:.85}));p.frustumCulled=false;scene.add(p);return p})();
 let surface=null;
 
 /* ---------- 关卡加载 ---------- */
-function loadLevel(i){lvIdx=i;L=LEVELS[i];rnd.seed(1000+i*77);
- if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+function loadLevel(i){
+ lvIdx=i;L=i<0?tours[region]:LEVELS[i];
+ document.body.classList.toggle('free',exploring());
+ $('mark').hidden=true;$('found').hidden=true;$('toast').classList.remove('show');
+ sonar.visible=false;sonarT=9;beam.visible=false;sub.roll=0;shake=0;spotT=0;
+ scene.userData.above=null;
+ rnd.seed(1000+i*77);
+ if(world){scene.remove(world);const materials=new Set();
+ world.traverse(o=>{
+   if(o.geometry)o.geometry.dispose();
+   if(o.isInstancedMesh)o.dispose();
+   if(o.material)materials.add(o.material)
+ });
+ materials.forEach(m=>m.dispose())}
  torps.forEach(t=>scene.remove(t.m));if(cine){scene.remove(cine.m);cine=null}
  world=new THREE.Group();scene.add(world);ores=[];enemies=[];torps=[];rings=[];critters=[];vents=[];meteors=[];spots=[];
  parts.forEach(p=>{p.life=0;p.m.visible=false});
@@ -413,24 +716,154 @@ function loadLevel(i){lvIdx=i;L=LEVELS[i];rnd.seed(1000+i*77);
  sub.pos.set(0,L.startY,0);sub.yaw=0;sub.speed=0;sub.vy=0;camPos.set(0,L.startY+8,-24);
  $('bLaunch').style.visibility=i===4?'visible':'hidden';
 }
-function beginLevel(i){loadLevel(i);camPos.set(0,L.startY+7,-24);inMenu=false;closeModal();$('hud').style.display='block';paused=false;event('start');drawHUD(true);if(cardQ.length)showCard(cardQ.shift())}
+function beginLevel(i){soundscape();region=-1;loadLevel(i);camPos.set(0,L.startY+7,-24);inMenu=false;closeModal();$('hud').style.display='block';paused=false;event('start');drawHUD(true);if(cardQ.length)showCard(cardQ.shift())}
 
 /* ---------- 界面 ---------- */
-function openModal(html,vkey,auto){$('box').innerHTML=html;$('modal').classList.add('open');paused=true;$('box').scrollTop=0;hush();curVoice=vkey||null;$('box').classList.toggle('talk',!!vkey);if(auto)say(vkey)}
+function openModal(html,vkey,auto){$('modal').classList.remove('landing');$('box').innerHTML=html;$('modal').classList.add('open');paused=true;$('box').scrollTop=0;hush();curVoice=vkey||null;$('box').classList.toggle('talk',!!vkey);if(auto)say(vkey)}
 function closeModal(){$('modal').classList.remove('open');hush();curVoice=null}
 $('box').addEventListener('click',e=>{if(!curVoice)return;if(e.target.closest('[data-say]')||!e.target.closest('button'))say(curVoice)});
 const SAYBTN=t=>`<button class="btn alt say" type="button" data-say>${t||'听讲解'}</button>`;
 let fpv=false;function toggleView(){fpv=!fpv;$('bView').textContent=fpv?'艇外视角':'驾驶舱';toast(fpv?'进入驾驶舱：从潜艇里面往外看':'回到艇外视角')}
-function showMenu(){inMenu=true;paused=true;$('hud').style.display='none';
+const tours=[
+ {name:'珊瑚花园',list:['fish','turtle','coral'],base:0,k:3,floor:25,amp:4,seed:13,water:0x0b91ad,fogD:.013,ground:0xe3bd78,hemi:1.4,lamp:0,startY:-10,
+ setup(){
+   rocks(36,0x4a8391);kelp(58);
+   reef([[-14,13,1.45],[14,20,1.72],[9,48,1.5],[-17,56,1.8],[22,89,1.6],[-12,104,1.3],[-36,28,1.4],[26,-6,1.55]]);
+   school(0xff9b24,10,-4,-10,27);school(0x50efff,9,16,-14,41);school(0xff7988,8,-22,-15,68);
+   spot('fish',0,-10,29,17);spot('coral',9,-18,48,16);
+   const t=turtle();t.scale.setScalar(1.45);orbit(t,new V3(0,-10,76),9,.28,1.5);spot('turtle',t,null,null,18);
+   const friend=turtle();orbit(friend,new V3(9,-9,20),6,.26,1.4);
+   spot('turtle',friend,null,null,11)
+ }},
+ {name:'蓝鲸海湾',list:['whale','wreck'],base:0,k:3,floor:48,amp:6,seed:8,water:0x145f96,fogD:.01,ground:0x9b946e,hemi:1.16,lamp:.3,startY:-17,
+ setup(){
+   kelp(25);rocks(38,0x476483);wreck(4,92);spot('wreck',4,floorY(4,92)+7,92,27);
+   const w=whale();w.scale.setScalar(1.32);orbit(w,new V3(0,-15,45),17,.19,3).a=-1.66;spot('whale',w,null,null,24);
+   const calf=whale();calf.scale.setScalar(.54);orbit(calf,new V3(-7,-22,52),16,.19,2).a=-1.88;
+   school(0xb8eaff,12,-16,-9,33);school(0xffc453,8,14,-22,80);
+   reef([[-14,83,1.6],[15,103,1.5],[-22,32,1.4]])
+ }},
+ {name:'深海微光',list:['jelly','angler','vent','worm'],base:1100,k:9,floor:49,amp:4,seed:9,water:0x061337,fogD:.022,ground:0x423f63,hemi:.7,lamp:1.7,startY:-14,
+ setup(){
+   rocks(48,0x484774);
+   for(let j=0;j<12;j++){
+     const animal=jelly([0x68efff,0xff85c4,0xb891ff][j%3]);
+     const x=j===0?2:R(-25,25),y=j===0?-14:R(-28,-9),z=j===0?27:R(17,55);
+     animal.position.set(x,y,z);world.add(animal);
+     critters.push({m:animal,up(){animal.position.y=y+2*Math.sin(T*.64+j)}});
+     spot('jelly',animal,null,null,14)
+   }
+   const fish=angler();orbit(fish,new V3(0,-21,59),7,.21,2);spot('angler',fish,null,null,18);
+   addVent(0,100);spot('vent',0,floorY(0,100)+15,100,23)
+ }}
+];
+let region=-1;
+const exploring=()=>region>=0;
+function startTour(i){
+ soundscape();region=i;loadLevel(-1);inMenu=false;
+ closeModal();$('hud').style.display='block';paused=false;
+ drawHUD(true);drawRadar();
+ toast(document.body.classList.contains('touch')?'推起左下摇杆，靠近发光的发现点':'按 W 前进，A / D 转向，R / F 升降，V 切换视角',4)
+}
+function returnToSea(){closeModal();$('hud').style.display='block';paused=false}
+function showMenu(){
+ $('hud').style.display='none';$('cockpit').style.display='none';scene.userData.cp=null;
+ const resume=!inMenu&&!won&&hp>0&&!cine;
+ paused=true;
+ const back=resume?'<button class="btn alt" id="resume">继续航行</button>':'<a href="../index.html">返回游戏合集</a>';
+ openModal(`<div class="topline">${back}<button class="link" id="album">我的图鉴　${save.found.length} / 9</button></div>
+ <h1>深蓝号<span>海底探险</span></h1>
+ <p class="intro">穿过鱼群，寻找藏在深海里的九个秘密。</p>
+ <button class="btn sail" id="explore">自由探索 <span>选择海域　→</span></button>
+ <button class="btn alt sail" id="missions">任务航线 <span>五关挑战　→</span></button>`);
+ $('modal').classList.add('landing');
+ $('explore').onclick=chooseTour;$('missions').onclick=missions;
+ $('album').onclick=()=>album(showMenu);
+ if(resume)$('resume').onclick=returnToSea
+}
+function chooseTour(){
+ openModal(`<h2>自由探索</h2><p>选择一片海域。跟着金色光点靠近生物和遗迹，就能收进图鉴。随时可以拍照。</p>
+ <div class="lv">${tours.map((t,i)=>`<button class="lvb tour" data-region="${i}"><img class="miniature" alt="" src="guide/${["turtle","whale","jelly"][i]}.jpg"><span class="t"><b>${t.name}</b><small>${t.list.map(k=>DISC[k][0]).join(' · ')}</small></span><span class="st">${t.list.filter(k=>save.found.includes(k)).length} / ${t.list.length}</span></button>`).join('')}</div>
+ <button class="btn alt" id="back">返回菜单</button>`);
+ $('back').onclick=showMenu;
+ $('box').querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>startTour(+b.dataset.region))
+}
+function album(back){
+ openModal(`<h2>海洋图鉴 · ${save.found.length} / 9</h2><div class="catalog">${Object.keys(DISC).map(k=>{
+   const found=save.found.includes(k);
+   const area=tours.find(t=>t.list.includes(k));
+   return `<button class="entry" data-key="${k}" ${found?'':'disabled'}>${found?'<img alt="" src="guide/'+k+'.jpg">':''}<b>${found?DISC[k][0]:'？'}</b><small>${area.name}</small></button>`
+ }).join('')}</div><p class="dim">点亮的条目可以重听讲解。去对应海域寻找更多发现。</p><button class="btn alt" id="back">返回</button>`);
+ $('back').onclick=back;
+ $('box').querySelectorAll('[data-key]:enabled').forEach(b=>b.onclick=()=>{
+   const key=b.dataset.key;
+   openModal(`<img class="portrait" alt="${DISC[key][0]}" src="guide/${key}.jpg"><h2>${DISC[key][0]}</h2><p>${DISC[key][1]}</p><div class="row">${SAYBTN('重听讲解')}<button class="btn" id="back">回到图鉴</button></div>`,'d_'+key,true);
+   $('back').onclick=()=>album(back)
+ })
+}
+function takePhoto(){
+ renderer.render(scene,camera);
+ const data=renderer.domElement.toDataURL('image/jpeg',.94);
+ openModal('<h2>海底留影</h2><img id="photo" alt="当前海域照片"><div class="row"><a id="download" class="btn">保存照片</a><button class="btn alt" id="back">继续航行</button></div>');
+ $('photo').src=data;$('download').href=data;$('download').download=L.name+'-'+Date.now()+'.jpg';
+ $('back').onclick=returnToSea
+}
+function drawGuide(){
+ const next=spots.filter(s=>!save.found.includes(s.key)).reduce((best,s)=>{
+   const distance=item=>(item.obj?item.obj.position:item.pos).distanceToSquared(sub.pos);
+   return !best||distance(s)<distance(best)?s:best
+ },null);
+ $('mission').textContent=L.name+' · '+(next?'寻找'+DISC[next.key][0]:'本海域已集齐');
+ const mark=$('mark');mark.hidden=!next;
+ if(!next)return;
+ const target=next.obj?next.obj.position:next.pos;
+ const diff=tmp.copy(target).sub(sub.pos);
+ const turn=Math.atan2(-diff.x*Math.cos(sub.yaw)+diff.z*Math.sin(sub.yaw),diff.x*Math.sin(sub.yaw)+diff.z*Math.cos(sub.yaw));
+ const direction=Math.hypot(diff.x,diff.z)<6&&Math.abs(diff.y)>6?(diff.y>0?'上浮':'下潜'):Math.abs(turn)>.32?(turn>0?'右转':'左转'):Math.abs(diff.y)>8?(diff.y>0?'上浮':'下潜'):'向前';
+ mark.textContent='◆ '+direction+' · '+Math.round(diff.length()*L.k)+' 米';
+ mark.style.left=(50+Math.max(-25,Math.min(25,turn*25)))+'%';
+ mark.style.top=(39-Math.max(-7,Math.min(7,diff.y*.4)))+'%'
+}
+function panelMeters(){
+ const c=$('meters'),pen=c.getContext('2d');pen.clearRect(0,0,440,124);
+ for(const [x,val,max,label] of [[106,Math.round(depthM()),L.base+L.k*(L.floor+L.amp),'深度 · 米'],[334,Math.abs(Math.round(sub.speed*1.5)),24,'航速 · 节']]){
+   pen.lineWidth=8;pen.lineCap='round';
+   for(const [p,col] of [[1,'#245266'],[val/max,'#61fce5']]){
+     pen.beginPath();pen.arc(x,80,63,Math.PI,Math.PI*(1+p));pen.strokeStyle=col;pen.stroke()
+   }
+   const a=Math.PI*(1+val/max);
+   pen.fillStyle='#ffce69';pen.beginPath();pen.arc(x+63*Math.cos(a),80+63*Math.sin(a),6,0,7);pen.fill();
+   pen.textAlign='center';pen.fillStyle='#e3fffd';pen.font='bold 34px system-ui';pen.fillText(val,x,80);
+   pen.font='18px system-ui';pen.fillText(label,x,109)
+ }
+}
+
+function missions(){
  let h='<h1>深蓝号海底探险</h1><p>驾驶超级核潜艇“深蓝号”：用声呐探矿，开采矿石，在工坊造出鱼雷和火箭导弹，守护海洋。</p><div class="lv">';
  LEVELS.forEach((l,i)=>{const s=save.stars[i]||0;h+=`<button class="lvb" type="button" data-i="${i}"><span class="n">${i+1}</span><span class="t"><b>${l.name}</b><small>${l.sub}</small></span><span class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`});
  h+=`</div><p class="dim">海洋图鉴已发现 ${save.found.length} / ${Object.keys(DISC).length} 种。靠近海里的动物和奇怪的东西，就能收集新的图鉴。</p>
  <p class="dim">${document.body.classList.contains('touch')?'左下角的摇杆控制前进和转向，右下角的按钮控制上浮、下潜和各种装备。':'键盘：W S 前进后退，A D 转向，R F 上浮下潜，Q 声呐，按住 E 采矿，空格发射鱼雷，M 发射导弹，C 打开工坊。'}</p>`;
- h+='<div class="row">'+SAYBTN('听玩法介绍')+'</div>';openModal(h,document.body.classList.contains('touch')?'how_touch':'how_key');$('box').querySelectorAll('.lvb').forEach(b=>b.onclick=()=>{tone(1,.01);beginLevel(+b.dataset.i)})}
+ h+='<div class="row"><button class="btn alt" id="back">返回菜单</button>'+SAYBTN('听玩法介绍')+'</div>';openModal(h,document.body.classList.contains('touch')?'how_touch':'how_key');$('back').onclick=showMenu;$('box').querySelectorAll('.lvb').forEach(b=>b.onclick=()=>{tone(1,.01);beginLevel(+b.dataset.i)})}
 function showCard(c){openModal(`<h2>${c[0]}</h2><p>${c[1]}</p><div class="row">${SAYBTN()}<button class="btn" type="button" id="ok">知道啦</button></div>`,c.key,true);$('ok').onclick=()=>{closeModal();paused=false}}
 function event(k){const c=L.cards[k];if(c&&!shown[k]){shown[k]=1;c.key='c'+lvIdx+'_'+k.replace(':','-');cardQ.push(c)}}
 let toastT=0;function toast(s,d){const t=$('toast');t.textContent=s;t.classList.add('show');toastT=d||2.6}
-function discover(k){if(save.found.includes(k))return;save.found.push(k);store();snd.get();if(!curVoice)say('d_'+k);toast('图鉴新发现 · '+DISC[k][0]+'：'+DISC[k][1],8)}
+let discoveryTimer;
+function discover(k){
+ if(save.found.includes(k))return;
+ save.found.push(k);store();snd.get();
+ if(!curVoice)say('d_'+k);
+ toast(DISC[k][1],7);
+ const badge=$('found');
+ badge.querySelector('img').src='guide/'+k+'.jpg';
+ badge.querySelector('span').textContent='新发现 · '+DISC[k][0];
+ badge.hidden=false;
+ badge.onclick=()=>{
+   badge.hidden=true;
+   album(returnToSea)
+ };
+ clearTimeout(discoveryTimer);
+ discoveryTimer=setTimeout(()=>{badge.hidden=true},6200)
+}
 function needHtml(need){return Object.keys(need).map(k=>`<span class="need ${inv[k]<need[k]?'no':''}"><i class="dot" style="background:${ORE[k].css}"></i>${ORE[k].n} ${inv[k]}/${need[k]}</span>`).join('')}
 function showShop(){if(inMenu||cine)return;
  let h='<h2>潜艇工坊</h2><p class="dim">把采到的矿石变成装备。材料不够？用声呐找矿，再去开采。</p>';
@@ -453,6 +886,10 @@ let hudT=0;const rc=$('radar').getContext('2d');
 let lastStage=-1;
 const keyGuide=$('keys').innerHTML;
 function trainingControls(){
+ if(exploring()){
+   $('keys').textContent='W / S 移动 · A / D 转向 · R / F 升降 · V 视角';
+   return
+ }
  const training=lvIdx===0, stage=training?Math.min(2,goalIdx):3;
  for(const [selector,step] of [['[data-act="ping"]',1],['#bMine',2],['#bShop',3],['#btns .fire',3]]){
    document.querySelectorAll(selector).forEach(button=>{
@@ -465,6 +902,8 @@ function drawHUD(force){if(force||lastStage!==lvIdx*10+goalIdx){trainingControls
  $('depth').textContent=d+' 米';$('zone').textContent=d<200?'阳光带':d<1000?'暮光带':'午夜带';$('press').textContent='压力 '+Math.round(1+d/10)+' 个大气压';
  const hd=((Math.round(-sub.yaw*180/Math.PI)%360)+360)%360;$('heading').textContent='航向 '+['北','东北','东','东南','南','西南','西','西北'][Math.round(hd/45)%8]+' '+hd+'°';
  $('spd').textContent='航速 '+Math.abs(Math.round(sub.speed*1.5))+' 节';$('hpbar').firstChild.style.width=hp+'%';
+ if(fpv)panelMeters();
+ if(exploring()){drawGuide();return}
  let h='';for(const k in ORE)h+=`<span class="chip"><i class="dot" style="background:${ORE[k].css}"></i>${ORE[k].n} ${inv[k]}</span>`;
  h+=`<span class="chip"><i class="dot" style="background:var(--coral)"></i>鱼雷 ${inv.torp}</span>`;if(lvIdx===4)h+=`<span class="chip"><i class="dot" style="background:#fff"></i>导弹 ${inv.mis}</span>`;$('inv').innerHTML=h;
  const g=L.goals[Math.min(goalIdx,L.goals.length-1)],p=g.p();$('mission').innerHTML=`<b>任务 ${Math.min(goalIdx+1,L.goals.length)}/${L.goals.length}</b> ${g.t}（${Math.min(p[0],p[1])}/${p[1]}）`}
@@ -472,6 +911,7 @@ function drawRadar(){const c=rc,S=208,h=S/2,sc=h/180,s=Math.sin(sub.yaw),co=Math
  c.strokeStyle='rgba(126,240,255,.3)';c.lineWidth=2;for(const r of[.33,.66]){c.beginPath();c.arc(h,h,h*r,0,7);c.stroke()}
  if(sonarT<1.6){c.strokeStyle='rgba(126,240,255,.9)';c.beginPath();c.arc(h,h,h*sonarT/1.6,0,7);c.stroke()}
  const dot=(p,col,r)=>{const dx=p.x-sub.pos.x,dz=p.z-sub.pos.z;let f=dx*s+dz*co,rt=-dx*co+dz*s;const l=Math.hypot(f,rt)*sc;if(l>h-8){f*=(h-8)/l;rt*=(h-8)/l}c.fillStyle=col;c.beginPath();c.arc(h+rt*sc*(l>h-8?1/sc:1),h-f*sc*(l>h-8?1/sc:1),r,0,7);c.fill()};
+ if(exploring())for(const s of spots)dot(s.obj?s.obj.position:s.pos,save.found.includes(s.key)?'#6befe5':'#ffdb71',5);
  ores.forEach(o=>{if(o.alive&&o.found)dot(o.pos,ORE[o.t].css,6)});enemies.forEach(e=>{if(e.alive)dot(e.pos,'#ff4d3d',e.boss?10:7)});
  const nr=rings.find(r=>!r.done);if(nr)dot(nr.pos,'#ffe36e',7);
  c.fillStyle='#fff';c.beginPath();c.moveTo(h,h-11);c.lineTo(h+7,h+8);c.lineTo(h-7,h+8);c.fill()}
@@ -481,7 +921,9 @@ const keys={},hold={up:0,down:0,mine:0},joy={x:0,y:0,id:null};
 if(('ontouchstart' in window)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches))document.body.classList.add('touch');
 const ACT={ping,torp:fireTorp,launch};
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(keys[k])return;keys[k]=1;
- if(paused||inMenu)return;if(k==='q')ping();if(k===' ')fireTorp();if(k==='m')launch();if(k==='c')showShop();if(k==='v')toggleView()});
+ if(paused||inMenu)return;
+ if(exploring()){if(k==='v')toggleView();return}
+ if(k==='q')ping();if(k===' ')fireTorp();if(k==='m')launch();if(k==='c')showShop();if(k==='v')toggleView()});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -493,7 +935,8 @@ function jmv(e){const r=J.getBoundingClientRect();let x=(e.clientX-r.left-r.widt
 J.addEventListener('pointerdown',e=>{e.preventDefault();joy.id=e.pointerId;try{J.setPointerCapture(e.pointerId)}catch(_){}jmv(e)});
 J.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)jmv(e)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>J.addEventListener(n,e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;knob.style.transform=''}}));
-$('bShop').onclick=showShop;$('bView').onclick=toggleView;$('bMenu').onclick=showMenu;$('bMute').onclick=()=>{mute=!mute;if(mute)hush();$('bMute').textContent=mute?'开声音':'静音'};
+$('snap').onclick=takePhoto;$('library').onclick=()=>album(returnToSea);$('travel').onclick=chooseTour;
+$('bShop').onclick=showShop;$('bView').onclick=toggleView;$('bMenu').onclick=showMenu;$('bMute').onclick=()=>{mute=!mute;if(mute)hush();else soundscape();$('bMute').textContent=mute?'开声音':'静音'};
 
 /* ---------- 动作 ---------- */
 const tmp=new V3(),tmp2=new V3(),UP=new V3(0,1,0);
@@ -535,7 +978,7 @@ function update(dt){T+=dt;
   rings.forEach(r=>{if(!r.done&&r!==nr)r.m.material.color.setHex(0x8a7a3a);else r.m.material.color.setHex(0xffe36e)});
   // 热水柱
   hotT-=dt;vents.forEach(v=>{if(Math.random()<.5){tmp.set(v.x+R(-1,1),v.top,v.z+R(-1,1));puff('k',tmp,R(-1,1),R(5,9),R(-1,1),R(1,1.8),3.2,2.2)}
-   if(Math.hypot(sub.pos.x-v.x,sub.pos.z-v.z)<6&&sub.pos.y>v.top-4&&sub.pos.y<v.top+28&&hotT<=0){hotT=.6;damage(5);toast('太烫啦！快离开热水柱')}});
+   if(!exploring()&&Math.hypot(sub.pos.x-v.x,sub.pos.z-v.z)<6&&sub.pos.y>v.top-4&&sub.pos.y<v.top+28&&hotT<=0){hotT=.6;damage(5);toast('太烫啦！快离开热水柱')}});
   // 敌人
   enemies.forEach(e=>{if(!e.alive)return;const d=e.pos.distanceTo(sub.pos);
    if(e.stun>0){e.stun-=dt;tmp.copy(e.pos).sub(sub.pos).normalize()}else if(d<e.aggro)tmp.copy(sub.pos).sub(e.pos).normalize();
@@ -548,7 +991,7 @@ function update(dt){T+=dt;
   spotT-=dt;if(spotT<=0){spotT=.3;spots.forEach(s=>{if(s.done)return;const p=s.obj?s.obj.getWorldPosition(tmp):s.pos;if(p.distanceTo(sub.pos)<s.r){s.done=true;discover(s.key)}});
    if(lvIdx===4&&depthM()<=50&&goalIdx===1)stats.launchDepth=1}
   // 目标
-  const g=L.goals[goalIdx];if(g&&!paused){const p=g.p();if(p[0]>=p[1]){snd.ok();event('goal'+goalIdx);goalIdx++;drawHUD(true);if(goalIdx>=L.goals.length)won=true}}
+  const g=L.goals?.[goalIdx];if(g&&!paused){const p=g.p();if(p[0]>=p[1]){snd.ok();event('goal'+goalIdx);goalIdx++;drawHUD(true);if(goalIdx>=L.goals.length)won=true}}
  }
  // 鱼雷
  torpCd-=dt;for(let i=torps.length-1;i>=0;i--){const t=torps[i];t.life-=dt;let best=null,bd=110;enemies.forEach(e=>{if(!e.alive)return;tmp.copy(e.pos).sub(t.m.position);const d=tmp.length();if(d<bd&&tmp.normalize().dot(t.dir)>.4){bd=d;best=e}});
@@ -576,12 +1019,20 @@ function updateCine(dt){const c=cine,m=c.m;c.t+=dt;
  else if(c.t>2.6){scene.remove(m);cine=null;const f=fwd();camPos.copy(sub.pos).addScaledVector(f,-24);camPos.y+=8}
 }
 function updateCam(dt){const f=fwd(),far=camera.aspect<1?30:24;
- if(inMenu){const a=performance.now()*.00025;camPos.set(sub.pos.x+Math.sin(a)*22,sub.pos.y+5,sub.pos.z+Math.cos(a)*22);look.copy(sub.pos)}
+ if(inMenu){
+   const portrait=camera.aspect<.9;
+   const a=.99+.22*Math.sin(tide.value*.28),distance=portrait?25:17;
+   camPos.set(Math.sin(a)*distance,sub.pos.y+4,Math.cos(a)*distance);
+   look.copy(sub.pos);
+   if(portrait)look.y-=6.7;
+   else{look.x-=Math.cos(a)*4.4;look.z+=Math.sin(a)*4.4}
+ }
  else if(cine){const m=cine.m.position;if(cine.ph===0){tmp.set(-f.z,0,f.x).multiplyScalar(26).add(sub.pos);tmp.y=Math.min(-2,sub.pos.y+3);camPos.lerp(tmp,Math.min(1,dt*3));look.copy(m)}
   else{const t=cine.tgt.pos;tmp.set(m.x-t.x,0,m.z-t.z).normalize().multiplyScalar(30).add(m);tmp.y=Math.max(4,m.y+6);camPos.lerp(tmp,Math.min(1,dt*4));look.copy(cine.ph===2?t:m)}}
  else if(fpv){camPos.copy(sub.pos).addScaledVector(f,7.5);camPos.y+=.4;look.copy(camPos).addScaledVector(f,20);look.y+=sub.vy*.6}
  else{tmp.copy(sub.pos).addScaledVector(f,-far);tmp.y+=far*.33;camPos.lerp(tmp,1-Math.exp(-dt*3.5));const cy=floorY(camPos.x,camPos.z)+2;if(camPos.y<cy)camPos.y=cy;if(camPos.y>-1.2)camPos.y=-1.2;look.copy(sub.pos).addScaledVector(f,8);look.y+=1.5}
- camera.position.copy(camPos);if(shake>0){shake-=dt;camera.position.x+=R(-1,1)*shake;camera.position.y+=Math.random()*shake}camera.lookAt(look);const cp=fpv&&!cine&&!inMenu;if(cp)camera.rotateZ(-sub.roll*.6);if(cp!==scene.userData.cp){scene.userData.cp=cp;$('cockpit').style.display=cp?'block':'none'}
+ subMesh.visible=!fpv||inMenu||!!cine;
+ camera.position.copy(camPos);if(shake>0){shake-=dt;camera.position.x+=R(-1,1)*shake;camera.position.y+=Math.random()*shake}camera.lookAt(look);const cp=fpv&&!cine&&!inMenu&&$('hud').style.display!=='none';if(cp)camera.rotateZ(-sub.roll*.6);if(cp!==scene.userData.cp){if(cp)panelMeters();scene.userData.cp=cp;$('cockpit').style.display=cp?'block':'none'}
  const above=camera.position.y>0;if(above!==scene.userData.above){scene.userData.above=above;const col=above?0x8fd3ff:L.water;scene.fog.color.setHex(col);scene.background.setHex(col);scene.fog.density=above?.0011:L.fogD;if(surface){surface.material.opacity=above?.9:.5;surface.material.color.setHex(above?0x2f9fd0:0xc6f4ff)}}
 }
 function updateFx(dt){
@@ -598,7 +1049,8 @@ function updateFx(dt){
  subMesh.position.copy(sub.pos);subMesh.rotation.set(-sub.vy*.03,sub.yaw,sub.roll);subMesh.userData.prop.rotation.z+=dt*(3+Math.abs(sub.speed)*1.6);
 }
 let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused)update(dt);if(!paused||inMenu)updateFx(dt);updateCam(dt);
+function frame(now){requestAnimationFrame(frame);mixSea();const dt=Math.min(.05,(now-last)/1000);last=now;if(inMenu&&!stillWater){T+=dt;critters.forEach(c=>c.up(dt))}
+ if(!paused)update(dt);if(!paused||inMenu)updateFx(dt);updateCam(dt);
  const light=shafts.material.uniforms;
  shafts.visible=L.base===0&&camera.position.y<0;
  light.strength.value=.54*Math.exp(camera.position.y*.026);
@@ -606,7 +1058,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  renderer.render(scene,camera)}
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
 
-loadLevel(0);showMenu();requestAnimationFrame(frame);
+region=0;loadLevel(-1);showMenu();requestAnimationFrame(frame);
 window.G={beginLevel,sub,get inv(){return inv},get stats(){return stats},get state(){return{hp,goalIdx,paused,won,cine:!!cine,lvIdx}}};
 })();
 </script>
