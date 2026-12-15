@@ -51,6 +51,7 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 .stat b{display:block;font-size:19px;color:#ffd66b}
 .hide{display:none!important}
 </style>
+<link rel="stylesheet" href="../assets/motion.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -150,7 +151,13 @@ function buildMap(){
     if(c.t==='bush'){tg.fillStyle='rgba(0,0,0,.32)';tg.beginPath();tg.arc(c.x+2.5,c.y+2.5,c.r,0,6.3);tg.fill();
       tg.fillStyle='#2c4524';tg.beginPath();tg.arc(c.x,c.y,c.r,0,6.3);tg.fill();
       tg.fillStyle='#3b5a30';tg.beginPath();tg.arc(c.x-c.r*.25,c.y-c.r*.25,c.r*.62,0,6.3);tg.fill();
-      tg.fillStyle='rgba(120,150,90,.35)';tg.beginPath();tg.arc(c.x-c.r*.35,c.y-c.r*.35,c.r*.25,0,6.3);tg.fill();}
+      for(let branch=0;branch<18;branch++){
+        const angle=branch*2.4;
+        const reach=c.r*(.25+.55*hash(branch,c.y|0));
+        const light=Math.cos(angle+2.3);
+        tg.fillStyle=light>.55?'#73904b':light>-.3?'#496536':'#304929';
+        circ(tg,c.x+Math.cos(angle)*reach,c.y+Math.sin(angle)*reach,c.r*(.19+.15*hash(branch,c.x|0)))
+      }}
     else{tg.fillStyle='rgba(0,0,0,.35)';tg.beginPath();tg.ellipse(c.x+2.5,c.y+2.5,c.r,c.r*.8,.3,0,6.3);tg.fill();
       tg.fillStyle='#857e72';tg.beginPath();for(var k=0;k<7;k++){var a2=k/7*6.283,rr=c.r*(.75+hash(k,c.x|0)*.3);k?tg.lineTo(c.x+Math.cos(a2)*rr,c.y+Math.sin(a2)*rr*.85):tg.moveTo(c.x+Math.cos(a2)*rr,c.y+Math.sin(a2)*rr*.85)}tg.closePath();tg.fill();
       tg.fillStyle='rgba(255,255,255,.14)';tg.beginPath();tg.arc(c.x-c.r*.3,c.y-c.r*.3,c.r*.35,0,6.3);tg.fill();}
@@ -843,7 +850,7 @@ function drawOver(){
   if(Dv>.04&&S.mode!=='menu'){var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);vg.addColorStop(0,'rgba(160,0,0,0)');vg.addColorStop(1,'rgba(190,0,0,'+clamp(Dv*.55*(.8+.2*S.beat),0,.7)+')');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
 }
 function txt(s,x,y,col,size,al){ctx.font='700 '+(size||12)+'px -apple-system,"PingFang SC",sans-serif';ctx.textAlign=al||'left';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
-var TITLES=['','第一章 · 黄昏 · 往山脊逃','第二章 · 白昼 · 岩缝里求救','第三章 · 深夜 · 冲向着陆区'];
+var TITLES=['','第二章 · 黄昏 · 前往山脊','第三章 · 白昼 · 岩缝里求救','第四章 · 深夜 · 前往着陆区'];
 function clock(){var day,base,dm;if(S.phase===1){day='4月3日';base=18*60+40;dm=S.pt*.6}else if(S.phase===2){day='4月4日';base=8*60+10;dm=S.pt*4}else{day='4月4日';base=23*60+20;dm=S.pt*.5}
   var m=Math.floor(base+dm)%1440;return day+' '+('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
 function bar(x,y,w,label,v,col,flash){ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x,y+13,w,6);ctx.fillStyle=col;ctx.fillRect(x,y+13,w*clamp(v,0,1),6);
@@ -866,6 +873,30 @@ function drawChuteHUD(){
   W2S(CREV.x,CREV.y);txt('▲ 山脊',O.x,O.y,'#d5e3ee',11,'center');
 }
 var VM='menu';
+const stillAir=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawAtmosphere(){
+  const time=stillAir?0:performance.now()*.001;
+  ctx.save();
+  const edge=ctx.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,Math.hypot(W,H)*.52);
+  edge.addColorStop(.42,'rgba(10,19,31,0)');edge.addColorStop(1,'rgba(7,14,32,.43)');
+  ctx.fillStyle=edge;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<7;i++){
+    const x=((i*563+time*(8+i)-S.cx*.15)%(W+520)+W+520)%(W+520)-260;
+    const y=H*(.1+(i*.37)%1)-Math.sin(i+time*.13)*32;
+    const mist=ctx.createRadialGradient(x,y,0,x,y,255);
+    mist.addColorStop(0,'rgba(255,218,157,.10)');mist.addColorStop(1,'rgba(239,220,186,0)');
+    ctx.fillStyle=mist;ctx.fillRect(x-255,y-255,510,510)
+  }
+  if(!stillAir){
+    ctx.fillStyle="rgba(255,230,175,.46)";
+    for(let j=1;j<=70;j++){
+      const x=(j*379+time*(9+j%21)+W*30-S.cx*.38)%W;
+      const y=(j*137+Math.sin(time*.54+j)*11+H*30-S.cy*.38)%H;
+      circ(ctx,x,y,.48+(j%5)*.22)
+    }
+  }
+  ctx.restore()
+}
 function render(){
   ctx.setTransform(DPR,0,0,DPR,0,0);VM=S.mode==='failwait'?S.failFrom:S.mode;
   if(S.mode==='trans'&&S.chap&&S.chap!=='wso')VM=S.chap;
@@ -880,7 +911,7 @@ function render(){
   else if(VM==='heli')setCam(HL.x,HL.y,zPlay()*.72);
   else if(S.mode==='lift'&&HELO)setCam(HELO.x,HELO.y,zPlay()*(1-S.t*.1));
   else setCam(P.x,P.y,zPlay());
-  drawTerrain();
+  drawTerrain();drawAtmosphere();
   ctx.save();ctx.translate(W/2,H/2);ctx.scale(S.z,S.z);ctx.translate(-S.cx,-S.cy);drawWorld();ctx.restore();
   if(VM==='heli'){ctx.fillStyle='rgba(255,210,150,.05)';ctx.fillRect(0,0,W,H);drawHeliHUD();if(S.mode==='failwait')redVig(1);flashFade();return}
   var a=darkA();if(a>0)drawDark(a,nightK());
@@ -902,10 +933,7 @@ function startCard(){
   card('<h1><small>DUDE 44 · 2026.4.3–5</small>敌后 48 小时</h1>'+
   '<p>2026 年 4 月 3 日，一架美军 F-15E「打击鹰」在伊朗西南部扎格罗斯山区上空被击落。两名机组人员弹射，落在相距数英里的山里。接下来的两天，是一场和搜捕队赛跑的营救。</p>'+
   '<p>你将轮流扮演：<b>后座武器系统官</b>、<b>HH-60W 营救直升机机长</b>、<b>受伤的 A-10 飞行员</b>，以及<b>守临时跑道的地面指挥</b>。</p>'+
-  '<ul><li><b>武器系统官</b>：摇杆移动，蹲伏、躲进树丛/岩石并停下不动；按住信标发送位置——短按、少按</li>'+
-  '<li><b>直升机</b>：摇杆飞行，【呼叫 Sandy】让 A-10 压制火力点，在飞行员正上方悬停吊运</li>'+
-  '<li><b>A-10</b>：摇杆把机翼拉平、保持高度，飞进科威特后弹射</li>'+
-  '<li><b>跑道</b>：点击车队呼叫空袭，用电子干扰拖慢它们，撑到替换飞机降落</li></ul>'+
+  '<p>第一幕 · 你坐在后座。留意画面里的提示，先让自己安全落地。</p>'+
   '<div class="row"><button class="go" id="goStart" data-act="start" '+dis+'>'+(S.mapReady?'从头开始':'地图生成中…')+'</button></div>'+
   '<div class="chs">章节：<button data-act="ch-heli" '+dis+'>一 营救飞行员</button><button data-act="ch-a10" '+dis+'>插曲 A-10</button><button data-act="ch-p1" '+dis+'>二 黄昏</button>'+
   '<button data-act="ch-p2" '+dis+'>三 岩缝</button><button data-act="ch-p3" '+dis+'>四 着陆区</button><button data-act="ch-strip" '+dis+'>五 跑道</button></div>'+

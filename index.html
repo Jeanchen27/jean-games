@@ -355,6 +355,14 @@
       .grid { grid-template-columns: 1fr; }
       .card-cover { height: 116px; }
     }
+    .card-cover{height:clamp(170px,16vw,228px)}
+    .preview,.preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .cover-tag{z-index:1;pointer-events:none;background:#071424d9}
+    .preview:focus-visible{outline:3px solid #5eead4;outline-offset:-4px}
+    @media(prefers-reduced-motion:no-preference){
+      .preview img{transition:transform .6s ease}
+      .preview:hover img{transform:scale(1.055)}
+    }
   </style>
 </head>
 <body>
@@ -363,12 +371,12 @@
       <div class="badge-top">✨ 打开即玩 · 手机 / iPad / 电脑自适应</div>
       <h1>历史战役与亲子探险 · 互动合集</h1>
       <p class="subtitle">
-        精选 7 款交互式 3D 与策略小作品。全部资源已本地内置，无需下载安装、无外链等待，点开卡片即可沉浸体验或一键分享给家人朋友。
+        从克里特岛的迷宫到深海珊瑚礁，选一幅画面，开始探险。
       </p>
 
       <div class="toolbar">
         <button class="filter-btn active" data-filter="all">全部作品 (7)</button>
-        <button class="filter-btn" data-filter="kids">🌊 亲子探险 (3)</button>
+        <button class="filter-btn" data-filter="kids">🌊 亲子探险 (4)</button>
         <button class="filter-btn" data-filter="history">✈️ 历史模拟 (4)</button>
         <button class="share-all-btn" id="copyHomeBtn">🔗 复制合集总链接</button>
       </div>
@@ -384,22 +392,15 @@
         <article class="card" data-cat="kids">
           <div class="card-cover cover-abyss">
             <span class="cover-tag">3D 核潜艇 · 中文语音</span>
-            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
-              <ellipse cx="40" cy="46" rx="28" ry="13" fill="#2dd4bf" fill-opacity="0.25" stroke="#5eead4" stroke-width="2.5"/>
-              <path d="M28 34 L34 22 L46 22 L50 34" stroke="#99f6e4" stroke-width="2.5" stroke-linejoin="round"/>
-              <circle cx="32" cy="46" r="4" fill="#fef08a"/>
-              <circle cx="44" cy="46" r="4" fill="#fef08a"/>
-              <circle cx="56" cy="46" r="3" fill="#bae6fd"/>
-              <path d="M12 46 L5 38 M12 46 L5 54" stroke="#5eead4" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
+            <a href="./deepblue/index.html" class="preview" aria-label="进入深蓝号海底探险"><img alt="" src="./assets/deepblue.jpg"></a>
           </div>
           <div class="card-body">
             <h2 class="card-title">深蓝号海底探险</h2>
-            <p class="card-desc">驾驶「深蓝号」核潜艇潜入神秘深海，躲避水雷与海底火山，寻找沉船宝藏、邂逅鲸鱼群，全程配 39 段中文语音讲解。</p>
+            <p class="card-desc">驾驶深蓝号穿过光环，用声呐找矿，在工坊加工材料。潜入五片海域，发现海洋生物，听中文知识讲解。</p>
             <div class="chips">
               <span class="chip chip-highlight">39 段中文配音</span>
               <span class="chip">3D 视角</span>
-              <span class="chip">亲子推荐</span>
+              <span class="chip">7–10 岁</span>
             </div>
             <div class="actions">
               <a class="btn-play kids-btn" href="./deepblue/index.html">开始探险 →</a>
@@ -412,19 +413,14 @@
         <article class="card" data-cat="kids">
           <div class="card-cover cover-gold">
             <span class="cover-tag">3D 第一人称迷宫</span>
-            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
-              <rect x="14" y="16" width="52" height="48" rx="8" fill="#fbbf24" fill-opacity="0.2" stroke="#fde68a" stroke-width="2.5"/>
-              <path d="M26 64 V34 A14 14 0 0 1 54 34 V64" stroke="#fef08a" stroke-width="2.5"/>
-              <circle cx="40" cy="44" r="5" fill="#fde047"/>
-              <path d="M40 49 V56" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
+            <a href="./maze-3d/index.html" class="preview" aria-label="进入芝麻开门"><img alt="" src="./assets/maze-3d.jpg"></a>
           </div>
           <div class="card-body">
             <h2 class="card-title">芝麻开门 3D 迷宫寻宝</h2>
-            <p class="card-desc">走进金色宝库 3D 立体迷宫，收集钥匙解锁机关大门，锻炼小朋友的方向感、空间记忆与路线规划能力。</p>
+            <p class="card-desc">举起火把，穿过《一千零一夜》的藏宝洞。解开神灯与飞毯的谜题，找齐四页故事。</p>
             <div class="chips">
               <span class="chip chip-highlight">3D 立体空间</span>
-              <span class="chip">触屏摇杆</span>
+              <span class="chip">方向键 / 滑动</span>
               <span class="chip">益智闯关</span>
             </div>
             <div class="actions">
@@ -438,15 +434,11 @@
         <article class="card" data-cat="kids">
           <div class="card-cover cover-gem">
             <span class="cover-tag">绘本风解谜闯关</span>
-            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
-              <polygon points="40,14 62,32 40,66 18,32" fill="#f472b6" fill-opacity="0.28" stroke="#fbcfe8" stroke-width="2.5" stroke-linejoin="round"/>
-              <polyline points="18,32 40,38 62,32" stroke="#f9a8d4" stroke-width="2"/>
-              <line x1="40" y1="14" x2="40" y2="66" stroke="#fbcfe8" stroke-width="2" stroke-opacity="0.7"/>
-            </svg>
+            <a href="./maze-gem/index.html" class="preview" aria-label="进入心之宝石"><img alt="" src="./assets/maze-gem.jpg"></a>
           </div>
           <div class="card-body">
             <h2 class="card-title">迷宫寻宝 · 心之宝石</h2>
-            <p class="card-desc">温润东方器物美学风格的轻量迷宫游戏，操控探险家穿越机关回廊寻回「心之宝石」，上手门槛低、低龄也能畅玩。</p>
+            <p class="card-desc">沿着阿里阿德涅的红线穿过克里特岛迷宫，猜谜、听琴，收集智慧、勇气、友爱与希望。</p>
             <div class="chips">
               <span class="chip chip-highlight">极速秒开</span>
               <span class="chip">低龄友好</span>
@@ -464,23 +456,18 @@
     <section data-section="history">
       <div class="section-title">
         <span class="dot" style="background:#38bdf8"></span>
-        <span>历史战役与军事科普模拟</span>
+        <span>历史模拟与搜救故事</span>
       </div>
       <div class="grid">
         <!-- 中途岛 1942 · 3D 海空战 -->
         <article class="card" data-cat="history">
           <div class="card-cover cover-ocean">
             <span class="cover-tag">1942 太平洋战史 · 3D</span>
-            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
-              <path d="M12 52 L24 44 H58 L70 52 L64 60 H18 Z" fill="#38bdf8" fill-opacity="0.26" stroke="#7dd3fc" stroke-width="2.5"/>
-              <rect x="44" y="34" width="10" height="10" stroke="#bae6fd" stroke-width="2"/>
-              <path d="M22 24 L38 20 L34 28 Z" fill="#fde68a"/>
-              <path d="M48 16 L64 13 L59 21 Z" fill="#fde68a"/>
-            </svg>
+            <a href="./midway/index.html" class="preview" aria-label="进入中途岛 1942"><img alt="" src="./assets/midway.jpg"></a>
           </div>
           <div class="card-body">
             <h2 class="card-title">中途岛 1942 · 3D 海空战</h2>
-            <p class="card-desc">复刻 1942 年决定太平洋战局的「命运五分钟」，在 3D 海空沙盘中指挥舰载机编队侦察、俯冲与拦截，体验关键历史抉择。</p>
+            <p class="card-desc">选择双方阵营之一，在两个日期场景中切换海图和三维视角，通过战报回顾每个决定。</p>
             <div class="chips">
               <span class="chip chip-highlight">3D 海空沙盘</span>
               <span class="chip">历史推演</span>
@@ -497,17 +484,13 @@
         <article class="card" data-cat="history">
           <div class="card-cover cover-kids-sea">
             <span class="cover-tag">战史科普 · 儿童版</span>
-            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
-              <path d="M16 40 L42 32 L64 40 L42 46 Z" fill="#fde047" fill-opacity="0.3" stroke="#fef08a" stroke-width="2.5" stroke-linejoin="round"/>
-              <path d="M36 22 L44 35 L32 37 Z" fill="#bae6fd" stroke="#e0f2fe" stroke-width="2"/>
-              <path d="M36 58 L44 45 L32 43 Z" fill="#bae6fd" stroke="#e0f2fe" stroke-width="2"/>
-            </svg>
+            <a href="./midway-kids/index.html" class="preview" aria-label="进入中途岛小英雄"><img alt="" src="./assets/midway-kids.jpg"></a>
           </div>
           <div class="card-body">
             <h2 class="card-title">中途岛小英雄 · 儿童版</h2>
-            <p class="card-desc">专为孩子设计的轻松版 3D 飞行体验，简化操作并保留趣味科普引导，让小朋友在轻松互动中认识海空协同。</p>
+            <p class="card-desc">选一支队伍，用一根手指体验四个小关卡。分两档年龄难度，故事可以读给孩子听。</p>
             <div class="chips">
-              <span class="chip chip-highlight">儿童友好</span>
+              <span class="chip chip-highlight">5–7 岁 / 8–10 岁</span>
               <span class="chip">3D 飞行</span>
               <span class="chip">亲子共玩</span>
             </div>
@@ -522,14 +505,11 @@
         <article class="card" data-cat="history">
           <div class="card-cover cover-night">
             <span class="cover-tag">3D 隐身突防模拟</span>
-            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
-              <polygon points="40,18 70,50 56,50 48,44 40,52 32,44 24,50 10,50" fill="#818cf8" fill-opacity="0.32" stroke="#c7d2fe" stroke-width="2.5" stroke-linejoin="round"/>
-              <circle cx="40" cy="36" r="3" fill="#38bdf8"/>
-            </svg>
+            <a href="./b2/index.html" class="preview" aria-label="进入午夜之锤"><img alt="" src="./assets/b2.jpg"></a>
           </div>
           <div class="card-body">
             <h2 class="card-title">午夜之锤 · B-2 机队远程奔袭</h2>
-            <p class="card-desc">模拟远程隐身机队夜间穿越雷达网与防空火力的奔袭任务，直观感受隐身航线规划、空中加油与协同突防机制。</p>
+            <p class="card-desc">跟随机队完成一段跨洋航程。沿途切换座舱、尾随与编队视角，也能开启自动驾驶。</p>
             <div class="chips">
               <span class="chip chip-highlight">3D 夜间视效</span>
               <span class="chip">雷达躲避</span>
@@ -545,21 +525,16 @@
         <!-- 敌后 48 小时 · DUDE 44 -->
         <article class="card" data-cat="history">
           <div class="card-cover cover-forest">
-            <span class="cover-tag">1944 诺曼底敌后策略</span>
-            <svg class="cover-icon" viewBox="0 0 80 80" fill="none">
-              <circle cx="40" cy="40" r="24" fill="#22c55e" fill-opacity="0.16" stroke="#86efac" stroke-width="2.5"/>
-              <polygon points="40,22 45,38 40,42 35,38" fill="#fde047"/>
-              <polygon points="40,58 45,42 40,38 35,42" fill="#94a3b8"/>
-              <circle cx="40" cy="40" r="3" fill="#ffffff"/>
-            </svg>
+            <span class="cover-tag">现代搜救 · 多角色接力</span>
+            <a href="./dude44/index.html" class="preview" aria-label="进入敌后 48 小时"><img alt="" src="./assets/dude44.jpg"></a>
           </div>
           <div class="card-body">
             <h2 class="card-title">敌后 48 小时 · DUDE 44</h2>
-            <p class="card-desc">以 1944 年诺曼底登陆空降兵敌后行动为背景的沉浸式互动抉择游戏，在 48 小时倒计时里集结战友、突破封锁、完成历史任务。</p>
+            <p class="card-desc">在伊朗山区的两昼夜搜救中，跟随失联机组与救援人员轮流行动。取材于 2026 年公开报道，场景经过戏剧化处理。</p>
             <div class="chips">
               <span class="chip chip-highlight">剧情策略</span>
-              <span class="chip">二战历史</span>
-              <span class="chip">手机竖屏流畅</span>
+              <span class="chip">现代题材</span>
+              <span class="chip">横屏推荐</span>
             </div>
             <div class="actions">
               <a class="btn-play" href="./dude44/index.html">开始行动 →</a>
@@ -572,7 +547,7 @@
 
     <footer>
       <div>由 Jean 个人 Claude 历史作品整理打包 · 全站资源本地内置，支持手机与桌面浏览器畅玩</div>
-      <div>提示：若在微信内打开音频未自动播放，轻触屏幕任意位置即可开启声音</div>
+      <div>若自动播放受限，请点击游戏中的声音或讲解按钮。</div>
     </footer>
   </div>
 
@@ -580,6 +555,9 @@
 
   <script>
     (function () {
+      if(location.protocol==='file:'){
+        document.querySelectorAll('#copyHomeBtn,.btn-copy').forEach(button=>button.remove());
+      }
       const toastEl = document.getElementById("toast");
       let toastTimer = null;
 
@@ -616,7 +594,7 @@
         return relPath ? dir + relPath : dir;
       }
 
-      document.getElementById("copyHomeBtn").addEventListener("click", () => {
+      document.getElementById("copyHomeBtn")?.addEventListener("click", () => {
         copyText(buildShareUrl(""), "已复制合集总链接");
       });
 
@@ -628,12 +606,17 @@
       });
 
       const filterBtns = document.querySelectorAll(".filter-btn");
+      const childCard=document.querySelector('.cover-kids-sea').closest('article');
+      const anchor=document.createComment("儿童版原位置");
+      childCard.before(anchor);
       const sections = document.querySelectorAll("section[data-section]");
       filterBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
           filterBtns.forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           const target = btn.getAttribute("data-filter");
+          if(target==="kids")document.querySelector('[data-section="kids"] .grid').append(childCard);
+          else anchor.after(childCard);
           sections.forEach((sec) => {
             if (target === "all" || sec.getAttribute("data-section") === target) {
               sec.classList.remove("hidden");

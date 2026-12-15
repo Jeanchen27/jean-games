@@ -107,7 +107,8 @@
   /* ---------- 场景 ---------- */
   function init() {
     THREE.ColorManagement.enabled = false;
-    renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.useLegacyLights = true;
+    renderer = createGameRenderer({ canvas: $('c'), antialias: true });
+    if(!renderer)return; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.useLegacyLights = true;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fd3ff); scene.fog = new THREE.Fog(0xc9ecff, 250, 1100);
@@ -121,6 +122,10 @@ void main(){vec2 p=wp.xz*.05;float t=time;float d=distance(cam,wp);
 float w=sin(p.x*1.3+t)+sin(p.y*1.7-t*1.2)+sin((p.x+p.y)*.9+t*.7)+sin((p.x-p.y)*2.3-t*1.5)*.5;
 vec3 c=mix(vec3(.10,.50,.86),vec3(.22,.68,.95),smoothstep(-1.5,2.,w));
 c=mix(c,vec3(1.),smoothstep(2.55,2.9,w)*clamp(1.-d/500.,0.,1.)*.8);
+float bands=sin(p.x*.23+sin(p.y*.15)+t*.24);
+c=mix(c,vec3(.03,.78,.78),.27*max(0.,bands));
+float sparkle=sin(p.x*4.8+p.y*3.+t*1.4)+cos(p.y*7.1-t)+w*.45;
+c+=vec3(.88,1.,1.)*smoothstep(2.25,3.15,sparkle)*(1.-smoothstep(50.,350.,d));
 c=mix(c,vec3(.79,.925,1.),clamp((d-250.)/850.,0.,1.));gl_FragColor=vec4(c,1.);}`
     }));
     ocean.rotation.x = -Math.PI / 2; scene.add(ocean);
@@ -143,13 +148,16 @@ c=mix(c,vec3(.79,.925,1.),clamp((d-250.)/850.,0.,1.));gl_FragColor=vec4(c,1.);}`
   function prog(icons, hint) { const k = icons + '|' + hint; if (k === prog.k) return; prog.k = k; $('prog').innerHTML = icons + (hint ? '<small>' + hint + '</small>' : ''); }
   function show(id) { for (const k of ['title', 'menu', 'story', 'res']) $(k).style.display = k === id ? 'flex' : 'none'; $('hud').style.display = id ? 'none' : 'flex'; if (id) { $('arrow').style.display = 'none'; $('act').style.display = 'none'; $('hand').style.display = 'none'; } }
   function sinkTick(m, dt) { const u = m.userData; if (!u.sink) return; u.sink += dt * .22; m.position.y = -u.sink * 9; m.rotation.z = u.sink * .5; if (Math.random() < .5) emit(m.position.x + rnd(-6, 6), 1, m.position.z + rnd(-6, 6), rnd(-1, 1), rnd(3, 7), rnd(-1, 1), 1.2, 4, 5, 0xffffff); if (u.sink > 1.3) { m.visible = false; } }
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function steer(dt) {
     let t = 0; if (hold.down) t = clamp((hold.x - W / 2) / (W * .32), -1, 1); if (keys.ArrowLeft) t = -1; if (keys.ArrowRight) t = 1;
     L.turn += (t - L.turn) * Math.min(1, dt * 6); L.h += L.turn * 1.25 * dt;
     const p = L.plane, fx_ = Math.sin(L.h), fz = -Math.cos(L.h); p.position.x += fx_ * L.v * dt; p.position.z += fz * L.v * dt; p.position.y = 42 + Math.sin(tNow * 1.3) * .8;
     p.rotation.set(0, -L.h, -L.turn * .55);
     camera.position.lerp(v3.set(p.position.x - fx_ * 52, 66, p.position.z - fz * 52), Math.min(1, dt * 5)); camera.lookAt(p.position.x + fx_ * 34, 18, p.position.z + fz * 34);
-    if (hold.down && L.t > 1) $('hand').style.display = 'none';
+    if(!reducedMotion)camera.rotateZ(-.07*L.turn);
+    if(Math.abs(L.turn)>.28)L.turned=true;
+    if (L.turned) $('hand').style.display = 'none';
   }
   function arrowTo(t) { const p = L.plane.position, a = Math.atan2(t.x - p.x, -(t.z - p.z)) - L.h; $('arrow').style.display = 'flex'; $('arrow').firstChild.style.transform = 'rotate(' + a + 'rad)'; }
   function fleet(tm, x, z, hdg, n) { const c = mkShip('cv', tm, x, z, hdg), esc = []; for (let i = 0; i < n; i++) { const a = hdg + (i ? 2.2 : -2.2), d = 34; esc.push(mkShip('dd', tm, x + Math.sin(a) * d, z - Math.cos(a) * d, hdg)); } c.userData.esc = esc; return c; }
@@ -168,7 +176,7 @@ c=mix(c,vec3(.79,.925,1.),clamp((d-250.)/850.,0.,1.));gl_FragColor=vec4(c,1.);}`
         steer(dt); let near = null, nd = 1e9; const p = L.plane.position;
         for (const c of L.targets) { if (c.userData.found) continue; const d = Math.hypot(c.position.x - p.x, c.position.z - p.z); if (d < nd) { nd = d; near = c; } if (d < 60) { c.userData.found = true; L.found++; for (const q of c.userData.cl) { fx.puff(q.position.x, 24, q.position.z, 0xffffff, 10, 12); world.remove(q); } fx.stars(c.position.x, 16, c.position.z); sfx.ding(); pop('发现了！'); } }
         if (near) arrowTo(near.position); else $('arrow').style.display = 'none';
-        prog('🚢'.repeat(L.found) + '❔'.repeat(L.need - L.found), L.t < 6 ? '按住左边或右边转弯，跟着箭头飞' : '');
+        prog('🚢'.repeat(L.found) + '❔'.repeat(L.need - L.found), (hard ? L.t < 6 : !L.turned) ? '按住左边或右边转弯，跟着箭头飞' : '');
         if (L.found >= L.need && !L.done) finish(L.t < (hard ? 100 : 90) ? 3 : 2, '舰队全找到了！');
       }
     },
@@ -286,7 +294,7 @@ c=mix(c,vec3(.79,.925,1.),clamp((d-250.)/850.,0.,1.));gl_FragColor=vec4(c,1.);}`
   }
 
   function boot() {
-    init(); backdrop();
+    init(); if(!renderer)return; backdrop();
     const cv = $('c'); let downAt = 0, dx0 = 0, dy0 = 0;
     cv.addEventListener('pointerdown', e => { hold.down = true; hold.x = e.clientX; hold.y = e.clientY; downAt = performance.now(); dx0 = e.clientX; dy0 = e.clientY; sInit(); if (playing && LV[level].tap && !L.done) LV[level].tap(e.clientX, e.clientY); });
     cv.addEventListener('pointermove', e => { if (hold.down) { hold.x = e.clientX; hold.y = e.clientY; } });

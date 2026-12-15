@@ -1,0 +1,11 @@
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes reveal-panel {
+    from { opacity: .2; transform: translateY(10px) scale(.985) }
+    to { opacity: 1; transform: translateY(0) scale(1) }
+  }
+  .veil.show .panel, #modal.open .box, .ov .card {
+    animation: reveal-panel .24s cubic-bezier(.2,.8,.3,1);
+  }
+  button { transition: filter .16s, box-shadow .16s }
+  button:active { filter: brightness(1.19) }
+}

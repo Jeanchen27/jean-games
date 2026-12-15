@@ -213,7 +213,8 @@
   /* ---------- 场景 ---------- */
   function init3D() {
     THREE.ColorManagement.enabled = false;
-    renderer = new THREE.WebGLRenderer({ canvas: $('c3d'), antialias: true, powerPreference: 'high-performance' });
+    renderer = createGameRenderer({ canvas: $('c3d'), antialias: true, powerPreference: 'high-performance' });
+    if(!renderer)return;
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.useLegacyLights = true;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xc4d9ea, .0003);
@@ -234,10 +235,14 @@
       fragmentShader: `uniform float time,fogD;uniform vec3 camPos,sunDir,sunCol,deep,hor;varying vec3 wp;
 void main(){vec3 v=camPos-wp;float d=length(v);v/=d;vec2 p=wp.xz;float t=time;
 float a=1./(1.+d*.012),b=1./(1.+d*.0015);
-vec2 g=a*.22*vec2(cos(p.x*1.7+t*1.6)+cos(p.x*.9-p.y*1.3+t*1.1),cos(p.y*1.9-t*1.4)+cos(p.y*.8+p.x*1.1+t*.9));
-g+=b*.13*vec2(cos(p.x*.21+p.y*.07+t*.5),cos(p.y*.17-p.x*.09+t*.4));
+vec2 g=(1.-smoothstep(55.,250.,d))*a*.22*vec2(cos(p.x*1.7+t*1.6)+cos(p.x*.9-p.y*1.3+t*1.1),cos(p.y*1.9-t*1.4)+cos(p.y*.8+p.x*1.1+t*.9));
+g+=(1.-smoothstep(430.,1450.,d))*b*.13*vec2(cos(p.x*.21+p.y*.07+t*.5),cos(p.y*.17-p.x*.09+t*.4));
 vec3 n=normalize(vec3(-g.x,1.,-g.y));float fr=pow(1.-max(dot(n,v),0.),4.);
 vec3 c=mix(deep,hor,.07+.8*fr);vec3 r=reflect(-v,n);float s=max(dot(r,sunDir),0.);
+float swell=sin(p.x*.037+t*.49+sin(p.y*.041))+sin(p.y*.07-t*.6);
+c+=vec3(.014,.088,.09)*smoothstep(-1.9,1.7,swell)*b;
+float crest=sin(p.x*.81+t)+cos(p.y*.63-t*.71)+swell*.55;
+c+=vec3(.32,.45,.52)*smoothstep(2.34,3.1,crest)*a;
 c+=sunCol*(pow(s,90.)*.9*a+pow(s,14.)*.1);c*=.93+.07*sin(p.x*.013+sin(p.y*.011)*2.);
 c=mix(c,hor,1.-exp(-d*fogD));gl_FragColor=vec4(c,1.);}`
     }));
@@ -613,6 +618,7 @@ c=mix(c,hor,1.-exp(-d*fogD));gl_FragColor=vec4(c,1.);}`
     $('log').style.display = 'flex';
   }
   function showEnd() {
+    $('brief').hidden=true;
     const r = S.result, me = P === 'US' ? r.us : r.jp, foe = P === 'US' ? r.jp : r.us, names = t => t.ships.length ? t.ships.map(s => s.name).join('、') : '无';
     const meN = P === 'US' ? '美方' : '日方', foeN = P === 'US' ? '日方' : '美方', pur = S.scn === 'pursuit';
     const yk = pur && S.ships.find(q => q.name === '约克城');
@@ -634,10 +640,11 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
     for (const [u, v] of views) dropView(u, v);
     $('toasts').innerHTML = ''; fallers = []; pLife.fill(0);
     P = side; newGame(side, SCN); sel = null; mode = null; setMode(null); mapOpen = true; toggleMap(false);
-    const flag = S.flag ? S.flag[P] : S.ships.find(s => s.side === P && s.isCV); cam.dist = 170; cam.yaw = P === 'US' ? 2.4 : -.9; cam.pitch = .33; select(flag);
+    const flag = S.flag ? S.flag[P] : S.ships.find(s => s.side === P && s.isCV); cam.dist = 105; cam.yaw = P === 'US' ? 2.4 : -.9; cam.pitch = .33; select(flag);
     mp.x = -300; mp.z = -2800; mp.s = Math.min(W, H) / 9500; if (SCN === 'pursuit') { mp.x = -800; mp.z = -1500; }
     setSpeed(1); cine.active = false; cine.override = false; $('start').style.display = 'none'; started = true;
-    tip(SCN === 'pursuit' ? (P === 'US' ? '西面有两艘受伤的重巡在逃；约克城在东北方被拖带，小心潜艇。夜间无法出击，可用 40× 快进' : '三隈、最上只能以 14 节西撤（可让三隈单舰脱队）。伊-168 去东北方猎杀约克城，她正以 3 节向东漂') : (P === 'US' ? '等待 PBY 的接触报告，然后在海图上点选敌航母发动攻击' : '第一波正飞往中途岛。派出侦察机，留意东北方向'), 7000);
+    $('brief').hidden=false;$('brief').open=true;
+    $('briefText').textContent=SCN === 'pursuit' ? (P === 'US' ? '西面有两艘受伤的重巡在逃；约克城在东北方被拖带，小心潜艇。夜间无法出击，可用 40× 快进' : '三隈、最上只能以 14 节西撤（可让三隈单舰脱队）。伊-168 去东北方猎杀约克城，她正以 3 节向东漂') : (P === 'US' ? '等待 PBY 的接触报告，然后在海图上点选敌航母发动攻击' : '第一波正飞往中途岛。派出侦察机，留意东北方向');
   }
   function setSpeed(v) { speed = v; document.querySelectorAll('#spd button').forEach(b => b.classList.toggle('on', +b.dataset.s === v)); }
   function cycle(dir) {
@@ -666,6 +673,7 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
 
   function boot() {
     init3D();
+    if(!renderer)return;
     gestures($('c3d'), {
       drag: (dx, dy, e) => { if (e.buttons & 2 || e.shiftKey) pan3D(dx, dy); else { cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .005, .04, 1.52); } },
       pinch: f => { cam.dist = clamp(cam.dist / f, 25, 9000); }, pan: pan3D,

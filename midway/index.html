@@ -72,6 +72,7 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
 #cine{position:fixed;right:8px;top:62px;font:600 10px var(--sans);letter-spacing:2px;color:var(--warn);border:1px solid var(--warn);padding:3px 6px;border-radius:2px;display:none;background:rgba(7,17,28,.7)}
 #nav{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
 </style>
+<link rel="stylesheet" href="../assets/motion.css">
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -91,6 +92,9 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
 <div id="nav"><button class="btn" id="bPrev">◀</button><button class="btn" id="bNext">▶</button><button class="btn" id="bFleet">舰队</button></div>
 <div id="panel"></div>
 <div id="mode"><span id="modeTxt"></span><button id="modeX">取消</button></div>
+<details id="brief" hidden open style="position:fixed;left:10px;top:29%;max-width:min(250px,65vw);padding:7px 10px;border-radius:6px;background:#06192bea;color:#ffe1a4;font-size:13px">
+<summary style="cursor:pointer">开局目标</summary><div id="briefText"></div>
+<button class="btn" onclick="document.getElementById('bLog').click()">查看战报</button></details>
 <div id="tip"></div>
 
 <div class="ov" id="dlg"><div class="card" id="dlgCard"></div></div>
@@ -114,6 +118,7 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
     <li>敌舰只有被侦察机、雷达或了望哨发现后才会显示。交战时自动慢放，可用「镜头」按钮关闭；「音效」按钮可静音。</li>
   </ul>
 </div></div>
+<script src="../assets/fallback.js"></script>
 <script src="../assets/three.min.js"></script>
 <script src="sim.js"></script>
 <script src="view.js"></script>

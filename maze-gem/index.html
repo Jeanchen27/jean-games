@@ -106,6 +106,7 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 @keyframes spin{0%,100%{transform:rotateY(0) scale(1)}50%{transform:rotateY(180deg) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.gem,.medusa.sing svg{animation:none}.medusa .n{display:none}.sky button{transition:none}}
 </style>
+<link rel="stylesheet" href="../assets/motion.css">
 </head>
 <body>
 <div class="app">
@@ -186,6 +187,7 @@ function bfs(cells,n,sx,sy){
 }
 function pathTo(r,k){var p=[];while(k!==-1){p.push(k);k=r.prev[k]}return p.reverse()}
 function newGame(n){
+  hintUntil=0;
   var cells,r,far,path;
   do{cells=carve(n);r=bfs(cells,n,0,0);far=0;
     for(var i=0;i<n*n;i++)if(r.dist[i]>r.dist[far])far=i;
@@ -203,9 +205,30 @@ function stationAt(x,y){for(var i=0;i<S.st.length;i++)if(S.st[i].x===x&&S.st[i].
 function nextStation(){for(var i=0;i<S.st.length;i++)if(!S.st[i].solved)return S.st[i];return null}
 
 /* ---------- 画面 ---------- */
-var W=300;
+var W=300, burstAt=-2000, previousFrame=0;
+function sparkle(x,y,size){
+  ctx.beginPath();
+  for(let i=0;i<8;i++){
+    const angle=i*Math.PI/4, r=size*(i%2?.27:1);
+    ctx.lineTo(x+r*Math.cos(angle),y+r*Math.sin(angle))
+  }
+  ctx.closePath();ctx.fill()
+}
+function storeMaze(){
+  try{
+    if(S.won) localStorage.removeItem("gem-v1");
+    else if(S.steps) localStorage.setItem("gem-v1",JSON.stringify(S));
+  }catch{}
+}
+function savedMaze(){
+  try{
+    const g=JSON.parse(localStorage.getItem("gem-v1"));
+    if(g && [7,9,11].includes(g.n) && g.cells.length===g.n*g.n && g.st.length===5 && g.trail.length) return g
+  }catch{}
+}
+
 function resize(){
-  var w=$("board").clientWidth,h=window.innerHeight-300;
+  var w=$("board").clientWidth,h=window.innerHeight-368;
   W=Math.max(240,Math.min(w,Math.max(h,280),480));
   var dpr=window.devicePixelRatio||1;
   cv.style.width=W+"px";cv.style.height=W+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(W*dpr);
@@ -216,25 +239,48 @@ var COL={};
 function draw(){
   if(!S)return;
   var n=S.n,lw=Math.max(3,W/n*0.13),pad=lw/2+1,c=(W-2*pad)/n,i,x,y;
-  ctx.clearRect(0,0,W,W);ctx.fillStyle=COL.clay;ctx.fillRect(0,0,W,W);
+  ctx.clearRect(0,0,W,W);const time=reduce?0:performance.now()/1000;
+  const clay=ctx.createLinearGradient(0,0,W,W);
+  clay.addColorStop(0,"#ffde99");clay.addColorStop(.5,"#e9a665");clay.addColorStop(1,"#bc623e");
+  ctx.fillStyle=clay;ctx.fillRect(0,0,W,W);
   ctx.save();ctx.translate(pad,pad);
-  // 走过的格子颜色浅一点
+  ctx.strokeStyle="rgba(98,41,24,.13)";ctx.lineWidth=1;
+  for(let row=0;row<n;row++)for(let col=0;col<n;col++){
+    ctx.save();ctx.translate((col+.5)*c,(row+.5)*c);ctx.rotate(Math.PI/4);
+    ctx.strokeRect(-c*.12,-c*.12,c*.24,c*.24);ctx.restore()
+  }
+  ctx.fillStyle="rgba(255,245,184,.42)";
+  for(const [x,y] of S.trail)ctx.fillRect(x*c,y*c,c,c);
+  const heroX=(S.ax+.5)*c,heroY=(S.ay+.5)*c;
+  const light=ctx.createRadialGradient(heroX,heroY,0,heroX,heroY,c*1.65);
+  light.addColorStop(0,"#fff4bd");light.addColorStop(1,"#fff0a000");
+  ctx.fillStyle=light;ctx.fillRect(0,0,W,W);
   // 红线
   ctx.strokeStyle=COL.thread;ctx.lineWidth=Math.max(2,c*0.09);ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
   for(i=0;i<S.trail.length-1;i++){x=(S.trail[i][0]+.5)*c;y=(S.trail[i][1]+.5)*c;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}
   if(S.trail.length===1)ctx.moveTo(.5*c,.5*c);
-  ctx.lineTo((S.ax+.5)*c,(S.ay+.5)*c);ctx.stroke();
+  ctx.lineTo(heroX,heroY);ctx.stroke();
+  ctx.save();ctx.setLineDash([c*.09,c*.28]);ctx.lineDashOffset=-time*16;
+  ctx.strokeStyle="#ffd397";ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
   // 猫头鹰的提示
-  if(Date.now()<hintUntil){ctx.fillStyle=COL.bone;
-    for(i=0;i<hintCells.length;i++){var k=hintCells[i];ctx.globalAlpha=.55+.4*Math.sin(Date.now()/160+i);
-      ctx.beginPath();ctx.arc((k%n+.5)*c,(Math.floor(k/n)+.5)*c,c*0.14,0,7);ctx.fill()}
+  if(Date.now()<hintUntil){ctx.fillStyle="#fffcdf";
+    for(i=0;i<hintCells.length;i++){var k=hintCells[i];ctx.globalAlpha=.55+.4*Math.sin(time*6.25-i);
+      sparkle((k%n+.5)*c,(Math.floor(k/n)+.5)*c,c*.19)}
     ctx.globalAlpha=1}
   // 关卡
   ctx.textAlign="center";ctx.textBaseline="middle";
   for(i=0;i<S.st.length;i++){var s=S.st[i],cx=(s.x+.5)*c,cy=(s.y+.5)*c;
     if(s.solved&&s.type!=="final"){ctx.fillStyle=COL[s.type];ctx.strokeStyle=COL.glaze;ctx.lineWidth=1.5;var g=c*0.2;
       ctx.beginPath();ctx.moveTo(cx,cy-g);ctx.lineTo(cx+g,cy);ctx.lineTo(cx,cy+g);ctx.lineTo(cx-g,cy);ctx.closePath();ctx.fill();ctx.stroke()}
-    else{ctx.font=Math.round(c*0.62)+"px serif";ctx.fillStyle=COL.glaze;ctx.fillText(INFO[s.type].icon,cx,cy+c*0.04)}}
+    else{
+      if(s===nextStation()){
+        ctx.fillStyle="#fff5b7";ctx.beginPath();ctx.arc(cx,cy,c*.41,0,7);ctx.fill();
+        ctx.strokeStyle="#a95922";ctx.lineWidth=1.5;ctx.stroke();
+        ctx.fillStyle="#fffbe6";
+        for(let j=0;j<3;j++){let a=time*1.5+j*2.094; sparkle(cx+c*.39*Math.cos(a),cy+c*.39*Math.sin(a),c*.09)}
+      }
+      cy+=Math.sin(time*2+i)*c*.035;
+      ctx.font=Math.round(c*0.62)+"px serif";ctx.fillStyle=COL.glaze;ctx.fillText(INFO[s.type].icon,cx,cy+c*0.04)}}
   // 墙
   ctx.strokeStyle=COL.glaze;ctx.lineWidth=lw;ctx.lineCap="round";ctx.beginPath();
   for(y=0;y<n;y++)for(x=0;x<n;x++){var w=S.cells[y*n+x];
@@ -242,21 +288,57 @@ function draw(){
     if(w&8){ctx.moveTo(x*c,y*c);ctx.lineTo(x*c,(y+1)*c)}
     if(x===n-1&&(w&2)){ctx.moveTo(n*c,y*c);ctx.lineTo(n*c,(y+1)*c)}
     if(y===n-1&&(w&4)){ctx.moveTo(x*c,n*c);ctx.lineTo((x+1)*c,n*c)}}
-  ctx.stroke();
+  ctx.save();ctx.shadowColor="#652d1cb0";ctx.shadowOffsetY=lw*.6;ctx.shadowBlur=lw*.55;
+  ctx.strokeStyle="#241e29";ctx.stroke();ctx.restore();
+  ctx.save();ctx.strokeStyle="#54404a";ctx.lineWidth=lw*.53;ctx.stroke();
+  ctx.strokeStyle="#d19b5e";ctx.lineWidth=1;ctx.stroke();ctx.restore();
   // 小英雄：黑釉圆盾，红色盔缨
   var hx=(S.ax+.5)*c,hy=(S.ay+.5)*c,r=c*0.27;
-  ctx.fillStyle=COL.thread;ctx.beginPath();ctx.arc(hx,hy-r*0.55,r*0.8,Math.PI,0);ctx.fill();
-  ctx.fillStyle=COL.glaze;ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.fill();
-  ctx.strokeStyle=COL.bone;ctx.lineWidth=Math.max(1.5,r*0.16);ctx.beginPath();ctx.arc(hx,hy,r*0.62,0,7);ctx.stroke();
-  ctx.fillStyle=COL.bone;ctx.beginPath();ctx.arc(hx,hy,r*0.18,0,7);ctx.fill();
+  ctx.fillStyle="#56251d66";ctx.beginPath();ctx.ellipse(hx,hy+r*.84,r,.37*r,0,0,7);ctx.fill();
+  hy-=reduce?0:Math.sin(time*3)*r*.07+Math.min(1,Math.hypot(S.px-S.ax,S.py-S.ay)*3)*r*.31;
+  const age=(performance.now()-burstAt)/820;
+  if(!reduce && age<1){
+    ctx.fillStyle="#fff5a3";
+    for(let j=0;j<16;j++){
+      const a=j*Math.PI/8,d=c*(.4+age*(j%2?.9:1.45));
+      sparkle(hx+d*Math.cos(a),hy+d*Math.sin(a)+age*age*c*.35,c*.17*(1-age))
+    }
+  }
+  ctx.save();ctx.translate(hx,hy-r*.93);ctx.rotate(.13*Math.sin(time*3));
+  ctx.fillStyle=COL.thread;ctx.beginPath();ctx.ellipse(0,-.09*r,.59*r,.32*r,0,0,7);ctx.fill();
+  ctx.restore();
+  ctx.save();ctx.translate(hx,hy);ctx.scale(r,r);
+  const stride=reduce?0:Math.min(1,Math.hypot(S.px-S.ax,S.py-S.ay)*4);
+  ctx.rotate(stride*(S.px-S.ax)*.24);
+  function oval(x,y,w,h,color){
+    ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()
+  }
+  for(const side of [-1,1]){
+    oval(side*.38,.77+side*stride*.18,.27,.2,"#552825")
+  }
+  oval(0,.46,.73,.43,"#be3521");oval(0,.37,.53,.42,"#1b5469");
+  oval(0,-.1,.92,.93,"#47291a");
+  oval(0,-.16,.83,.83,"#f9ba47");
+  oval(-.23,-.68,.28,.095,"#fff1ad");
+  oval(0,.03,.75,.62,"#272637");
+  oval(0,.09,.62,.46,"#ffd2a0");
+  const blink=time%3.6>3.47;
+  for(const side of [-1,1]){
+    oval(side*.25,.04,.086,blink?.027:.145,"#322031");
+    oval(side*.43,.22,.1,.054,"#ee9162")
+  }
+  ctx.strokeStyle="#783c36";ctx.lineWidth=.064;ctx.beginPath();ctx.arc(0,.18,.14,.25,Math.PI-.25);ctx.stroke();
+  ctx.fillStyle="#ffef9b";sparkle(0,-.68,.215);
+  ctx.restore();
   ctx.restore();
 }
 function loop(){
-  if(S){var k=reduce?1:0.35;S.ax+=(S.px-S.ax)*k;S.ay+=(S.py-S.ay)*k;
+  if(S){const now=performance.now();var k=reduce?1:1-Math.exp(-(now-previousFrame)/42);previousFrame=now;S.ax+=(S.px-S.ax)*k;S.ay+=(S.py-S.ay)*k;
     if(Math.abs(S.px-S.ax)<0.01)S.ax=S.px;if(Math.abs(S.py-S.ay)<0.01)S.ay=S.py}
   draw();requestAnimationFrame(loop);
 }
 function refresh(){
+  storeMaze();
   $("steps").textContent=S.steps;$("hintN").textContent=S.hints;$("hint").disabled=S.hints<=0||S.won;
   var li=$("shards").children;for(var i=0;i<4;i++)li[i].classList.toggle("on",S.st[i].solved);
 }
@@ -266,6 +348,7 @@ function say(t){$("say").textContent=t}
 function step(tx,ty){
   var t=S.trail;
   if(t.length>1&&t[t.length-2][0]===tx&&t[t.length-2][1]===ty)t.pop();else t.push([tx,ty]);
+  if(hintCells.includes(ty*S.n+tx))hintCells=hintCells.slice(hintCells.indexOf(ty*S.n+tx)+1);
   S.px=tx;S.py=ty;S.steps++;refresh();
 }
 function move(d){
@@ -280,7 +363,7 @@ function hint(){
   if(!S||S.won||S.hints<=0||modalOpen)return;
   var target=nextStation();if(!target)return;
   var r=bfs(S.cells,S.n,S.px,S.py),p=pathTo(r,target.y*S.n+target.x);
-  hintCells=p.slice(1,5);hintUntil=Date.now()+3000;S.hints--;refresh();
+  hintCells=p.slice(1,5);hintUntil=S.n===7?Infinity:Date.now()+4500;S.hints--;refresh();
   say("雅典娜的猫头鹰扑了扑翅膀：跟着亮点走，前面是"+INFO[target.type].name+"。");
 }
 
@@ -307,9 +390,11 @@ function head(s,title,text){return [el("div","who",INFO[s.type].icon),el("h2",nu
 
 function challenge(s){({sphinx:sphinx,medusa:medusa,cerberus:cerberus,pandora:pandora,final:finale})[s.type](s)}
 function solved(s){
+  hintUntil=0;hintCells=[];
+  burstAt=performance.now();
   s.solved=true;step(s.x,s.y);chime();
   var I=INFO[s.type],card=el("p","card",I.card);card.style.setProperty("--c","var("+I.c+")");
-  var go=el("button","btn main","继续前进");go.onclick=function(){hide();say("你得到了"+I.light+"。红线还在手里，接着走。")};
+  var go=el("button","btn main","继续前进");go.onclick=function(){burstAt=performance.now();hide();say("你得到了"+I.light+"。红线还在手里，接着走。")};
   show([el("div","who","✨"),el("h2",null,"你得到了"+I.light),card,go]);
 }
 
@@ -412,7 +497,7 @@ function pandora(s){
     var b=el("button","bad",t);b.onpointerdown=function(){note.textContent="那是「"+t+"」，让它飞走吧。找发光的那一个。";tone(196,.2)};
     items.push(b);sky.appendChild(b)});
   var good=el("button","good","希望");
-  good.onpointerdown=function(){got++;tone(660+got*110,.3);pips.children[got-1].classList.add("on");
+  good.onpointerdown=function(){if(got>=3)return;got++;tone(660+got*110,.3);pips.children[got-1].classList.add("on");
     if(got>=3){clearTimers();note.textContent="你把希望捧在了手心。";later(function(){solved(s)},600)}
     else{note.textContent="抓到了！它又飞起来了。";fly()}};
   items.push(good);sky.appendChild(good);
@@ -445,10 +530,15 @@ function win(){
 
 /* 开始 */
 function intro(){
-  var lvl=el("div","lvl");
+  var lvl=el("div","lvl"),saved=savedMaze();
+  if(saved){
+    const resume=el("button","btn main","继续上次迷宫 · "+saved.steps+" 步");
+    resume.onclick=()=>{S=saved;S.ax=S.px;S.ay=S.py;hintCells=[];refresh();hide();say("沿着红线，继续寻找下一道光。")};
+    lvl.appendChild(resume)
+  }
   [[7,"小小冒险家","迷宫小一点，挑战慢一点"],[9,"少年英雄","刚刚好"],[11,"传奇英雄","迷宫更大，挑战更快"]].forEach(function(o){
     var b=el("button","opt");b.appendChild(el("b",null,o[1]));b.appendChild(document.createTextNode(o[2]));
-    b.onclick=function(){tone(523,.2);newGame(o[0]);hide()};lvl.appendChild(b)});
+    b.onclick=function(){tone(523,.2);try{localStorage.removeItem("gem-v1")}catch{} newGame(o[0]);hide()};lvl.appendChild(b)});
   show([el("h2",null,"克里特岛的迷宫"),
     el("p",null,"很久以前，巧匠代达罗斯造了一座谁也走不出来的迷宫。传说它的中心藏着世界上最珍贵的宝石。"),
     el("p",null,"公主阿里阿德涅送给你一团红线。路上你会遇到斯芬克斯、美杜莎、三头犬和潘多拉的盒子，每过一关，就能得到一道光。"),

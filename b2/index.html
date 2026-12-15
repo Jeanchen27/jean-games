@@ -61,6 +61,7 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 #mapgo.wait{opacity:.35}
 .hide{display:none!important}
 </style>
+<link rel="stylesheet" href="../assets/motion.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -78,6 +79,7 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 <div id="map" class="hide"><canvas id="mapc"></canvas><div id="mapcap"><div id="maptxt"></div><button id="mapgo" class="go">继续</button></div></div>
 <div id="ov" class="ov"></div>
 
+<script src="../assets/fallback.js"></script>
 <script src="../assets/three.min.js"></script>
 <script>
 (function(){
@@ -94,7 +96,8 @@ var MTS=[{x:0,z:-600,r:1500,h:420},{x:-3800,z:-1500,r:1800,h:650},{x:3600,z:500,
 var SHAFT=[{n:'通风井 A',x:-170,z:-240,hits:0,asg:0},{n:'通风井 B',x:170,z:-240,hits:0,asg:0}];
 
 /* ---------- renderer / scene ---------- */
-var glc=$('gl'),renderer=new THREE.WebGLRenderer({canvas:glc,antialias:true,logarithmicDepthBuffer:true});
+var glc=$('gl'),renderer=createGameRenderer({canvas:glc,antialias:true,logarithmicDepthBuffer:true});
+    if(!renderer)return;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.autoClear=false;
 var scene=new THREE.Scene();
@@ -120,12 +123,35 @@ function skyMat(a,b,c){
   x.fillStyle=c;x.fillRect(0,0,4,256);x.fillStyle=g;x.fillRect(0,0,4,128);
   return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.BackSide,fog:false,depthWrite:false});
 }
-var skyDay=skyMat('#17458f','#5b97d6','#cfe3f2'),skyNight=skyMat('#02050c','#071223','#12233a');
+var skyDay=skyMat('#17458f','#5b97d6','#cfe3f2'),skyNight=skyMat('#020718','#0e1b33','#233654');
 var sky=new THREE.Mesh(new THREE.SphereGeometry(60000,24,16),skyDay);scene.add(sky);
 var stars=(function(){var a=[];for(var i=0;i<700;i++){var u=Math.random()*6.283,v=Math.acos(Math.random()*.95+.03),r=52000;
   a.push(r*Math.sin(v)*Math.cos(u),r*Math.cos(v),r*Math.sin(v)*Math.sin(u))}
   var p=pts(a,0xffffff,1.6);p.material.fog=false;p.material.depthWrite=false;scene.add(p);return p})();
 
+// Thin bands of high cloud drift across the night sky.
+const haze=new THREE.Mesh(new THREE.SphereGeometry(47000,32,18),new THREE.ShaderMaterial({
+  side:THREE.BackSide,depthWrite:false,transparent:true,
+  uniforms:{clock:{value:0}},
+  vertexShader:`varying vec3 dir;
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  void main(){
+    dir=position;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    #include <logdepthbuf_vertex>
+  }`,
+  fragmentShader:`uniform float clock;varying vec3 dir;
+  #include <logdepthbuf_pars_fragment>
+  void main(){
+    #include <logdepthbuf_fragment>
+    vec3 d=normalize(dir);
+    vec2 p=d.xz/(max(d.y,0.)+.12)*2.4;
+    float a=sin(p.x+clock*.05+sin(p.y*.7))+cos(p.y*2.2+sin(p.x*.6))+.28*sin(6.*p.y+clock*.16);
+    gl_FragColor=vec4(.52,.56,.78,smoothstep(.1,1.95,a)*.23*smoothstep(0.,.16,d.y));
+  }`
+}));
+scene.add(haze);
 /* ground materials */
 function noiseTex(base,cols,n,rep,big){
   var c=cvs(512,512),x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,512,512);
@@ -791,12 +817,12 @@ function startCard(){
   card('<h1><small>OPERATION MIDNIGHT HAMMER · 2025.6.21–22</small>午夜之锤</h1>'+
   '<p>你是长机机长。率领 <b>7 架 B-2「幽灵」</b>从美国密苏里州怀特曼空军基地夜间起飞，横越大西洋与地中海，空中加油后突入伊朗，向<b>福尔多</b>地下核设施的通风井投下 GBU-57 钻地弹，再不间断飞回本土。</p>'+
   '<p class="flow">①夜间起飞 → ②大西洋空中加油 → ③突防 → ④投弹 → ⑤返航着陆</p>'+
-  '<ul><li><b>左下摇杆</b>：转向与俯仰　<b>右下红键</b>：起飞 / 投弹</li>'+
+  '<div class="row"><button class="go" data-act="start">开始任务</button></div>'+
+  '<details><summary style="cursor:pointer;padding:12px">操作说明与视角设置</summary><ul><li><b>左下摇杆</b>：转向与俯仰　<b>右下红键</b>：起飞 / 投弹</li>'+
   '<li><b>视角</b>：座舱第一视角 · 尾随 · 编队 · 轰炸瞄准 · 飞越镜头</li><li><b>自动驾驶</b>：一键代飞（对接加油、进近着陆都可以），动摇杆即接管</li>'+
   '<li>键盘：方向键/WASD，空格 起飞/投弹，V 视角，P 自动驾驶，Q/E 油门</li></ul>'+
   '<div class="row"><button class="alt" data-act="mode">摇杆上推 = <b id="modeT">爬升</b>（点击切换）</button></div>'+
-  '<div class="row"><button class="go" data-act="start">开始任务</button></div>'+
-  '<p class="note">根据公开报道改编的娱乐作品：时间线与数字取自美方公布的信息，航线、地形、距离与操作均大幅简化，不代表真实战术细节。横屏体验更佳。</p>');
+  '</details><p class="note">根据公开报道改编的娱乐作品：时间线与数字取自美方公布的信息，航线、地形、距离与操作均大幅简化，不代表真实战术细节。横屏体验更佳。</p>');
 }
 function failCard(){
   var n={takeoff:'起飞',refuel:'空中加油',strike:'突防投弹',landing:'进近着陆'}[S.leg];
@@ -867,6 +893,8 @@ function frame(now){
   camUpdate(dt);
   cam.updateMatrixWorld();sky.position.copy(cam.position);stars.position.copy(cam.position);
   renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.clear();
+  haze.visible=sky.material===skyNight;haze.position.copy(cam.position);
+  haze.material.uniforms.clock.value=now*.001;
   renderer.render(scene,cam);
   var pr=pipRect();
   if(pr){
