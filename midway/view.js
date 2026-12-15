@@ -38,7 +38,22 @@
     build() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.computeVertexNormals(); return g; }
   }
   const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  const WAKE = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide });
+  const WAKE = new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    uniforms:{time:{value:0},opacity:{value:.4}},
+    vertexShader:`varying vec2 flow;
+      void main(){flow=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 flow;uniform float time,opacity;
+      void main(){
+        float x=flow.x*2.-1.,y=flow.y;
+        float f=sin(23.*x+45.*y-time*3.)+sin(34.*y-time*4.-x*7.);
+        float line=abs(abs(x)-(.52+.27*y+.04*f));
+        float edge=1.-smoothstep(.04,.16+.06*y,line);
+        float wash=(1.-smoothstep(.12,.72,abs(x)))*(.54+.22*f);
+        float fade=smoothstep(.0,.12,y)*(1.-smoothstep(.35,1.,y));
+        gl_FragColor=vec4(.76,.94,1.,(edge*.72+wash)*fade*opacity);
+      }`
+  });
 
   /* ---------- 舰艇模型 ---------- */
   function shipGeo(s) {
@@ -86,8 +101,10 @@
     return planeGeos[type] = g.build();
   }
   function wakeGeo(L) {
-    const g = new THREE.BufferGeometry(), w = L * .07;
-    g.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, L * .3, w, 0, L * .3, L * .16, 0, L * 1.7, -w, 0, L * .3, L * .16, 0, L * 1.7, -L * .16, 0, L * 1.7], 3)); return g;
+    const g=new THREE.BufferGeometry(),w=L*.086,tail=L*.34;
+    g.setAttribute('position',new THREE.Float32BufferAttribute([-w,0,L*.31,w,0,L*.31,tail,0,L*2,-tail,0,L*2],3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));
+    g.setIndex([0,1,2,0,2,3]);return g;
   }
   function midwayModel() {
     const grp = new THREE.Group(), g = new GB(), sand = 0xd9c79a, grn = 0x6f8a5a, rw = 0x8b8f93;
@@ -216,37 +233,15 @@
     renderer = createGameRenderer({ canvas: $('c3d'), antialias: true, powerPreference: 'high-performance' });
     if(!renderer)return;
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.useLegacyLights = true;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
     scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xc4d9ea, .0003);
     camera = new THREE.PerspectiveCamera(48, 1, 1, 90000);
     hemi = new THREE.HemisphereLight(0xcfe2ff, 0x0b2a44, .8); scene.add(hemi);
     sunL = new THREE.DirectionalLight(0xffffff, 1.1); scene.add(sunL);
-    sky = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-      uniforms: { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() } },
-      vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: 'uniform vec3 zen,hor,sunDir,sunCol;varying vec3 d;void main(){vec3 n=normalize(d);float h=pow(clamp(n.y,0.,1.),.45);vec3 c=mix(hor,zen,h);float s=max(dot(n,sunDir),0.);c+=sunCol*(pow(s,400.)*1.6+pow(s,10.)*.16);gl_FragColor=vec4(c,1.);}'
-    }));
-    sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
-    ocean = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 96, 96), new THREE.ShaderMaterial({
-      fog: false,
-      uniforms: { time: { value: 0 }, camPos: { value: new THREE.Vector3() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, deep: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, fogD: { value: .0003 } },
-      vertexShader: 'varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-      fragmentShader: `uniform float time,fogD;uniform vec3 camPos,sunDir,sunCol,deep,hor;varying vec3 wp;
-void main(){vec3 v=camPos-wp;float d=length(v);v/=d;vec2 p=wp.xz;float t=time;
-float a=1./(1.+d*.012),b=1./(1.+d*.0015);
-vec2 g=(1.-smoothstep(55.,250.,d))*a*.22*vec2(cos(p.x*1.7+t*1.6)+cos(p.x*.9-p.y*1.3+t*1.1),cos(p.y*1.9-t*1.4)+cos(p.y*.8+p.x*1.1+t*.9));
-g+=(1.-smoothstep(430.,1450.,d))*b*.13*vec2(cos(p.x*.21+p.y*.07+t*.5),cos(p.y*.17-p.x*.09+t*.4));
-vec3 n=normalize(vec3(-g.x,1.,-g.y));float fr=pow(1.-max(dot(n,v),0.),4.);
-vec3 c=mix(deep,hor,.07+.8*fr);vec3 r=reflect(-v,n);float s=max(dot(r,sunDir),0.);
-float swell=sin(p.x*.037+t*.49+sin(p.y*.041))+sin(p.y*.07-t*.6);
-c+=vec3(.014,.088,.09)*smoothstep(-1.9,1.7,swell)*b;
-float crest=sin(p.x*.81+t)+cos(p.y*.63-t*.71)+swell*.55;
-c+=vec3(.32,.45,.52)*smoothstep(2.34,3.1,crest)*a;
-c+=sunCol*(pow(s,90.)*.9*a+pow(s,14.)*.1);c*=.93+.07*sin(p.x*.013+sin(p.y*.011)*2.);
-c=mix(c,hor,1.-exp(-d*fogD));gl_FragColor=vec4(c,1.);}`
-    }));
-    ocean.rotation.x = -Math.PI / 2; ocean.scale.set(400000, 400000, 1); ocean.frustumCulled = false; ocean.renderOrder = -5; scene.add(ocean);
+    sky=Pacific.skyMesh(); ocean=Pacific.water(false);
+    scene.add(sky,ocean);
+    coast=coastViewer(renderer,false);
+
     const pg = new THREE.BufferGeometry();
     pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pg.setAttribute('aCol', new THREE.BufferAttribute(pCol, 3)); pg.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1)); pg.setAttribute('aAl', new THREE.BufferAttribute(pAl, 1));
     points = new THREE.Points(pg, new THREE.ShaderMaterial({
@@ -260,7 +255,7 @@ c=mix(c,hor,1.-exp(-d*fogD));gl_FragColor=vec4(c,1.);}`
     resize(); window.addEventListener('resize', resize);
   }
   function resize() {
-    W = window.innerWidth; H = window.innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+    W = window.innerWidth; H = window.innerHeight; renderer.setPixelRatio(Pacific.pixelRatio()); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
     points.material.uniforms.sc.value = H / (2 * Math.tan(camera.fov * Math.PI / 360));
     const m = $('map'), dpr = Math.min(window.devicePixelRatio || 1, 2); m.width = W * dpr; m.height = H * dpr;
   }
@@ -298,7 +293,7 @@ c=mix(c,hor,1.-exp(-d*fogD));gl_FragColor=vec4(c,1.);}`
     for (let i = 0; i < f.n0; i++) { const m = new THREE.Mesh(geo, MAT), r = Math.ceil(i / 2), sx = i % 2 ? 1 : -1; m.userData.o = [sx * r * 3.1 * big, (i % 3) * .25, r * 2.6 * big]; m.position.set(...m.userData.o); v.mesh.add(m); v.pl.push(m); }
     v.mesh.rotation.order = 'YXZ'; scene.add(v.mesh); return v;
   }
-  function dropView(u, v) { scene.remove(v.mesh); v.lb.remove(); views.delete(u); }
+  function dropView(u, v) { if(v.wake){v.wake.material.dispose();v.wake.geometry.dispose()} scene.remove(v.mesh); v.lb.remove(); views.delete(u); }
   function shown(u) { return u.side === P || u.isBase || seenNow(u, P); }
   function sync(dtR, now) {
     const far = cam.dist > 750, vfar = cam.dist > 3200;
@@ -311,7 +306,8 @@ c=mix(c,hor,1.-exp(-d*fogD));gl_FragColor=vec4(c,1.);}`
         let y = s.sub && s.sub.sm ? -v.L * .09 : 0, roll = 0;
         if (s.dead) { v.sink += dtR * .09; y -= v.sink * v.L * .22; roll = v.sink * .6; if (Math.random() < .3) emit(s.x + rnd(-2, 2), 1, s.z + rnd(-2, 2), rnd(-.5, .5), rnd(2, 4), rnd(-.5, .5), rnd(2, 4), 3, 2, 0x555555, .5); }
         v.mesh.position.set(s.x, y, s.z); v.mesh.rotation.set(0, -s.hdg, roll);
-        v.wake.visible = s.spd > 3 && !(s.sub && s.sub.sm); v.wake.material.opacity = Math.min(.22, s.spd / 130);
+        v.wake.visible = s.spd > 3 && !(s.sub && s.sub.sm); v.wake.material.uniforms.opacity.value=Math.min(.64,s.spd/41);
+        v.wake.material.uniforms.time.value=Pacific.still?0:now*.001;
         if (s.fire > .3 && !s.dead && Math.random() < Math.min(.9, .12 + s.fire * .07)) {
           const o = rnd(-.3, .3) * v.L, px = s.x + Math.sin(s.hdg) * o, pz = s.z - Math.cos(s.hdg) * o, big = Math.min(2, .7 + s.fire * .12);
           emit(px, v.L * .08, pz, rnd(.8, 1.8), rnd(2.5, 4.5), rnd(-.4, .4), rnd(3, 6.5), 2 * big, 2.6 * big, 0x181818, .7);
@@ -351,12 +347,14 @@ c=mix(c,hor,1.-exp(-d*fogD));gl_FragColor=vec4(c,1.);}`
     if (v3.z > 1 || v3.z < -1 || Math.abs(v3.x) > 1.1 || Math.abs(v3.y) > 1.1) { el.style.display = 'none'; return; }
     el.style.display = 'block'; el.style.transform = 'translate(' + ((v3.x * .5 + .5) * W + 6).toFixed(1) + 'px,' + ((-v3.y * .5 + .5) * H - 22).toFixed(1) + 'px)';
   }
+  let dollyStart=-Infinity;
   function updCamera() {
     const f = cam.follow;
     if (f) { if ((f.isFlight && f.dead) || !shown(f)) cam.follow = null; else { cam.x = f.x; cam.z = f.z; cam.y = f.isFlight ? f.alt : 0; } }
     else cam.y += (0 - cam.y) * .1;
-    const cp = Math.cos(cam.pitch);
-    camera.position.set(cam.x + Math.sin(cam.yaw) * cp * cam.dist, cam.y + Math.sin(cam.pitch) * cam.dist, cam.z + Math.cos(cam.yaw) * cp * cam.dist);
+    const intro=Pacific.still?0:Math.max(0,1-(performance.now()-dollyStart)/1800)**3;
+    const cp = Math.cos(cam.pitch+intro*.12)*(1+intro*.54);
+    camera.position.set(cam.x + Math.sin(cam.yaw) * cp * cam.dist, cam.y + Math.sin(cam.pitch+intro*.12) * cam.dist*(1+intro*.54), cam.z + Math.cos(cam.yaw) * cp * cam.dist);
     camera.lookAt(cam.x, cam.y, cam.z);
     camera.near = clamp(cam.dist * .04, .5, 60); camera.far = Math.max(30000, cam.dist * 14); camera.updateProjectionMatrix();
     sky.position.copy(camera.position); sky.scale.setScalar(camera.far * .9);
@@ -636,6 +634,7 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
 
   /* ---------- 开始 / 主循环 ---------- */
   function start(side) {
+    dollyStart=performance.now();
     sndInit();
     for (const [u, v] of views) dropView(u, v);
     $('toasts').innerHTML = ''; fallers = []; pLife.fill(0);
@@ -651,9 +650,11 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
     const list = S.ships.filter(s => s.side === P && !s.dead && (s.isCV || s.isBase || s.cls === 'SS' || (S.scn === 'pursuit' && (s.cls === 'CA' && s.side === 'JP' || S.groups[s.grp] && S.groups[s.grp].solo)))).concat(S.flights.filter(f => f.side === P && (f.mission === 'strike' || f.mission === 'scout')));
     if (!list.length) return; let i = list.indexOf(sel); i = (i + dir + list.length) % list.length; if (mapOpen) { mp.x = list[i].x; mp.z = list[i].z; } select(list[i]);
   }
+  let coast;
   let last = 0, uiAt = 0;
   function frame(now) {
     requestAnimationFrame(frame); const dtR = Math.min(.1, (now - last) / 1000 || 0); last = now;
+    if(coast(dtR,!started))return;
     if (!S) { renderer.render(scene, camera); return; }
     if (started && !S.over) {
       let att = null;
@@ -665,7 +666,7 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
     }
     if (started && S.over && !S.endShown) { S.endShown = true; showEnd(); }
     lighting(S.T); updCamera(); sync(dtR, now); updParticles(dtR);
-    ocean.material.uniforms.time.value = (now / 1000) % 1000;
+    sky.material.uniforms.time.value=ocean.material.uniforms.time.value=Pacific.still?0:now/1000;
     renderer.render(scene, camera); sndFrame();
     if (mapOpen) drawMap();
     if (now > uiAt) { uiAt = now + 300; hud(); drawPanel(); const hh = $('hud').offsetHeight; $('toasts').style.top = (hh + 2) + 'px'; $('cine').style.top = (hh + 2) + 'px'; }
@@ -674,6 +675,7 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
   function boot() {
     init3D();
     if(!renderer)return;
+    for(const event of ['pointerdown','wheel'])$('c3d').addEventListener(event,()=>{dollyStart=-Infinity},{passive:true});
     gestures($('c3d'), {
       drag: (dx, dy, e) => { if (e.buttons & 2 || e.shiftKey) pan3D(dx, dy); else { cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .005, .04, 1.52); } },
       pinch: f => { cam.dist = clamp(cam.dist / f, 25, 9000); }, pan: pan3D,

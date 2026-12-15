@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="icon" href="data:,">
 <title>中途岛小英雄 · 儿童版</title>
 <style>
 :root{--ink:#17324d;--sky:#8fd3ff;--sun:#ffd23f;--blue:#3d8bea;--red:#ee5a4a;--paper:#fffaf0;--green:#3fbf7f;
@@ -48,8 +47,19 @@ button{font-family:var(--font);cursor:pointer;appearance:none;border:0}
 .stars span:nth-child(2){animation-delay:.3s}.stars span:nth-child(3){animation-delay:.6s}
 @keyframes st{from{transform:scale(0) rotate(-90deg)}}
 .tiny{font-size:14px;color:#5b7288;margin-top:10px;text-align:center}
+.gull{display:block;margin:-22px -20px 8px;width:calc(100% + 40px)}
+@media (prefers-reduced-motion:no-preference){
+  .gull .foam{animation:swellMove 5s linear infinite}
+  .gull .near{animation-duration:3s;animation-direction:reverse}
+  .gull .bob{transform-origin:218px 78px;animation:bobGull 3s ease-in-out infinite alternate}
+  @keyframes swellMove{to{transform:translateX(80px)}}
+  @keyframes bobGull{from{transform:translateY(4px) rotate(-5deg)}to{transform:translateY(-5px) rotate(5deg)}}
+}
+@media(max-height:530px){.gull{display:none}}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
+<link rel="stylesheet" href="../assets/pacific.css">
+<link rel="icon" href="data:,">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -60,9 +70,31 @@ button{font-family:var(--font);cursor:pointer;appearance:none;border:0}
 <div id="pop"></div>
 
 <div class="ov" id="title"><div class="card">
-  <div class="ico">⚓️</div>
+  <svg class="gull" viewBox="0 0 440 112" aria-hidden="true">
+    <defs>
+      <linearGradient id="morning" x2="0" y2="1"><stop stop-color="#5ebbec"/><stop offset="1" stop-color="#ffecbd"/></linearGradient>
+      <path id="swell" d="M-80 0 q20 -10 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V60H-80Z"/>
+    </defs>
+    <path fill="url(#morning)" d="M0 0h440v112H0z"/>
+    <circle cx="321" cy="57" r="36" fill="#fff4a0"/>
+    <path fill="#fff" opacity=".79" d="M8 43q6-14 26-11q22-39 48-5q24-3 33 16ZM353 31q10-12 23-9q18-24 36 0q15 0 20 9Z"/>
+    <use href="#swell" y="76" fill="#268bbd"/>
+    <use class="foam" href="#swell" y="85" fill="#50d3ce"/>
+    <g class="bob" stroke="#123959" stroke-width="3.2" stroke-linejoin="round">
+      <path fill="#fff" d="M174 60q8-37 38-35q38 1 42 37l23 6l-17 6q-1 22-50 21q-39-1-36-35Z"/>
+      <path fill="#d6e5ee" d="M224 68q18-15 42-3l-6 12q-19 14-36-9Z"/>
+      <path fill="#ffa83d" d="M186 53l-25 9l26 3Z"/>
+      <circle cx="199" cy="49" r="3.8" fill="#123959"/>
+      <path fill="#ff6962" d="M178 37q-1-24 25-25q28-1 32 21Z"/>
+      <path stroke="#ffeeaa" d="M203 17v11M197 23h12"/>
+      <path fill="#ff8f80" stroke="none" d="M207 55a7 4 0 1 1 0 8a7 4 0 1 1 0-8"/>
+    </g>
+    <use class="foam near" href="#swell" y="97" fill="#1278ad"/>
+    <path fill="var(--paper)" d="M0 98Q130 117 245 104T440 100V112H0Z"/>
+  </svg>
   <h1>中途岛<span>小英雄</span></h1>
   <p style="text-align:center">很久以前，大海上有一场很有名的海战。<br>选一支队伍，一起去看看吧！</p>
+  <button id="coastBtn">看海 · 太平洋一日</button>
   <div class="ages" id="ages"><button data-age="0" class="on">🐣 5–7 岁</button><button data-age="1">🦅 8–10 岁</button></div>
   <div class="teams">
     <button class="team US" data-team="US"><b>🔵</b>蓝队<small>美国海军</small></button>
@@ -87,11 +119,8 @@ button{font-family:var(--font);cursor:pointer;appearance:none;border:0}
   <button class="big" id="rsNext">下一关 ▶</button><br><button class="big alt" id="rsAgain">🔁 再玩</button><button class="big alt" id="rsHome">🏠</button>
 </div></div>
 <script src="../assets/fallback.js"></script>
-<script src="../assets/fallback.js"></script>
-<script src="../assets/fallback.js"></script>
-<script src="../assets/fallback.js"></script>
-<script src="../assets/fallback.js"></script>
 <script src="../assets/three.min.js"></script>
+<script src="../assets/pacific.js"></script>
 <script src="kids.js"></script>
 </body>
 </html>

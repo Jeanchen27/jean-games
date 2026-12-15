@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="icon" href="data:,">
 <title>中途岛 1942 · 3D 海空战</title>
 <style>
 :root{--ink:#07111c;--panel:rgba(9,22,36,.9);--line:rgba(232,220,192,.18);--paper:#e8dcc0;--dim:#93a3b3;--us:#6fb1f0;--jp:#ef6a55;--ok:#8fd08a;--warn:#f2b84b;--bad:#ff6b57;
@@ -55,8 +54,10 @@ table.air td{text-align:right;padding:3px 4px;font-family:var(--mono)}table.air 
 .row{display:grid;grid-template-columns:92px 1fr 44px;align-items:center;gap:8px;margin:9px 0;font-size:13px}.row output{font-family:var(--mono);text-align:right}
 input[type=range]{width:100%;accent-color:var(--paper);height:28px}
 .warnl{color:var(--warn);font-size:12px;margin:4px 0}
-#start{display:flex;background:radial-gradient(120% 90% at 50% 0,#17324d 0,#07111c 62%)}
-#start .card{background:transparent;border:0;text-align:left}
+#start{display:flex;background:linear-gradient(90deg,#07111caa,transparent)}
+body:has(#start:not([style*="none"]))>:is(#hud,#labels,#nav,#mode,#panel,#brief,#toasts,#tip,#cine,#map){visibility:hidden}
+#start .card{background:#071629ec;border:1px solid #ffffff35;text-align:left;border-radius:14px;box-shadow:0 18px 56px #07162966}
+@media(min-width:960px){#start{justify-content:flex-start;padding-left:6vw}}
 #start h1{font:700 clamp(34px,9vw,54px)/1.05 var(--serif);margin:0;letter-spacing:4px}
 #start h1 em{font-style:normal;color:var(--jp)} #start .sub{font:500 12px var(--sans);letter-spacing:5px;color:var(--dim);margin:8px 0 14px}
 #start p{color:#c5d0da;font-size:13px;margin:8px 0}
@@ -73,6 +74,8 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
 #nav{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
+<link rel="stylesheet" href="../assets/pacific.css">
+<link rel="icon" href="data:,">
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -104,6 +107,7 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
 <div class="ov" id="start"><div class="card">
   <h1>中途岛<em>·</em>1942</h1>
   <div class="sub" id="scnSub">BATTLE OF MIDWAY</div>
+  <button id="coastBtn">看海 · 太平洋一日</button>
   <div class="seg" id="scn" style="display:inline-flex;margin-bottom:10px"><button data-scn="midway" class="on">6 月 4 日 · 航母决战</button><button data-scn="pursuit">6 月 5–6 日 · 追击战</button></div>
   <p id="scnP"></p>
   <p>编制、舰名、航空队数量、开战位置与时间线均按史实设定；之后的每一个决定由你来做。</p>
@@ -120,6 +124,7 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
 </div></div>
 <script src="../assets/fallback.js"></script>
 <script src="../assets/three.min.js"></script>
+<script src="../assets/pacific.js"></script>
 <script src="sim.js"></script>
 <script src="view.js"></script>
 </body>

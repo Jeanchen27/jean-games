@@ -1,0 +1,12 @@
+#coastBtn{display:block;font:600 15px/1.4 system-ui;letter-spacing:.06em;border-radius:22px;border:1px solid #94d2e5;background:#11466a;color:#fff;padding:9px 18px;margin:12px auto;cursor:pointer}
+#start #coastBtn{margin-left:0}
+#coast{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;border:0;margin:0;padding:0}
+#coast::backdrop{background:transparent}
+body.coasting>:not(canvas,dialog,script),body.coasting>canvas:not(#c3d,#c){visibility:hidden}
+#coast .ribbon{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;width:max-content;padding:6px;color:#fff;background:#092038de;border:1px solid #ffffff55;border-radius:32px}
+#coast span{padding:0 16px;letter-spacing:2px;font:14px system-ui}
+#coast button{cursor:pointer;color:#fff;background:none;border:0;border-radius:22px;min-height:44px;padding:0 clamp(9px,3vw,19px);font:600 15px system-ui}
+#coast button[aria-pressed=true]{background:#ffe0a1;color:#162e46}
+#coast button:last-child{background:#ffffff24}
+@media(max-width:580px){#coast span{display:none}}
+@media(prefers-reduced-motion:no-preference){#coast[open]{animation:coastAppear .6s ease-out}@keyframes coastAppear{from{background:#0a1f3a}}}

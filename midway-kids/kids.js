@@ -58,10 +58,11 @@
   }
   function mkShip(kind, tm, x, z, hdg, sc) { sc = sc || 1; const m = new THREE.Mesh(shipGeo(kind, tm), MAT); m.position.set(x, 0, z); m.rotation.y = -hdg; m.scale.setScalar(sc); m.userData = { kind, tm, hdg, hp: 1, sink: 0, half: { cv: 19, dd: 11, sub: 9 }[kind] * sc, beam: { cv: 6, dd: 3, sub: 2 }[kind] * sc }; world.add(m); return m; }
   function mkPlane(tm, s) { const m = new THREE.Mesh(planeGeo(tm), MAT); m.rotation.order = 'YXZ'; if (s) m.scale.setScalar(s); world.add(m); return m; }
+  const clouds=[];
   function mkCloud(x, y, z, s) {
     const g = new THREE.Group(), mat = mkCloud.m || (mkCloud.m = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x9fb4c6, fog: false })), geo = mkCloud.g || (mkCloud.g = new THREE.SphereGeometry(1, 10, 8));
     for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(geo, mat); b.position.set((i - 1.5) * 9 * s, rnd(-1, 2) * s, rnd(-4, 4) * s); b.scale.set(rnd(8, 12) * s, rnd(4.5, 6.5) * s, rnd(7, 10) * s); g.add(b); }
-    g.position.set(x, y, z); world.add(g); return g;
+    g.position.set(x, y, z); world.add(g);clouds.push(g);g.userData.origin=x;g.userData.alt=y;return g;
   }
 
   /* ---------- 粒子 ---------- */
@@ -109,26 +110,15 @@
     THREE.ColorManagement.enabled = false;
     renderer = createGameRenderer({ canvas: $('c'), antialias: true });
     if(!renderer)return; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.useLegacyLights = true;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
     MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fd3ff); scene.fog = new THREE.Fog(0xc9ecff, 250, 1100);
     camera = new THREE.PerspectiveCamera(55, 1, 1, 3000);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x6fb7e6, .78)); const sun = new THREE.DirectionalLight(0xfff3d0, .5); sun.position.set(.5, 1, .3); scene.add(sun);
-    ocean = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000, 40, 40), new THREE.ShaderMaterial({
-      uniforms: { time: { value: 0 }, cam: { value: new THREE.Vector3() } },
-      vertexShader: 'varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-      fragmentShader: `uniform float time;uniform vec3 cam;varying vec3 wp;
-void main(){vec2 p=wp.xz*.05;float t=time;float d=distance(cam,wp);
-float w=sin(p.x*1.3+t)+sin(p.y*1.7-t*1.2)+sin((p.x+p.y)*.9+t*.7)+sin((p.x-p.y)*2.3-t*1.5)*.5;
-vec3 c=mix(vec3(.10,.50,.86),vec3(.22,.68,.95),smoothstep(-1.5,2.,w));
-c=mix(c,vec3(1.),smoothstep(2.55,2.9,w)*clamp(1.-d/500.,0.,1.)*.8);
-float bands=sin(p.x*.23+sin(p.y*.15)+t*.24);
-c=mix(c,vec3(.03,.78,.78),.27*max(0.,bands));
-float sparkle=sin(p.x*4.8+p.y*3.+t*1.4)+cos(p.y*7.1-t)+w*.45;
-c+=vec3(.88,1.,1.)*smoothstep(2.25,3.15,sparkle)*(1.-smoothstep(50.,350.,d));
-c=mix(c,vec3(.79,.925,1.),clamp((d-250.)/850.,0.,1.));gl_FragColor=vec4(c,1.);}`
-    }));
-    ocean.rotation.x = -Math.PI / 2; scene.add(ocean);
+    sky=Pacific.skyMesh(); ocean=Pacific.water(true);
+    scene.add(sky,ocean);
+    coast=coastViewer(renderer,true);
+    Pacific.color(sky,ocean,1);ocean.material.uniforms.fogD.value=.00136;
     const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pg.setAttribute('aCol', new THREE.BufferAttribute(pCol, 3)); pg.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1)); pg.setAttribute('aAl', new THREE.BufferAttribute(pAl, 1));
     points = new THREE.Points(pg, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: { sc: { value: 500 } },
@@ -138,8 +128,8 @@ c=mix(c,vec3(.79,.925,1.),clamp((d-250.)/850.,0.,1.));gl_FragColor=vec4(c,1.);}`
     world = new THREE.Group(); scene.add(world);
     resize(); window.addEventListener('resize', resize);
   }
-  function resize() { W = window.innerWidth; H = window.innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H; camera.fov = W < H ? 62 : 50; camera.updateProjectionMatrix(); points.material.uniforms.sc.value = H / (2 * Math.tan(camera.fov * Math.PI / 360)); }
-  function clearWorld() { while (world.children.length) world.remove(world.children[0]); pLife.fill(0); }
+  function resize() { W = window.innerWidth; H = window.innerHeight; renderer.setPixelRatio(Pacific.pixelRatio()); renderer.setSize(W, H, false); camera.aspect = W / H; camera.fov = W < H ? 62 : 50; camera.updateProjectionMatrix(); points.material.uniforms.sc.value = H / (2 * Math.tan(camera.fov * Math.PI / 360)); }
+  function clearWorld() { clouds.length=0; while (world.children.length) world.remove(world.children[0]); pLife.fill(0); }
   const v3 = new THREE.Vector3();
   function toScreen(x, y, z) { v3.set(x, y, z).project(camera); return v3.z > 1 ? null : [(v3.x * .5 + .5) * W, (-v3.y * .5 + .5) * H]; }
 
@@ -284,12 +274,18 @@ c=mix(c,vec3(.79,.925,1.),clamp((d-250.)/850.,0.,1.));gl_FragColor=vec4(c,1.);}`
   function medal() { const n = save[team].reduce((a, b) => a + b, 0); $('stI').textContent = n >= 12 ? '🏆' : '🏅'; $('stT').textContent = '小英雄奖章'; $('stGo').textContent = '好的 👍'; const t = '你一共拿到了 ' + n + ' 颗星星！真正的中途岛海战发生在 1942 年。记住历史，是为了珍惜和平。'; $('stP').textContent = t; level = null; show('story'); $('story').dataset.back = '1'; sfx.win(); speak(t); }
   function backdrop() { clearWorld(); L = null; fleet(team, 0, 0, .4, 2); for (let i = 0; i < 8; i++) mkCloud(rnd(-300, 300), 60, rnd(-400, -100), rnd(1, 1.5)); camera.position.set(60, 34, 80); camera.lookAt(0, 6, 0); }
 
+  let sky, coast;
   let last = 0;
   function frame(now) {
-    requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; tNow = now / 1000;
+    requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if(coast(dt))return; tNow = now / 1000;
     if (playing && L) { L.t += dt; LV[level].update(dt); }
-    else if (!L) { const a = tNow * .12; camera.position.set(Math.sin(a) * 95, 36, Math.cos(a) * 95); camera.lookAt(0, 6, 0); }
-    updParticles(dt); ocean.material.uniforms.time.value = tNow % 1000; ocean.material.uniforms.cam.value.copy(camera.position); ocean.position.set(Math.round(camera.position.x / 126) * 126, 0, Math.round(camera.position.z / 126) * 126);
+    else if (!L) { const a = reducedMotion ? .4 : tNow*.08; camera.position.set(Math.sin(a) * 95, 36, Math.cos(a) * 95); camera.lookAt(0, 6, 0); }
+    updParticles(dt);
+    Pacific.place(sky,ocean,camera,tNow);
+    if(!reducedMotion)for(const cloud of clouds){
+      cloud.position.x=cloud.userData.origin+Math.sin(tNow*.12+cloud.position.z)*8;
+      cloud.position.y=cloud.userData.alt+Math.sin(tNow*.36+cloud.position.z)*.85;
+    }
     renderer.render(scene, camera);
   }
 
