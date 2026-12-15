@@ -62,6 +62,8 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 .hide{display:none!important}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
+<script src="../assets/passport.js" data-game="b2"></script>
+<link rel="icon" href="../assets/compass.svg">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -81,6 +83,7 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 
 <script src="../assets/fallback.js"></script>
 <script src="../assets/three.min.js"></script>
+<script src="../assets/models.js"></script>
 <script>
 (function(){
 'use strict';
@@ -188,17 +191,7 @@ function heightAt(x,z){
 var plane=new THREE.Group(),model=new THREE.Group(),gear=new THREE.Group();gear.name='gear';
 plane.rotation.order='YXZ';plane.add(model);
 (function(){
-  var R=[[0,-10.5],[26,7],[23.5,10.5],[15.5,5.6],[8.5,9.6],[4.5,7.3],[0,10.5]],p=R.slice();
-  for(var i=R.length-2;i>0;i--)p.push([-R[i][0],R[i][1]]);
-  var s=new THREE.Shape();p.forEach(function(q,i){i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1])});
-  var g=new THREE.ExtrudeGeometry(s,{depth:.8,bevelEnabled:true,bevelThickness:.45,bevelSize:.5,bevelSegments:2});
-  g.rotateX(Math.PI/2);g.translate(0,.4,0);
-  var skin=mat(0x3a4048,{shininess:35,specular:0x66727f});
-  model.add(new THREE.Mesh(g,skin));
-  var sp=new THREE.SphereGeometry(1,18,12);
-  function blob(sx,sy,sz,x,y,z,m){var b=new THREE.Mesh(sp,m||skin);b.scale.set(sx,sy,sz);b.position.set(x,y,z);model.add(b)}
-  blob(4.3,1.8,8.6,0,.4,-1.2);blob(2.4,1.1,5.2,6.2,.55,.8);blob(2.4,1.1,5.2,-6.2,.55,.8);
-  blob(2.1,1,2.5,0,1.55,-5.4,mat(0x10202e,{shininess:120,specular:0x9fc4e0}));
+  model.add(IslandArt.object('wing',52));
   var lm=mat(0x9aa1a8),wm=mat(0x111111);
   [[0,-6],[5.5,2.2],[-5.5,2.2]].forEach(function(q){
     var l=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,2.6,6),lm);l.position.set(q[0],-1.5,q[1]);gear.add(l);
@@ -206,11 +199,7 @@ plane.rotation.order='YXZ';plane.add(model);
   });
   model.add(gear);scene.add(plane);
 })();
-function jetModel(){
-  var g=new THREE.Group(),m=mat(0x8d949c);
-  g.add(box(1.7,1.5,14,m,0,0,0),box(10,.3,4.2,m,0,0,1.5),box(.25,2.6,2.6,m,1.4,1.5,5.6),box(.25,2.6,2.6,m,-1.4,1.5,5.6),box(4.6,.25,2.2,m,0,.1,6));
-  g.add(box(1.1,.8,3,mat(0x1c2a3a,{shininess:90}),0,.9,-3.2));g.scale.setScalar(1.4);return g;
-}
+function jetModel(){return IslandArt.object('jet',20)}
 
 /* ---------- Whiteman AFB ---------- */
 var base=new THREE.Group(),baseNight=new THREE.Group(),parked=new THREE.Group(),rings=new THREE.Group();
@@ -253,16 +242,8 @@ scene.add(base);base.add(baseNight);base.add(parked);scene.add(rings);
 /* ---------- tanker ---------- */
 var tanker=new THREE.Group();scene.add(tanker);
 (function(){
-  var m=mat(0xb4bcc4,{shininess:40}),d=mat(0x5d656d);
-  var f=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,34,16),m);f.rotation.x=Math.PI/2;tanker.add(f);
-  var sp=new THREE.SphereGeometry(1,14,10),n=new THREE.Mesh(sp,m);n.scale.set(2.5,2.5,6);n.position.z=-17;tanker.add(n);
-  var t=new THREE.Mesh(sp,m);t.scale.set(2.5,2.5,9);t.position.z=17;tanker.add(t);
-  var s=new THREE.Shape();[[0,-5],[20,7],[20,10],[0,3],[-20,10],[-20,7]].forEach(function(q,i){i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1])});
-  var wg=new THREE.ExtrudeGeometry(s,{depth:.6,bevelEnabled:false});wg.rotateX(Math.PI/2);
-  var w=new THREE.Mesh(wg,m);w.position.set(0,-.8,-2);tanker.add(w);
-  var w2=new THREE.Mesh(wg,m);w2.scale.set(.4,1,.45);w2.position.set(0,1,22);tanker.add(w2);
-  tanker.add(box(.5,8,6,m,0,5.5,22));
-  [-13,-7,7,13].forEach(function(x){var e=new THREE.Mesh(new THREE.CylinderGeometry(1,1,5,10),d);e.rotation.x=Math.PI/2;e.position.set(x,-2.4,-1+Math.abs(x)*.55);tanker.add(e)});
+  var d=mat(0x5d656d);
+  tanker.add(IslandArt.object('liner',48));
   var bm=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,15,8),d);bm.position.set(0,-4.6,29.5);bm.rotation.x=-1.05;tanker.add(bm);
   var ring=new THREE.Mesh(new THREE.TorusGeometry(30,.9,8,36),new THREE.MeshBasicMaterial({color:0x58ff8e,transparent:true,opacity:.8,fog:false}));
   ring.position.set(0,-11,38);tanker.add(ring);tanker.userData.ring=ring;
@@ -295,7 +276,7 @@ var S_shaftInit;
 /* ---------- state ---------- */
 var S={state:'menu',leg:'takeoff',stage:'',view:0,ap:false,thr:.8,speed:0,yaw:0,pitch:0,roll:0,pos:new V3(0,GEAR,150),
   bombs:2,air:0,time:0,imp:null,cue:false,failT:0,reason:'',pend:0,pendT:0,pendTgt:null,launchT:0,
-  pipBomb:null,pipHold:0,pipAt:new V3(),intuitive:true,mute:false,camInit:true,flyCam:null,orb:0,shake:0,
+  pipBomb:null,pipHold:0,pipAt:new V3(),intuitive:true,mute:Island.muted,camInit:true,flyCam:null,orb:0,shake:0,
   fuel:0,contact:false,legT:0,hit:false,egT:0,egYaw:0,salvo:0,salvoT:0,mopHits:0,mapN:0,mapT:0,doneT:-1};
 var keys={},jx=0,jy=0,bombsA=[],FX=[],FL=[];
 var tA=new V3(),tB=new V3(),tC=new V3(),FW=new V3();
@@ -609,7 +590,7 @@ function camUpdate(dt){
     }
     cam.lookAt(S.pos);
   }
-  if(S.shake>0){cam.position.x+=(Math.random()-.5)*S.shake*4;cam.position.y+=(Math.random()-.5)*S.shake*4}
+  if(!Island.still&&S.shake>0){cam.position.x+=(Math.random()-.5)*S.shake*4;cam.position.y+=(Math.random()-.5)*S.shake*4}
   S.camInit=false;
 }
 
@@ -848,6 +829,7 @@ $('ov').addEventListener('click',function(e){
 $('bAct').addEventListener('click',action);
 $('bView').addEventListener('click',nextView);
 $('bAp').addEventListener('click',toggleAp);
+if(Island.muted)$('bMute').textContent='声音 关';
 $('bMute').addEventListener('click',function(){S.mute=!S.mute;this.textContent='声音 '+(S.mute?'关':'开')});
 (function(){
   var st=$('stick'),kn=$('knob'),id=null;

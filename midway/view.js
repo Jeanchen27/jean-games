@@ -57,48 +57,12 @@
 
   /* ---------- 舰艇模型 ---------- */
   function shipGeo(s) {
-    const g = new GB(), L = s.len / 100 * SCL, jp = s.side === 'JP';
-    const hullC = jp ? 0x596068 : 0x4c6076, deckC = jp ? 0x6d6f70 : 0x3a495d, supC = jp ? 0x6a7078 : 0x5f758b, dark = 0x24282e;
-    const hull = (B, Hh) => { const b = B / 2; g.prism([[0, -L / 2], [b * .7, -L * .37], [b, -L * .2], [b, L * .36], [b * .7, L / 2], [-b * .7, L / 2], [-b, L * .36], [-b, -L * .2], [-b * .7, -L * .37]], -.2, Hh, hullC, deckC); };
-    if (s.cls === 'CV') {
-      const B = L * .105, Hh = L * .065, dw = B * 1.2, dl = L * .97, dt = L * .016, top = Hh + dt, wood = jp ? 0xb9a06d : 0x3c4a60;
-      hull(B, Hh); g.box(dw, dt, dl, 0, Hh, 0, wood);
-      for (let i = -4; i <= 4; i++) g.box(dw * .035, .05, L * .05, 0, top, i * L * .1, jp ? 0xf4f4f4 : 0x93a6bd);
-      g.box(dw * .9, .05, L * .012, 0, top, dl * .46, jp ? 0xf4f4f4 : 0x93a6bd);
-      if (jp) { g.box(dw * .8, .04, dw * .8, 0, top, -dl * .37, 0xf4f4f4); g.disc(dw * .33, 0, top + .09, -dl * .37, 0xc8202a); }
-      const ix = s.isl * (dw * .5 - B * .1), iz = -L * .07;
-      g.box(B * .22, L * .05, L * .11, ix, top, iz, supC); g.box(B * .14, L * .03, L * .045, ix, top + L * .05, iz - L * .01, supC); g.box(B * .03, L * .06, B * .03, ix, top + L * .08, iz, dark);
-      if (jp) g.box(B * .32, L * .022, L * .09, dw * .5 + B * .08, Hh * .5, L * .09, dark);
-      else g.box(B * .2, L * .065, L * .07, ix, top, iz + L * .09, dark);
-    } else if (s.cls === 'SS') {
-      const B = L * .085, Hh = L * .03; hull(B, Hh); g.box(B * .5, L * .05, L * .13, 0, Hh, -L * .03, supC); g.box(B * .1, L * .05, B * .1, 0, Hh + L * .05, -L * .03, dark);
-    } else {
-      let [bw, hh, tf, ta, fn, th] = { BB: [.13, .055, 2, 2, 2, .2], CA: [.1, .05, 2, 1, 2, .13], CL: [.09, .045, 2, 2, 3, .1], DD: [.09, .045, 2, 2, 2, .09] }[s.cls];
-      if (s.variant === 'tone') { tf = 4; ta = 0; } if (s.variant === 'mogami') { tf = 3; ta = 2; }
-      const B = L * bw, Hh = L * hh, tw = B * .56, tl = L * .06, tt = L * .02; hull(B, Hh);
-      for (let i = 0; i < tf; i++) { const z = -L * (.36 - i * .075), y = Hh + (i === 1 ? tt * .9 : 0); g.box(tw, tt, tl, 0, y, z, supC); g.box(tw * .12, tt * .3, tl, -tw * .22, y + tt * .4, z - tl * .9, dark); g.box(tw * .12, tt * .3, tl, tw * .22, y + tt * .4, z - tl * .9, dark); }
-      for (let i = 0; i < ta; i++) { const z = L * (.37 - i * .075), y = Hh + (i === 1 ? tt * .9 : 0); g.box(tw, tt, tl, 0, y, z, supC); g.box(tw * .12, tt * .3, tl, -tw * .22, y + tt * .4, z + tl * .9, dark); g.box(tw * .12, tt * .3, tl, tw * .22, y + tt * .4, z + tl * .9, dark); }
-      const bz = -L * .36 + tf * L * .075 + L * .02;
-      g.box(B * .55, L * th * .55, L * .08, 0, Hh, bz, supC); g.box(B * .34, L * th * .45, L * .045, 0, Hh + L * th * .55, bz, supC); g.box(B * .05, L * .05, B * .05, 0, Hh + L * th, bz, dark);
-      for (let i = 0; i < fn; i++) g.box(B * .3, L * .06, L * .05, 0, Hh, bz + L * (.1 + i * .085), dark);
-      g.box(B * .45, L * .035, L * .09, 0, Hh, L * .2, supC);
-    }
-    return g.build();
+    const L = s.len / 100 * SCL, jp = s.side === 'JP';
+    return IslandArt.geometry(s.cls,L,jp,s.isl||1);
   }
-  const planeGeos = {};
   function planeGeo(type, side) {
-    if (planeGeos[type]) return planeGeos[type];
-    const g = new GB(), jp = side === 'JP';
-    const col = { A6M: 0xc6c9b8, D3A: 0x47633f, B5N: 0x3d573a, E13: 0x7a8a7c, F4F: 0x6c8298, SBD: 0x5f768c, TBD: 0x66798a, F2A: 0x70869c, SB2U: 0x5f768c, TBF: 0x586d83, B17: 0x5e6148, PBY: 0x8496a8 }[type];
-    const k = type === 'B17' ? 2.3 : type === 'PBY' ? 2 : type === 'TBF' ? 1.35 : 1, span = 2.2 * k, fl = 1.55 * k, hw = type === 'PBY' ? .38 * k : .05;
-    g.box(.25 * k, .25 * k, fl, 0, 0, 0, col); g.box(.2 * k, .1 * k, .42 * k, 0, .25 * k, -fl * .1, 0x18222c); g.box(.27 * k, .27 * k, .12, 0, -.01, -fl / 2, 0x1d1d1d);
-    g.box(span, .06, .48 * k, 0, hw, -fl * .1, col); g.box(span * .34, .05, .25 * k, 0, .12, fl * .44, col); g.box(.06, .36 * k, .28 * k, 0, .2, fl * .44, col);
-    const wy = hw + .075, wz = -fl * .1;
-    for (const sx of [-1, 1]) { if (!jp) g.disc(.25 * k, sx * span * .36, wy, wz, 0x1c2f55, 10); g.disc((jp ? .2 : .13) * k, sx * span * .36, wy + .02, wz, jp ? 0xc8202a : 0xf2f2f2, 10); }
-    if (type === 'B17') for (const sx of [-.3, -.14, .14, .3]) g.box(.2 * k, .2 * k, .5 * k, sx * span, hw - .05, wz - .2 * k, 0x33352c);
-    if (type === 'PBY' || type === 'TBF') for (const sx of [-.16, .16]) g.box(.2 * k, .2 * k, .45 * k, sx * span, hw - .02, wz - .2 * k, 0x2b3038);
-    if (type === 'E13') for (const sx of [-.2, .2]) g.box(.14, .14, 1.1, sx * span, -.4, 0, col);
-    return planeGeos[type] = g.build();
+    const scale=type==='B17'?2.3:type==='PBY'?2:type==='TBF'?1.35:1;
+    return IslandArt.geometry(type,2.2*scale,side==='JP');
   }
   function wakeGeo(L) {
     const g=new THREE.BufferGeometry(),w=L*.086,tail=L*.34;
@@ -152,7 +116,7 @@
 
   /* ---------- 音效：全部用 WebAudio 实时合成，无外部素材 ---------- */
   const SND = { ctx: null, on: true, last: {} };
-  try { SND.on = localStorage.getItem('mw_snd') !== '0'; } catch (_) { }
+  try { SND.on = !Island.muted && localStorage.getItem('mw_snd') !== '0'; } catch (_) { }
   function sndInit() {
     if (SND.ctx) { if (SND.ctx.state === 'suspended') SND.ctx.resume().catch(() => { }); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -633,7 +597,7 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
   }
 
   /* ---------- 开始 / 主循环 ---------- */
-  function start(side) {
+  function start(side) { Island.start();
     dollyStart=performance.now();
     sndInit();
     for (const [u, v] of views) dropView(u, v);

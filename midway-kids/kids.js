@@ -4,57 +4,19 @@
   const $ = id => document.getElementById(id);
   const rnd = (a, b) => a + (b - a) * Math.random(), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   let W = 1, H = 1, renderer, scene, camera, ocean, world, points;
-  let team = 'US', hard = 0, level = null, L = null, playing = false, tNow = 0, sndOn = true;
+  let team = 'US', hard = 0, level = null, L = null, playing = false, tNow = 0, sndOn = !Island.muted;
   const hold = { down: false, x: 0, y: 0 }, keys = {};
   let save = { US: [0, 0, 0, 0], JP: [0, 0, 0, 0] };
   try { const s = JSON.parse(localStorage.getItem('mwkids') || 'null'); if (s && s.US && s.JP) save = s; } catch (_) { }
   const foe = () => team === 'US' ? 'JP' : 'US';
 
   /* ---------- 模型 ---------- */
-  class GB {
-    constructor() { this.p = []; this.c = []; }
-    tri(a, b, c, col) { this.p.push(...a, ...b, ...c); const r = (col >> 16 & 255) / 255, g = (col >> 8 & 255) / 255, bl = (col & 255) / 255; for (let i = 0; i < 3; i++) this.c.push(r, g, bl); }
-    quad(a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); }
-    box(w, h, d, x, y, z, col) {
-      const x0 = x - w / 2, x1 = x + w / 2, y0 = y, y1 = y + h, z0 = z - d / 2, z1 = z + d / 2;
-      const v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
-      this.quad(v[4], v[5], v[6], v[7], col); this.quad(v[1], v[0], v[3], v[2], col); this.quad(v[5], v[1], v[2], v[6], col);
-      this.quad(v[0], v[4], v[7], v[3], col); this.quad(v[7], v[6], v[2], v[3], col); this.quad(v[0], v[1], v[5], v[4], col);
-    }
-    prism(pts, y0, y1, col, top) {
-      const n = pts.length; let cx = 0, cz = 0; for (const q of pts) { cx += q[0]; cz += q[1]; } cx /= n; cz /= n;
-      for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; this.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], col); this.tri([cx, y1, cz], [a[0], y1, a[1]], [b[0], y1, b[1]], top); }
-    }
-    disc(r, x, y, z, col, n) { n = n || 16; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; this.tri([x, y, z], [x + Math.cos(b) * r, y, z + Math.sin(b) * r], [x + Math.cos(a) * r, y, z + Math.sin(a) * r], col); } }
-    build() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.computeVertexNormals(); return g; }
-  }
   let MAT;
-  const TC = { US: { hull: 0x3d8bea, dark: 0x2a63b0, sup: 0xeaf3ff, mark: 0xffffff, dot: 0x2a63b0 }, JP: { hull: 0xee5a4a, dark: 0xb23a2e, sup: 0xfff0ea, mark: 0xffffff, dot: 0xd62c20 } };
-  const geoCache = {};
-  function shipGeo(kind, tm) {
-    const key = kind + tm; if (geoCache[key]) return geoCache[key];
-    const g = new GB(), c = TC[tm], Lh = { cv: 38, dd: 22, sub: 18 }[kind], B = { cv: 9, dd: 5, sub: 3.4 }[kind], Hh = { cv: 4, dd: 2.6, sub: 1.5 }[kind], b = B / 2;
-    g.prism([[0, -Lh / 2], [b * .75, -Lh * .36], [b, -Lh * .18], [b, Lh * .38], [b * .7, Lh / 2], [-b * .7, Lh / 2], [-b, Lh * .38], [-b, -Lh * .18], [-b * .75, -Lh * .36]], -1, Hh, c.hull, kind === 'dd' ? 0xe8c98a : c.dark);
-    if (kind === 'cv') {
-      g.box(B * 1.25, .8, Lh * .96, 0, Hh, 0, 0xf1d79a);
-      for (let i = -3; i <= 3; i++) g.box(.7, .12, 2.6, 0, Hh + .8, i * 4.6, 0xffffff);
-      g.disc(3.2, 0, Hh + .95, -Lh * .34, c.mark); g.disc(2, 0, Hh + 1.05, -Lh * .34, c.dot);
-      g.box(2.4, 4.5, 6, B * .5, Hh + .8, -2, c.sup); g.box(1.4, 2.4, 2.4, B * .5, Hh + 5.3, -2.6, c.sup); g.box(1.6, 3.4, 2.2, B * .5, Hh + .8, 2.6, 0x3a4652);
-    } else if (kind === 'dd') {
-      g.box(B * .6, 2.6, 5, 0, Hh, -3, c.sup); g.box(B * .4, 1.8, 2.4, 0, Hh + 2.6, -3.4, c.sup);
-      g.box(1.5, 3, 1.8, 0, Hh, 1.5, 0x3a4652); g.box(1.5, 2.6, 1.8, 0, Hh, 4.5, 0x3a4652);
-      for (const z of [-7.5, 8]) { g.box(2.2, 1.1, 2.4, 0, Hh, z, c.dark); g.box(.4, .4, 3, 0, Hh + .5, z + (z < 0 ? -2.2 : 2.2), 0x3a4652); }
-      g.disc(1.4, 0, Hh + .05, -Lh * .4, c.mark, 10);
-    } else { g.box(B * .5, 2.6, 4.2, 0, Hh, -1, c.dark); g.box(.3, 3, .3, 0, Hh + 2.6, -1.6, 0x3a4652); g.disc(1, 0, Hh + .05, 5, c.mark, 10); }
-    return geoCache[key] = g.build();
+  function shipGeo(kind,tm){
+    return IslandArt.geometry(kind==='sub'?'SS':kind.toUpperCase(),{cv:38,dd:22,sub:18}[kind],tm==='JP',1,true);
   }
-  function planeGeo(tm) {
-    const key = 'pl' + tm; if (geoCache[key]) return geoCache[key];
-    const g = new GB(), c = TC[tm];
-    g.box(1.5, 1.5, 8, 0, 0, 0, c.hull); g.box(1.7, 1.7, 1.2, 0, -.1, -4.4, 0xffd23f); g.box(1.1, .8, 2.2, 0, 1.5, -.8, 0x9fd8ff);
-    g.box(12, .35, 2.8, 0, .3, -.8, c.hull); g.box(4.4, .3, 1.5, 0, .7, 3.6, c.hull); g.box(.35, 2, 1.6, 0, .9, 3.6, c.dark);
-    for (const sx of [-1, 1]) { g.disc(1.15, sx * 4, .7, -.8, c.mark, 12); g.disc(.7, sx * 4, .76, -.8, c.dot, 12); }
-    return geoCache[key] = g.build();
+  function planeGeo(tm){
+    return IslandArt.geometry(tm==='JP'?'A6M':'F4F',12,tm==='JP',1,true);
   }
   function mkShip(kind, tm, x, z, hdg, sc) { sc = sc || 1; const m = new THREE.Mesh(shipGeo(kind, tm), MAT); m.position.set(x, 0, z); m.rotation.y = -hdg; m.scale.setScalar(sc); m.userData = { kind, tm, hdg, hp: 1, sink: 0, half: { cv: 19, dd: 11, sub: 9 }[kind] * sc, beam: { cv: 6, dd: 3, sub: 2 }[kind] * sc }; world.add(m); return m; }
   function mkPlane(tm, s) { const m = new THREE.Mesh(planeGeo(tm), MAT); m.rotation.order = 'YXZ'; if (s) m.scale.setScalar(s); world.add(m); return m; }
@@ -138,7 +100,7 @@
   function prog(icons, hint) { const k = icons + '|' + hint; if (k === prog.k) return; prog.k = k; $('prog').innerHTML = icons + (hint ? '<small>' + hint + '</small>' : ''); }
   function show(id) { for (const k of ['title', 'menu', 'story', 'res']) $(k).style.display = k === id ? 'flex' : 'none'; $('hud').style.display = id ? 'none' : 'flex'; if (id) { $('arrow').style.display = 'none'; $('act').style.display = 'none'; $('hand').style.display = 'none'; } }
   function sinkTick(m, dt) { const u = m.userData; if (!u.sink) return; u.sink += dt * .22; m.position.y = -u.sink * 9; m.rotation.z = u.sink * .5; if (Math.random() < .5) emit(m.position.x + rnd(-6, 6), 1, m.position.z + rnd(-6, 6), rnd(-1, 1), rnd(3, 7), rnd(-1, 1), 1.2, 4, 5, 0xffffff); if (u.sink > 1.3) { m.visible = false; } }
-  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion=Island.still;
   function steer(dt) {
     let t = 0; if (hold.down) t = clamp((hold.x - W / 2) / (W * .32), -1, 1); if (keys.ArrowLeft) t = -1; if (keys.ArrowRight) t = 1;
     L.turn += (t - L.turn) * Math.min(1, dt * 6); L.h += L.turn * 1.25 * dt;
@@ -261,7 +223,7 @@
     setTimeout(() => { if (level !== i || !playing) return; playing = false; if (hum) hum.gain.value = 0; $('rsT').textContent = text; $('rsS').innerHTML = '<span>⭐</span>'.repeat(stars) + '<span style="opacity:.25">⭐</span>'.repeat(3 - stars); $('rsP').textContent = ['', '完成啦，再试试能拿更多星星！', '很棒！', '太厉害了，满分！'][stars]; $('rsNext').textContent = i < 3 ? '下一关 ▶' : '🏅 看奖章'; show('res'); }, 1900);
   }
   function story(i) { level = i; const lv = LV[i]; $('stI').textContent = lv.ico; $('stT').textContent = '第 ' + (i + 1) + ' 关 · ' + lv.name; $('stP').textContent = lv.story; $('stGo').textContent = '▶ 出发'; show('story'); speak(lv.story); }
-  function play() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) { } clearWorld(); prog.k = ''; L = { t: 0, done: false }; show(null); LV[level].setup(); playing = true; if (hum) hum.gain.value = level < 2 ? .05 : 0; }
+  function play() { Island.start(); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) { } clearWorld(); prog.k = ''; L = { t: 0, done: false }; show(null); LV[level].setup(); playing = true; if (hum) hum.gain.value = level < 2 ? .05 : 0; }
   function menu() {
     playing = false; if (hum) hum.gain.value = 0; level = null; $('menuT').textContent = (team === 'US' ? '🔵 蓝队' : '🔴 红队') + ' · 选一关';
     $('lvs').innerHTML = LV.map((l, i) => `<button class="lv" data-i="${i}"><b>${l.ico}</b>${l.name}<i>${'⭐'.repeat(save[team][i])}</i></button>`).join(''); show('menu'); backdrop();
@@ -304,6 +266,7 @@
     $('bTeam').onclick = () => { show('title'); }; $('bStory').onclick = facts;
     $('stGo').onclick = () => { if (level == null) { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) { } menu(); } else play(); }; $('stRead').onclick = () => speak($('stP').textContent);
     $('rsNext').onclick = () => { if (level < 3) story(level + 1); else medal(); }; $('rsAgain').onclick = play; $('rsHome').onclick = menu; $('bHome').onclick = menu;
+    if(!sndOn)$('bSnd').textContent='🔇';
     $('bSnd').onclick = () => { sndOn = !sndOn; sInit(); if (master) master.gain.value = sndOn ? .8 : 0; $('bSnd').textContent = sndOn ? '🔊' : '🔇'; if (!sndOn) try { window.speechSynthesis.cancel(); } catch (_) { } };
     document.addEventListener('visibilitychange', () => { if (ac) { if (document.hidden) ac.suspend().catch(() => { }); else ac.resume().catch(() => { }); } });
     show('title'); requestAnimationFrame(frame);

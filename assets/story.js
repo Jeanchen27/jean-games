@@ -1,6 +1,6 @@
 // A miniature stage shared by the two storybooks. Coordinates are in illustration units.
 const Story = (() => {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = Island.still;
   const ink='#25213c', gold='#ffca5c', cream='#fff0bd', rose='#de524c', jade='#148581';
   const jewels=['#5acafa','#ff6f62','#ffcb45','#54dda5'];
   function illustration(c,kind,t,state={},mini=false){

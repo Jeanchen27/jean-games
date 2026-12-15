@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>互动游戏 · 历史战役与亲子探险合集</title>
+  <title>Jean 的探险岛 · 游戏大厅</title>
   <meta name="description" content="7 款纯前端历史战役模拟与亲子 3D 探险互动作品，打开即玩，支持手机、平板与电脑。" />
   <style>
     :root {
@@ -364,22 +364,29 @@
       .preview:hover img{transform:scale(1.055)}
     }
   </style>
+<link rel="stylesheet" href="assets/hall.css">
+<link rel="icon" href="assets/compass.svg">
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="badge-top">✨ 打开即玩 · 手机 / iPad / 电脑自适应</div>
-      <h1>历史战役与亲子探险 · 互动合集</h1>
-      <p class="subtitle">
-        从克里特岛的迷宫到深海珊瑚礁，选一幅画面，开始探险。
-      </p>
-
-      <div class="toolbar">
-        <button class="filter-btn active" data-filter="all">全部作品 (7)</button>
-        <button class="filter-btn" data-filter="kids">🌊 亲子探险 (4)</button>
-        <button class="filter-btn" data-filter="history">✈️ 历史模拟 (4)</button>
-        <button class="share-all-btn" id="copyHomeBtn">🔗 复制合集总链接</button>
+      <div class="mast"><div class="brand"><img src="assets/compass.svg" alt="" width="48" height="48"><div>Jean 的探险岛<small>JEAN’S ISLAND</small></div></div>
+        <button id="profile"></button></div>
+      <div id="feature">
+        <img id="panorama" alt=""><div class="featureCopy"><b id="eyebrow"></b><h1 id="headline"></h1><p id="intro"></p>
+        <a id="enter"></a></div>
+        <div class="pager"><button id="prev" aria-label="上一个推荐">‹</button><span id="position"></span><button id="next" aria-label="下一个推荐">›</button></div>
       </div>
+      <div id="shelf"></div>
+      <div class="toolbar">
+        <button class="filter-btn active" data-filter="all">全部 7</button>
+        <button class="filter-btn" data-filter="kids">亲子探险 4</button>
+        <button class="filter-btn" data-filter="history">历史模拟 4</button>
+        <button class="filter-btn" data-filter="favorites">我的收藏</button>
+        <button id="museum">3D 模型展厅 ↗</button>
+        <button class="share-all-btn" id="copyHomeBtn">分享大厅</button>
+      </div><p hidden id="empty">还没有收藏。点游戏封面上的星星，就能把它放在这里。</p>
+      <p hidden id="notice" role="status"></p>
     </header>
 
     <section data-section="kids">
@@ -546,7 +553,7 @@
     </section>
 
     <footer>
-      <div>由 Jean 个人 Claude 历史作品整理打包 · 全站资源本地内置，支持手机与桌面浏览器畅玩</div>
+      <div>Jean 的探险岛　·　游戏大厅 2.0　·　进度保存在当前浏览器</div>
       <div>若自动播放受限，请点击游戏中的声音或讲解按钮。</div>
     </footer>
   </div>
@@ -605,28 +612,29 @@
         });
       });
 
-      const filterBtns = document.querySelectorAll(".filter-btn");
-      const childCard=document.querySelector('.cover-kids-sea').closest('article');
-      const anchor=document.createComment("儿童版原位置");
-      childCard.before(anchor);
-      const sections = document.querySelectorAll("section[data-section]");
-      filterBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          filterBtns.forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          const target = btn.getAttribute("data-filter");
-          if(target==="kids")document.querySelector('[data-section="kids"] .grid').append(childCard);
-          else anchor.after(childCard);
-          sections.forEach((sec) => {
-            if (target === "all" || sec.getAttribute("data-section") === target) {
-              sec.classList.remove("hidden");
-            } else {
-              sec.classList.add("hidden");
-            }
-          });
-        });
-      });
     })();
   </script>
-</body>
-</html>
+  <dialog id="journal">
+    <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
+    <h2>我的探险护照</h2>
+    <form id="identity"><select id="avatar" aria-label="头像"><option>鲸</option><option>星</option><option>岛</option><option>月</option></select><input id="nick" maxlength="16" required aria-label="昵称"><button>保存</button></form>
+    <div class="prefs"><label><input type="checkbox" id="silence"> 默认静音</label><label><input type="checkbox" id="still"> 减少装饰动画</label></div><small>新打开的游戏使用这些设置，动态效果也遵循系统偏好。</small>
+    <h3 id="rank"></h3><div id="badges"></div>
+    <h3>游玩记录</h3><div id="historyList"></div>
+    <h3>本机存档</h3><p>备份包含护照、收藏、勋章、迷宫进度、海洋图鉴和关卡星级。仅限当前浏览器，不会自动跨设备同步。</p>
+    <button id="backup">导出备份</button> <button id="restore">导入备份</button><input type="file" id="upload" accept=".json" hidden>
+    <p id="message" role="status"></p>
+  </dialog>
+  <script src="assets/passport.js"></script>
+  <script src="assets/hall.js"></script>
+<dialog id="exhibit">
+  <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+  <h2>海空模型展厅</h2>
+  <select aria-label="选择模型"></select>
+  <canvas aria-label="拖动旋转模型，滚轮缩放"></canvas>
+  <output>正在装入模型…</output>
+  <div class="tools"><button id="spin">自动旋转</button><button id="smaller" aria-label="缩小">−</button><button id="larger" aria-label="放大">＋</button><button id="center">复位</button></div>
+  <small>拖动查看不同角度。模型为游戏美术重建，部分同类机型和舰艇共用造型，大小已统一。</small>
+</dialog>
+<script src="assets/exhibit.js"></script>
+</body></html>

@@ -150,6 +150,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--abyss);font-fami
 }
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
+<script src="../assets/passport.js" data-game="deepblue"></script>
+<link rel="icon" href="../assets/compass.svg">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -208,7 +210,8 @@ save.found=[...new Set(Array.isArray(save.found)?save.found:[])];
 function store(){try{localStorage.setItem('deepblue-sub',JSON.stringify(save))}catch(e){}}
 
 /* ---------- 声音 ---------- */
-let AC=null,mute=false;
+let AC=null,mute=Island.muted;
+if(mute)$('bMute').textContent='开声音';
 function tone(f,d,type,v,f2,delay){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
   o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
   o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -394,7 +397,7 @@ function buildSub(){
  for(const z of [-2.15,2.9])mesh(new THREE.TorusGeometry(1.25,.035,6,40),steel,0,0,z,g);
  g.rotation.order='YXZ';g.userData={prop,drills,lamp};return g;
 }
-const stillWater=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stillWater=Island.still||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tide={value:0};
 // Project two crossing wave fields onto the seabed and the underside of the surface.
 function waterLight(material, surfaceLayer){
@@ -716,7 +719,7 @@ function loadLevel(i){
  sub.pos.set(0,L.startY,0);sub.yaw=0;sub.speed=0;sub.vy=0;camPos.set(0,L.startY+8,-24);
  $('bLaunch').style.visibility=i===4?'visible':'hidden';
 }
-function beginLevel(i){soundscape();region=-1;loadLevel(i);camPos.set(0,L.startY+7,-24);inMenu=false;closeModal();$('hud').style.display='block';paused=false;event('start');drawHUD(true);if(cardQ.length)showCard(cardQ.shift())}
+function beginLevel(i){Island.start();soundscape();region=-1;loadLevel(i);camPos.set(0,L.startY+7,-24);inMenu=false;closeModal();$('hud').style.display='block';paused=false;event('start');drawHUD(true);if(cardQ.length)showCard(cardQ.shift())}
 
 /* ---------- 界面 ---------- */
 function openModal(html,vkey,auto){$('modal').classList.remove('landing');$('box').innerHTML=html;$('modal').classList.add('open');paused=true;$('box').scrollTop=0;hush();curVoice=vkey||null;$('box').classList.toggle('talk',!!vkey);if(auto)say(vkey)}
@@ -759,7 +762,7 @@ const tours=[
 ];
 let region=-1;
 const exploring=()=>region>=0;
-function startTour(i){
+function startTour(i){Island.start(i);
  soundscape();region=i;loadLevel(-1);inMenu=false;
  closeModal();$('hud').style.display='block';paused=false;
  drawHUD(true);drawRadar();

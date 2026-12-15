@@ -52,6 +52,8 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 .hide{display:none!important}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
+<script src="../assets/passport.js" data-game="dude44"></script>
+<link rel="icon" href="../assets/compass.svg">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -65,6 +67,9 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 <button id="bJam" class="hide">电子<br>干扰</button>
 <button id="bMute">声音 开</button>
 <div id="ov" class="ov"></div>
+<script src="../assets/three.min.js"></script>
+<script src="../assets/models.js"></script>
+<script src="../assets/airmap.js" defer></script>
 <script>
 (function(){
 'use strict';
@@ -179,10 +184,10 @@ var PILOT={x:420,y:1400};
 var jx=0,jy=0,keys={},beaconHeld=false;
 
 /* ================= audio ================= */
-var AC=null,master,nbuf,droneGain,windGain,muted=false;
+var AC=null,master,nbuf,droneGain,windGain,muted=Island.muted;
 function initAudio(){
   if(AC)return;
-  try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.85;master.connect(AC.destination);
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.85;master.connect(AC.destination);
     nbuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);var d=nbuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     var n=AC.createBufferSource();n.buffer=nbuf;n.loop=true;var f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;windGain=AC.createGain();windGain.gain.value=0;n.connect(f);f.connect(windGain);windGain.connect(master);n.start();
     var o=AC.createOscillator();o.type='sawtooth';o.frequency.value=150;var o2=AC.createOscillator();o2.type='sawtooth';o2.frequency.value=153;
@@ -475,7 +480,7 @@ function drawEject(){
 }
 
 /* ================= shared helpers ================= */
-function c130(x,y,a,sc,col){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sc,sc);ctx.fillStyle=col;
+function c130(x,y,a,sc,col){if(window.airMap&&airMap(ctx,"cargo",x,y,a+Math.PI,91*sc,0,col))return;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sc,sc);ctx.fillStyle=col;
   ctx.fillRect(-36,-5,72,10);ctx.fillRect(-4,-44,12,88);ctx.fillRect(26,-15,8,30);
   ctx.fillStyle='rgba(0,0,0,.35)';[-32,-18,18,32].forEach(function(e){ctx.fillRect(-10,e-2.5,8,5)});ctx.restore()}
 function wrap(s,mw){var out=[],cur='';for(var i=0;i<s.length;i++){var c=cur+s[i];if(ctx.measureText(c).width>mw){out.push(cur);cur=s[i]}else cur=c}if(cur)out.push(cur);return out}
@@ -564,12 +569,12 @@ function heliDone(){
     '<p>耳机里突然传来护航 A-10 的声音：「我中弹了……左发着火，液压在掉。」</p><p>它飞不回基地了。离得最近的友方领空——科威特。</p></div>'+
     '<div class="row"><button class="go" data-act="a10">接管 A-10</button></div>');
 }
-function drawHeliW(x,y,a,rot,sc,col){ctx.save();ctx.translate(x+8,y+11);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,0,13*sc,5*sc,0,0,6.3);ctx.fill();ctx.restore();
+function drawHeliW(x,y,a,rot,sc,col){if(window.airMap&&airMap(ctx,"rescue",x,y,a,41*sc,rot))return;ctx.save();ctx.translate(x+8,y+11);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,0,13*sc,5*sc,0,0,6.3);ctx.fill();ctx.restore();
   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle=col||'#4a5148';ctx.beginPath();ctx.ellipse(0,0,12*sc,4.6*sc,0,0,6.3);ctx.fill();
   ctx.fillRect(-25*sc,-1.1*sc,15*sc,2.2*sc);ctx.fillRect(-27*sc,-4.5*sc,2.4*sc,9*sc);ctx.fillStyle='rgba(25,35,45,.8)';ctx.beginPath();ctx.ellipse(7*sc,0,3.6*sc,3*sc,0,0,6.3);ctx.fill();
   ctx.fillStyle='rgba(210,215,205,.14)';circ(ctx,0,0,20*sc);ctx.strokeStyle='rgba(25,25,25,.55)';ctx.lineWidth=1.5;
   for(var i=0;i<4;i++){var ra=rot+i*1.57;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ra)*20*sc,Math.sin(ra)*20*sc);ctx.stroke()}ctx.restore()}
-function drawA10W(x,y,a){ctx.save();ctx.translate(x+14,y+18);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-14,-2,28,4);ctx.fillRect(-2,-17,7,34);ctx.restore();
+function drawA10W(x,y,a){if(window.airMap&&airMap(ctx,"twin",x,y,a,36,0))return;ctx.save();ctx.translate(x+14,y+18);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-14,-2,28,4);ctx.fillRect(-2,-17,7,34);ctx.restore();
   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#6e757c';ctx.fillRect(-14,-2,28,4);ctx.fillRect(-2,-17,7,34);ctx.fillStyle='#5d636a';ctx.fillRect(-9,-5.5,6,3.4);ctx.fillRect(-9,2.1,6,3.4);
   ctx.fillRect(-15,-7,3.5,14);ctx.fillStyle='#2a3440';ctx.fillRect(8,-1.2,3,2.4);ctx.restore()}
 function drawHeliWorld(){
@@ -873,7 +878,7 @@ function drawChuteHUD(){
   W2S(CREV.x,CREV.y);txt('▲ 山脊',O.x,O.y,'#d5e3ee',11,'center');
 }
 var VM='menu';
-const stillAir=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stillAir=Island.still||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function drawAtmosphere(){
   const time=stillAir?0:performance.now()*.001;
   ctx.save();
@@ -985,6 +990,7 @@ $('bCrouch').addEventListener('click',function(){P.crouch=!P.crouch;uiCrouch()})
   b.addEventListener('pointerdown',function(e){beaconHeld=true;try{b.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
   ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){b.addEventListener(ev,function(){beaconHeld=false})});
 })();
+if(Island.muted)$('bMute').textContent='声音 关';
 $('bMute').addEventListener('click',function(){muted=!muted;this.textContent='声音 '+(muted?'关':'开');if(master)master.gain.value=muted?0:.85});
 (function(){
   var st=$('stick'),kn=$('knob'),id=null;

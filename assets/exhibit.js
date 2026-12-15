@@ -1,0 +1,79 @@
+(() => {
+  const dialog=document.getElementById('exhibit'),canvas=dialog.querySelector('canvas'),list=dialog.querySelector('select');
+  const groups=[
+    ['中途岛 · 舰艇',[['CV','蓝灰甲板'],['CV','木色甲板',true,-1],['DD','驱逐舰'],['BB','战列舰'],['CA','重巡洋舰'],['CL','轻巡洋舰'],['SS','潜艇']]],
+    ['中途岛 · 飞机',['F4F','A6M','SBD','D3A','TBD','B5N','PBY','E13','F2A','TBF','SB2U','B17'].map(t=>[t,t,['A6M','D3A','B5N','E13'].includes(t)])],
+    ['午夜之锤',[['wing','飞翼'],['jet','双垂尾飞机'],['liner','大型加油机']]],
+    ['敌后 48 小时',[['rescue','救援直升机'],['twin','双发飞机'],['cargo','运输机']]]
+  ];
+  const items=[];
+  for(const [name,rows] of groups){
+    const group=document.createElement('optgroup');group.label=name;
+    rows.forEach(row=>{group.append(new Option(row[1],items.length));items.push(row)});
+    list.append(group)
+  }
+  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
+  let renderer,scene,camera,model,drag,yaw,pitch,zoom,frame,last,init;
+  const spin=dialog.querySelector('#spin'),caption=dialog.querySelector('output');
+  function rotation(v){spin.setAttribute('aria-pressed',v);spin.textContent=v?'暂停旋转':'自动旋转'}
+  function resize(){
+    if(!renderer||!dialog.open)return;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
+  }
+  function render(now){
+    if(!dialog.open)return;
+    const dt=Math.min(.05,(now-last)*.001);last=now;
+    if(spin.getAttribute('aria-pressed')==='true'){yaw+=dt*.26;const rotor=model.getObjectByName('rotor');if(rotor)rotor.rotation.y+=dt*3}
+    const distance=14.5/Math.min(1,camera.aspect)/zoom;
+    camera.position.set(distance*Math.sin(yaw)*Math.cos(pitch),distance*Math.sin(pitch),distance*Math.cos(yaw)*Math.cos(pitch));
+    camera.lookAt(0,0,0);
+    renderer.render(scene,camera);frame=requestAnimationFrame(render)
+  }
+  function reset(){
+    const ship=list.selectedIndex<7;
+    yaw=ship?2.13:2.45;pitch=ship?.38:.49;
+    zoom=camera.aspect>1.3?(ship?1.62:1.34):1.04
+  }
+  function choose(){
+    if(!renderer)return;
+    if(model){scene.remove(model);model.material.dispose();model.children.forEach(h=>h.children.forEach(m=>{m.geometry.dispose();m.material.dispose()}))}
+    const [type,title,jp,side]=items[list.selectedIndex];
+    model=IslandArt.object(type,10,jp,side);
+    const center=model.geometry.boundingBox.getCenter(new THREE.Vector3());model.position.copy(center).negate();
+    scene.add(model);reset();
+    caption.textContent=(list.selectedIndex+1)+' / '+items.length+'　'+title;
+  }
+  function setup(){
+    const T=THREE;
+    renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+    renderer.outputColorSpace=T.LinearSRGBColorSpace;renderer.setPixelRatio(Math.min(1.8,devicePixelRatio));scene=new T.Scene();camera=new T.PerspectiveCamera(43,1,.05,180);
+    const key=new T.DirectionalLight(0xffedd2,2.16),rim=new T.DirectionalLight(0xb6dcff,1.62);
+    key.position.set(4,6,-3);rim.position.set(-4,1,2);
+    scene.add(key,rim,new T.HemisphereLight(0xdfedff,0x9fa9bb,1.1));
+  }
+  function scale(f){zoom=Math.min(2.7,Math.max(.55,zoom*f))}
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e;rotation(false)};
+  canvas.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag.clientX)*.012;pitch=Math.min(1.55,Math.max(-1.4,pitch+(e.clientY-drag.clientY)*.012));drag=e};
+  canvas.onlostpointercapture=()=>drag=null;
+  canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0015))};
+  dialog.querySelector('#larger').onclick=()=>scale(1.2);
+  dialog.querySelector('#smaller').onclick=()=>scale(1/1.2);
+  dialog.querySelector('#center').onclick=reset;
+  spin.onclick=()=>rotation(spin.getAttribute('aria-pressed')!=='true');
+  list.onchange=choose;
+  dialog.onclose=()=>{
+    cancelAnimationFrame(frame);
+    if(location.hash==='#gallery')history.replaceState(null,'',location.pathname+location.search)
+  };
+  addEventListener('resize',resize);
+  document.getElementById('museum').onclick=async()=>{
+    dialog.showModal();
+    try{
+      init??=load('three.min').then(()=>load('models')).then(setup);
+      await init;if(!dialog.open)return;
+      cancelAnimationFrame(frame);resize();choose();rotation(!Island.load().still&&!matchMedia('(prefers-reduced-motion: reduce)').matches);last=performance.now();frame=requestAnimationFrame(render)
+    }catch{caption.textContent='暂时无法显示 3D 模型，请检查 WebGL 或刷新重试。'}
+  }
+  if(location.hash==='#gallery')document.getElementById('museum').click();
+})();

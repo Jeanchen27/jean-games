@@ -10,3 +10,4 @@ body.coasting>:not(canvas,dialog,script),body.coasting>canvas:not(#c3d,#c){visib
 #coast button:last-child{background:#ffffff24}
 @media(max-width:580px){#coast span{display:none}}
 @media(prefers-reduced-motion:no-preference){#coast[open]{animation:coastAppear .6s ease-out}@keyframes coastAppear{from{background:#0a1f3a}}}
+.island-still .gull *,.island-still #coast{animation:none}

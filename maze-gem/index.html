@@ -100,7 +100,10 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
 <link rel="stylesheet" href="../assets/story.css">
-<script src="../assets/story.js"></script>
+
+<script src="../assets/passport.js" data-game="maze-gem"></script>
+<script src="../assets/story.js?v=island2"></script>
+<link rel="icon" href="../assets/compass.svg">
 </head>
 <body>
 <div class="app">
@@ -155,7 +158,7 @@ var INFO={
   final:{icon:"🏛️",name:"神殿",c:"--clay"}
 };
 var S=null,timers=[],modalOpen=false,hintUntil=0,hintCells=[];
-var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+var reduce=Island.still||window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- 迷宫 ---------- */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -371,7 +374,7 @@ function hint(){
 /* ---------- 声音 ---------- */
 var ac=null;
 function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}}
-function tone(f,dur,type){
+function tone(f,dur,type){if(Island.muted)return;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
     var o=ac.createOscillator(),g=ac.createGain();o.type=type||"triangle";o.frequency.value=f;
     g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+.02);
@@ -524,6 +527,7 @@ function finale(s){
     el("p",null,"牛头人弥诺陶洛斯守在神殿门口。他没有生气，只问了你一个问题：世界上最珍贵的宝石是什么？"),opts,note,leaveBtn()]);
 }
 function win(){
+  Island.win();
   chime();const gem=Story.stage("heart","四道光汇成心形宝石");
   var again=el("button","btn main","再闯一座迷宫");again.onclick=intro;
   say("你找到了心之宝石！");

@@ -1,6 +1,6 @@
 // Shared Pacific sky and sea. A periodic noise field keeps the waves anchored to world space.
 const Pacific = (() => {
-  const T=THREE, still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T=THREE, still=Island.still;
   const data=new Uint8Array(256*256*4);
   let seed=1942;
   for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=seed>>>24}

@@ -1,0 +1,73 @@
+[hidden]{display:none!important}
+body{background:radial-gradient(ellipse at 85% 0,#123b50,transparent 44%),#071521}
+.wrap{max-width:1190px;padding-top:22px}
+header{text-align:left}
+button,a{touch-action:manipulation}
+.mast,.brand,.pager,#shelf,#identity{display:flex;align-items:center;gap:12px}
+.mast{justify-content:space-between;margin-bottom:22px}
+.brand{font-size:21px;font-weight:800;line-height:1.15}
+.brand small{display:block;color:#76e2cf;letter-spacing:3px;font-size:10px;margin-top:6px}
+#profile,#journal button,#journal select,#journal input,.pager button,.favorite{
+ color:#effaff;background:#102b40;border:1px solid #7cb3c750;border-radius:30px;cursor:pointer;font:600 14px system-ui;padding:11px 16px}
+#profile{max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#feature{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;min-height:340px;border-radius:25px;border:1px solid #acd4db44;background:#143047}
+#panorama,#feature:after{position:absolute;right:0;inset-block:0;height:100%;width:78%;object-fit:cover;z-index:-2}
+#feature:after{content:"";width:100%;z-index:-1;background:linear-gradient(90deg,#0a2032 24%,#0a2032e6 35%,#081b2a00 80%),linear-gradient(0deg,#07152160,transparent)}
+.featureCopy{padding:42px;width:54%}
+#eyebrow,.stat,#notice{color:#73e4da;font-size:14px}
+#headline{font-size:clamp(30px,3.25vw,45px);color:#fff;background:none;-webkit-text-fill-color:currentColor;letter-spacing:0;line-height:1.2;margin:12px 0}
+#intro{color:#d8ebf6;line-height:1.7;max-width:390px;margin:0 0 24px}
+#enter{display:inline-block;padding:13px 23px;background:#ffcf77;color:#112333;font-weight:800;border-radius:13px;text-decoration:none}
+.pager{position:absolute;right:22px;bottom:22px;background:#071521ca;border-radius:30px;font-size:13px}
+.pager button,.favorite{padding:0;width:42px;height:42px;font-size:24px;background:#071521ca}
+#shelf{flex-wrap:wrap}
+#shelf:not(:empty){margin:19px 0}
+#shelf a{font-size:14px;color:#a6ebe3;text-decoration:none;border-bottom:1px solid #43868b;padding:6px 0}
+.toolbar{justify-content:start;margin-top:22px}
+.share-all-btn{margin-left:auto}
+.favorite{position:absolute;top:12px;right:12px;z-index:2;color:#ffdc85}
+.stat{margin:0 0 8px}
+.stat:empty{display:none}
+.card{background:#102436;border-radius:21px}
+#journal{background:#0c2336;color:#effaff;max-height:88dvh;width:min(92%,510px);border:1px solid #376378;padding:24px;border-radius:22px;overscroll-behavior:contain}
+#journal::backdrop{background:#020e19bd;backdrop-filter:blur(7px)}
+#journal h2{margin:4px 0 20px}
+#journal h3{font-size:16px;color:#7fe2dc;margin:24px 0 12px}
+#journal .close{float:right;padding:4px 12px;font-size:22px}
+#identity input{width:0;min-width:0;flex:1;cursor:text}
+#journal button:hover,.pager button:hover,#profile:hover{background:#185573}
+#journal small{display:block;font-size:13px;color:#bdd2de;line-height:1.5;margin-top:4px}
+#badges{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#badges>div{padding:12px;background:#183447;border-radius:12px;font-size:15px}
+.earned{color:#ffda82;box-shadow:inset 0 0 0 1px #ffcc6b}
+.locked,#journal p{color:#bfd3e3;font-size:14px}
+@media(prefers-reduced-motion:no-preference){
+ #panorama{animation:drift 18s ease-in-out infinite alternate;transform-origin:66% 50%}
+ @keyframes drift{to{transform:scale(1.075)}}
+ .brand img{transition:transform .65s}.brand:hover img{transform:rotate(60deg)}
+}
+@media(max-width:720px){
+ .wrap{padding:15px 14px 50px}.brand{font-size:16px;gap:5px}.brand img{width:37px}.brand small{font-size:8px}
+ #profile{font-size:12px;padding:10px}
+ #feature{align-items:end;min-height:395px}
+ #panorama{width:100%;height:58%}
+ #feature:after{background:linear-gradient(0deg,#0a2032 39%,transparent 77%)}
+ .featureCopy{padding:20px;width:100%}
+ #headline{font-size:26px}#intro{font-size:14px;line-height:1.5;margin-bottom:17px}
+ .pager{right:12px;bottom:21px;gap:7px}.toolbar{gap:6px}
+ .filter-btn,.share-all-btn{font-size:13px;padding:9px 11px}.share-all-btn{margin-left:0}
+ #journal{padding:16px}#identity{gap:5px}
+}
+#museum,#exhibit button,#exhibit select{border:1px solid #61d8dc55;color:#95f1e9;background:#123047;border-radius:26px;padding:10px 14px;font:600 14px system-ui;cursor:pointer}
+#exhibit{width:min(900px,96%);max-height:94dvh;overflow:auto;padding:20px;border:1px solid #40657e;border-radius:24px;background:#0e2233;color:white}
+#exhibit::backdrop{background:#03111edb}
+#exhibit .close{float:right}
+#exhibit h2{margin:0 0 12px}
+#exhibit canvas{display:block;border-radius:18px;width:100%;height:clamp(230px,50dvh,510px);background:radial-gradient(ellipse at center,#587996,#193347 76%);touch-action:none;cursor:grab;margin:14px 0}
+#exhibit output{display:block;color:#ffcd82;letter-spacing:1px}
+#exhibit .tools{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+#exhibit small{line-height:1.7;color:#b7ccd9}
+#journal .prefs{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0 5px;font-size:14px}
+#journal .prefs input{accent-color:#3bbdaf;width:17px;height:17px;vertical-align:middle}
+.island-still #panorama{animation:none}
+.island-still .preview img,.island-still .card,.island-still .brand img{transition:none;transform:none}

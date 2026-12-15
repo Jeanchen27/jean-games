@@ -89,7 +89,10 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
 <link rel="stylesheet" href="../assets/story.css">
-<script src="../assets/story.js"></script>
+
+<script src="../assets/passport.js" data-game="maze-3d"></script>
+<script src="../assets/story.js?v=island2"></script>
+<link rel="icon" href="../assets/compass.svg">
 </head>
 <body class="cave">
 <div class="app">
@@ -148,7 +151,7 @@ var INFO={
   final:{icon:"📖",name:"洞穴最深处",col:"#ffffff"}
 };
 var S=null,timers=[],modalOpen=false,hintUntil=0,hintCells=[],queued=null,anim=null;
-var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+var reduce=Island.still||window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- 迷宫 ---------- */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -510,7 +513,7 @@ function hint(){
 /* ---------- 声音 ---------- */
 var ac=null;
 function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}}
-function tone(f,dur,type){
+function tone(f,dur,type){if(Island.muted)return;
   try{unlock();var o=ac.createOscillator(),g=ac.createGain();o.type=type||"triangle";o.frequency.value=f;
     g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.22,ac.currentTime+.02);
     g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(dur||.3));
@@ -620,6 +623,7 @@ function finale(s){
     el("p",null,"金币和宝石堆到了洞顶。讲故事的姑娘山鲁佐德坐在中间，她说：这里的宝贝你只能带走一样。哪一样最珍贵？"),opts,note,leaveBtn()]);
 }
 function win(){
+  Island.win();
   chime();var b=el("button","btn main","再闯一座藏宝洞");b.onclick=intro;
   say("你带走了《一千零一夜》！");
   show([Story.stage("binding","四页故事合成一千零一夜"),el("h2",null,"一千零一夜"),
@@ -628,7 +632,7 @@ function win(){
 }
 function intro(){
   const home=el("a","homeLink","返回游戏合集");home.href="../index.html";
-  var lvl=el("div","opts");
+  var lvl=el("div","opts lvl");
   try{
     const saved=JSON.parse(localStorage.getItem("cave-v1"));
     if(saved&&[6,8,10].includes(saved.n)&&saved.cells.length===saved.n**2&&saved.st.length===5){
