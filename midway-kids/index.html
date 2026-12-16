@@ -9,7 +9,7 @@
 --font:"Yuanti SC","YouYuan","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font:18px/1.5 var(--font);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font-family:var(--font);cursor:pointer;appearance:none;border:0}
 .round{width:60px;height:60px;border-radius:50%;background:var(--paper);box-shadow:0 4px 0 rgba(23,50,77,.25);font-size:28px;line-height:60px;padding:0;text-align:center}
 .round:active,.big:active,.lv:active,.team:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(23,50,77,.25)}
@@ -56,11 +56,21 @@ button{font-family:var(--font);cursor:pointer;appearance:none;border:0}
   @keyframes bobGull{from{transform:translateY(4px) rotate(-5deg)}to{transform:translateY(-5px) rotate(5deg)}}
 }
 @media(max-height:530px){.gull{display:none}}
+.friends{display:block;margin:-22px -20px 9px;width:calc(100% + 40px)}
+#stI{display:none}
+#guide{font-weight:750;color:#116789;font-size:15px}
+@media(max-height:475px){.friends{max-height:90px;object-fit:cover}}
+html:not(.island-still) #res .stars span{display:inline-block;animation:earn .64s both cubic-bezier(.2,1.65,.55,1)}
+#res .stars span:nth-child(2){animation-delay:.18s!important}
+#res .stars span:nth-child(3){animation-delay:.36s!important}
+@keyframes earn{from{transform:translateY(-29px) rotate(-60deg) scale(.1);opacity:0}to{transform:none}}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
-<link rel="stylesheet" href="../assets/pacific.css?v=island2">
+<link rel="stylesheet" href="../assets/pacific.css?v=phase4">
 <link rel="icon" href="data:,">
 <script src="../assets/passport.js" data-game="midway-kids"></script>
+<link rel="stylesheet" href="../assets/chapters.css">
+<script src="../assets/chapters.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -111,7 +121,7 @@ button{font-family:var(--font);cursor:pointer;appearance:none;border:0}
 </div></div>
 
 <div class="ov" id="story"><div class="card">
-  <div class="ico" id="stI"></div><h2 id="stT"></h2><p id="stP"></p>
+  <div class="ico" id="stI"></div><div id="guide">小满和海鸥阿白</div><h2 id="stT"></h2><p id="stP"></p>
   <button class="big alt" id="stRead">🔈 读给我听</button><button class="big" id="stGo">▶ 出发</button>
 </div></div>
 
@@ -121,8 +131,9 @@ button{font-family:var(--font);cursor:pointer;appearance:none;border:0}
 </div></div>
 <script src="../assets/fallback.js"></script>
 <script src="../assets/three.min.js"></script>
-<script src="../assets/models.js"></script>
-<script src="../assets/pacific.js?v=island2"></script>
-<script src="kids.js?v=island2"></script>
+<script src="../assets/models.js?v=phase4"></script>
+<script src="../assets/pacific.js?v=phase4"></script>
+<script src="friends.js"></script>
+<script src="kids.js?v=phase4"></script>
 </body>
 </html>

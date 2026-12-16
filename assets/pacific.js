@@ -36,6 +36,9 @@ const Pacific = (() => {
           c+=sunCol*light*(.28*pow(s,13.)+.72*pow(s,340.)+1.4*smoothstep(.99936,.99955,s));
           vec2 p=n.xz/(h+.045)*1.1+vec2(time*.021,3.);
           float f=vapor(p),edge=vapor(p+sunDir.xz*.13);
+          float silk=noiseAt(p*vec2(1.3,5.)+vec2(time*.012,6.));
+          c+=sunCol*.085*smoothstep(.51,.94,silk)*light*smoothstep(.02,.25,h);
+          f+=.072*(silk-.5);
           vec3 shade=mix(zen,hor,.48)+.07*light;
           vec3 cloud=mix(shade,mix(hor,sunCol,.65)+.11,clamp(.46+3.*(f-edge)+.34*s,.0,1.));
           c=mix(c,cloud,smoothstep(.49,.69,f)*smoothstep(.015,.145,h)*.94);
@@ -68,7 +71,9 @@ const Pacific = (() => {
         float s=max(dot(reflect(-v,n),sunDir),0.);
         float sun=smoothstep(-.07,.08,sunDir.y);
         float shadow=noiseAt(p*.007+vec2(.025*t,11.));
-        vec3 c=deep*(.73+.48*shadow+.14*m);
+        shadow=mix(shadow,noiseAt(p*.0014+vec2(t*.014,17.)),.38);
+        float cloudShade=smoothstep(.16,.88,shadow);
+        vec3 c=deep*(.7+.58*cloudShade+.14*m);
         c+=vec3(.008,.12,.104)*smoothstep(-1.,1.7,m)*(deep.g+.16)*1.4;
         c=mix(c,hor,.05+.74*fr);
         float crest=m+a.y*.95+b.x*.63;
@@ -157,6 +162,20 @@ function coastViewer(renderer,kids){
       scene.add(bird);birds.push(bird)
     }
     scene.userData.isle=isle;
+    if(kids){
+      scene.add(new T.HemisphereLight(0xfffaea,0x5585b0,1.16));
+      scene.userData.swim=Friends.pod(scene)
+    }
+    if(!kids){
+      const fleet=new T.Group(),sun=new T.DirectionalLight(0xffdeaf,1.48);
+      sun.position.set(-14,17,-10);
+      fleet.add(sun,new T.HemisphereLight(0xc6dbff,0x586875,1.12));
+      for(const [type,size,x,z] of [['CV',34,22,-49],['DD',17,47,-96],['CL',20,64,-113]]){
+        const hull=IslandArt.object(type,size);
+        hull.position.set(x,0,z);hull.rotation.y=-1.04;fleet.add(hull)
+      }
+      scene.userData.fleet=fleet;scene.add(fleet)
+    }
   }
   button.onclick=()=>{
     if(!scene)build();
@@ -172,6 +191,13 @@ function coastViewer(renderer,kids){
     camera.position.set(5*Math.sin(t*.055),5+.34*Math.sin(t*.51),6);
     camera.lookAt(aspect<.8?12:0,8,-100);
     scene.userData.isle.position.set(aspect<.8?-45:-104,0,-149);
+    scene.userData.swim?.(t);
+    const fleet=scene.userData.fleet;
+    if(fleet){
+      fleet.visible=title&&!panel.open;
+      fleet.position.set((aspect-1.6)*14+Math.sin(t*.12)*2,.065*Math.sin(t*1.27),0);
+      if(fleet.visible){camera.position.y+=4+Math.sin(.18*t)*1.3;camera.lookAt(0,10,-100)}
+    }
     birds.forEach((bird,i)=>{
       const a=.125*t+i*.13;
       bird.position.set(Math.sin(a)*36-9,13+i%3*2.4+Math.sin(a*3),-48-Math.cos(a)*15-i*3);

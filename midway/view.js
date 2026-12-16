@@ -37,6 +37,7 @@
     disc(r, x, y, z, col, n) { n = n || 14; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; this.tri([x, y, z], [x + Math.cos(b) * r, y, z + Math.sin(b) * r], [x + Math.cos(a) * r, y, z + Math.sin(a) * r], col); } }
     build() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.computeVertexNormals(); return g; }
   }
+  const skin=IslandArt.material();
   const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const WAKE = new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,side:THREE.DoubleSide,
@@ -247,14 +248,14 @@
     if (s.isBase) { v.mesh = midwayModel(); v.h = 6; }
     else {
       const L = s.len / 100 * SCL; v.L = L; v.h = L * .22 + 2;
-      v.mesh = new THREE.Group(); v.hull = new THREE.Mesh(shipGeo(s), MAT); v.mesh.add(v.hull);
+      v.mesh = new THREE.Group(); v.hull = new THREE.Mesh(shipGeo(s), skin); v.mesh.add(v.hull);
       v.wake = new THREE.Mesh(wakeGeo(L), WAKE.clone()); v.wake.position.y = .12; v.mesh.add(v.wake);
     }
     scene.add(v.mesh); return v;
   }
   function flightView(f) {
     const v = { lb: mkLabel(f), txt: '', mesh: new THREE.Group(), pl: [], h: 2.5 }, geo = planeGeo(f.type, f.side), big = ['B17', 'PBY'].includes(f.type) ? 2 : 1;
-    for (let i = 0; i < f.n0; i++) { const m = new THREE.Mesh(geo, MAT), r = Math.ceil(i / 2), sx = i % 2 ? 1 : -1; m.userData.o = [sx * r * 3.1 * big, (i % 3) * .25, r * 2.6 * big]; m.position.set(...m.userData.o); v.mesh.add(m); v.pl.push(m); }
+    for (let i = 0; i < f.n0; i++) { const m = new THREE.Mesh(geo, skin), r = Math.ceil(i / 2), sx = i % 2 ? 1 : -1; m.userData.o = [sx * r * 3.1 * big, (i % 3) * .25, r * 2.6 * big]; m.position.set(...m.userData.o); v.mesh.add(m); v.pl.push(m); }
     v.mesh.rotation.order = 'YXZ'; scene.add(v.mesh); return v;
   }
   function dropView(u, v) { if(v.wake){v.wake.material.dispose();v.wake.geometry.dispose()} scene.remove(v.mesh); v.lb.remove(); views.delete(u); }
@@ -269,7 +270,8 @@
       else {
         let y = s.sub && s.sub.sm ? -v.L * .09 : 0, roll = 0;
         if (s.dead) { v.sink += dtR * .09; y -= v.sink * v.L * .22; roll = v.sink * .6; if (Math.random() < .3) emit(s.x + rnd(-2, 2), 1, s.z + rnd(-2, 2), rnd(-.5, .5), rnd(2, 4), rnd(-.5, .5), rnd(2, 4), 3, 2, 0x555555, .5); }
-        v.mesh.position.set(s.x, y, s.z); v.mesh.rotation.set(0, -s.hdg, roll);
+        v.mesh.position.set(s.x, y, s.z); const swell=Pacific.still||s.dead||s.sub?0:Math.sin(now*.00085+s.x*.012+s.z*.025);
+        v.mesh.rotation.set(swell*.005,-s.hdg,roll+swell*.012);
         v.wake.visible = s.spd > 3 && !(s.sub && s.sub.sm); v.wake.material.uniforms.opacity.value=Math.min(.64,s.spd/41);
         v.wake.material.uniforms.time.value=Pacific.still?0:now*.001;
         if (s.fire > .3 && !s.dead && Math.random() < Math.min(.9, .12 + s.fire * .07)) {
@@ -317,8 +319,9 @@
     if (f) { if ((f.isFlight && f.dead) || !shown(f)) cam.follow = null; else { cam.x = f.x; cam.z = f.z; cam.y = f.isFlight ? f.alt : 0; } }
     else cam.y += (0 - cam.y) * .1;
     const intro=Pacific.still?0:Math.max(0,1-(performance.now()-dollyStart)/1800)**3;
+    const yaw=cam.yaw+intro*.37;
     const cp = Math.cos(cam.pitch+intro*.12)*(1+intro*.54);
-    camera.position.set(cam.x + Math.sin(cam.yaw) * cp * cam.dist, cam.y + Math.sin(cam.pitch+intro*.12) * cam.dist*(1+intro*.54), cam.z + Math.cos(cam.yaw) * cp * cam.dist);
+    camera.position.set(cam.x + Math.sin(yaw) * cp * cam.dist, cam.y + Math.sin(cam.pitch+intro*.12) * cam.dist*(1+intro*.54), cam.z + Math.cos(yaw) * cp * cam.dist);
     camera.lookAt(cam.x, cam.y, cam.z);
     camera.near = clamp(cam.dist * .04, .5, 60); camera.far = Math.max(30000, cam.dist * 14); camera.updateProjectionMatrix();
     sky.position.copy(camera.position); sky.scale.setScalar(camera.far * .9);
@@ -574,12 +577,31 @@
     setTimeout(() => d.remove(), m.lvl >= 3 ? 11000 : 7000);
   };
   function jump(m) { if (m.x == null) return; if (mapOpen) { mp.x = m.x; mp.z = m.z; } else { cam.follow = null; cam.x = m.x; cam.z = m.z; cam.dist = Math.min(cam.dist, 260); } }
+  function chronicle(host){
+    host.querySelector('.chronicle')?.remove();
+    const events=S.msgs.filter(m=>m.side==null||m.side===P);
+    const frame=document.createElement('div');frame.className='chronicle';
+    const label=document.createElement('strong'),line=document.createElement('p');
+    const slider=document.createElement('input');slider.type='range';slider.setAttribute('aria-label','本局时间轴');
+    slider.min=0;slider.max=events.length+1;slider.value=slider.max;
+    const draw=()=>{
+      const i=Number(slider.value),event=events[i-1];
+      label.textContent='本局回顾　'+fmtT(event?event.t:i?S.T:openingTime);
+      line.textContent=event?event.text:i?(S.over?'本局结束。拖动时间轴回看这次航程。':'记录到此刻。拖动时间轴回看较早的消息。'):'船队启航。';
+    };
+    slider.oninput=draw;draw();frame.append(label,slider,line);
+    host.querySelector('h2')?.after(frame);
+    if(!frame.isConnected)host.prepend(frame);
+  }
+  let openingTime=0;
   function showLog() {
+    chronicle($('log').querySelector('.card'));
     const l = $('loglist'); l.innerHTML = '';
     S.msgs.filter(m => m.side == null || m.side === P).slice(-80).reverse().forEach(m => { const d = document.createElement('div'); d.innerHTML = '<time>' + fmtT(m.t) + '</time>' + m.text; d.onclick = () => { $('log').style.display = 'none'; jump(m); }; l.appendChild(d); });
     $('log').style.display = 'flex';
   }
   function showEnd() {
+    if(SND.on)Chapters.theme(SND.ctx,SND.master,'ocean',true);
     $('brief').hidden=true;
     const r = S.result, me = P === 'US' ? r.us : r.jp, foe = P === 'US' ? r.jp : r.us, names = t => t.ships.length ? t.ships.map(s => s.name).join('、') : '无';
     const meN = P === 'US' ? '美方' : '日方', foeN = P === 'US' ? '日方' : '美方', pur = S.scn === 'pursuit';
@@ -592,6 +614,7 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
 <tr><td>中途岛机场</td><td colspan="2">${Math.round(S.base.hp)}%${S.base.hp < 35 ? '（瘫痪）' : ''}</td><td>受创但仍可使用</td></tr></table>
 <div class="note">${pur ? '史实中，第 16 特混舰队 5 日下午追击“燃烧的航母”扑空，58 架 SBD 只找到谷风且无一命中；6 日三波共 81 架次 SBD 击沉三隈、重创最上。同日 13:36 伊-168 穿过五艘驱逐舰的警戒圈，四枚鱼雷击沉哈曼、击中约克城。</div><div class="note" style="display:none">' : ''}史实中，美军俯冲轰炸机在 10:22–10:26 的五分钟内击中赤城、加贺、苍龙——三舰机库里都停满了正在换装、加满油的飞机。飞龙随后两次反击重创约克城，自己在 17:03 被击中。</div>
 <div class="acts"><button class="btn pri" id="again">再战一局</button><button class="btn" id="endLog">查看战报</button></div>`;
+    chronicle($('endCard'));
     $('end').style.display = 'flex'; $('again').onclick = () => { $('end').style.display = 'none'; $('start').style.display = 'flex'; started = false; };
     $('endLog').onclick = showLog;
   }
@@ -599,10 +622,10 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
   /* ---------- 开始 / 主循环 ---------- */
   function start(side) { Island.start();
     dollyStart=performance.now();
-    sndInit();
+    sndInit();if(SND.on)Chapters.theme(SND.ctx,SND.master,'ocean');
     for (const [u, v] of views) dropView(u, v);
     $('toasts').innerHTML = ''; fallers = []; pLife.fill(0);
-    P = side; newGame(side, SCN); sel = null; mode = null; setMode(null); mapOpen = true; toggleMap(false);
+    P = side; newGame(side, SCN); openingTime=S.T;sel = null; mode = null; setMode(null); mapOpen = true; toggleMap(false);
     const flag = S.flag ? S.flag[P] : S.ships.find(s => s.side === P && s.isCV); cam.dist = 105; cam.yaw = P === 'US' ? 2.4 : -.9; cam.pitch = .33; select(flag);
     mp.x = -300; mp.z = -2800; mp.s = Math.min(W, H) / 9500; if (SCN === 'pursuit') { mp.x = -800; mp.z = -1500; }
     setSpeed(1); cine.active = false; cine.override = false; $('start').style.display = 'none'; started = true;

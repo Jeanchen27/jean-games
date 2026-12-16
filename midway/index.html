@@ -72,11 +72,19 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
 #tip{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--warn);color:var(--warn);padding:8px 12px;border-radius:3px;font-size:13px;display:none;z-index:30;pointer-events:none;max-width:88vw;text-align:center}
 #cine{position:fixed;right:8px;top:62px;font:600 10px var(--sans);letter-spacing:2px;color:var(--warn);border:1px solid var(--warn);padding:3px 6px;border-radius:2px;display:none;background:rgba(7,17,28,.7)}
 #nav{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}
+.chronicle{margin:10px 0;padding:13px;border-left:3px solid #efb774;background:#102942;color:#f8d59b}
+.chronicle p{margin:0;color:#daefff;font-size:13px}
+.chronicle input{display:block;width:100%;accent-color:#f6be73;margin:10px 0;cursor:ew-resize}
+#loglist{max-height:37vh}
+#start .how{margin-top:10px}
+#start summary{cursor:pointer;font-size:13px;color:#adcfe4}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
-<link rel="stylesheet" href="../assets/pacific.css?v=island2">
+<link rel="stylesheet" href="../assets/pacific.css?v=phase4">
 <link rel="icon" href="data:,">
 <script src="../assets/passport.js" data-game="midway"></script>
+<link rel="stylesheet" href="../assets/chapters.css">
+<script src="../assets/chapters.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -111,23 +119,23 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
   <button id="coastBtn">看海 · 太平洋一日</button>
   <div class="seg" id="scn" style="display:inline-flex;margin-bottom:10px"><button data-scn="midway" class="on">6 月 4 日 · 航母决战</button><button data-scn="pursuit">6 月 5–6 日 · 追击战</button></div>
   <p id="scnP"></p>
-  <p>编制、舰名、航空队数量、开战位置与时间线均按史实设定；之后的每一个决定由你来做。</p>
+  <p>改编自 1942 年的中途岛海战。本局会随选择产生不同的结果，战报里可以回看时间轴。</p>
   <div class="sides">
     <button class="side US" data-side="US"><b>美国海军</b><span></span><small>第 16 / 17 特混舰队 + 中途岛基地 + 潜艇鹦鹉螺号。你有雷达和破译的情报，但鱼雷机老旧、协同很差。</small></button>
     <button class="side JP" data-side="JP"><b>日本帝国海军</b><span></span><small>第一机动部队 + 潜艇伊-168。飞行员精锐，但没有雷达，索敌薄弱，第一波正飞往中途岛。</small></button>
   </div>
-  <ul class="how">
+  <details><summary>展开操作说明</summary><ul class="how">
     <li><b>选中</b>：点击舰艇或机群标签；<b>镜头</b>：单指拖动旋转，双指缩放/平移（鼠标：左键旋转、滚轮缩放、右键平移）。</li>
     <li><b>航母</b>：选中后可下令「攻击」「侦察」、调整空中巡逻（CAP）数量、设定编队航向。目标在「海图」上点选。</li>
     <li><b>潜艇</b>可下潜/上浮并指定鱼雷攻击目标；<b>驱逐舰</b>自动防空、反潜，也可单舰脱队行动。</li>
     <li>敌舰只有被侦察机、雷达或了望哨发现后才会显示。交战时自动慢放，可用「镜头」按钮关闭；「音效」按钮可静音。</li>
-  </ul>
+  </ul></details>
 </div></div>
 <script src="../assets/fallback.js"></script>
 <script src="../assets/three.min.js"></script>
-<script src="../assets/models.js"></script>
-<script src="../assets/pacific.js?v=island2"></script>
+<script src="../assets/models.js?v=phase4"></script>
+<script src="../assets/pacific.js?v=phase4"></script>
 <script src="sim.js"></script>
-<script src="view.js?v=island2"></script>
+<script src="view.js?v=phase4"></script>
 </body>
 </html>

@@ -73,7 +73,7 @@
     renderer = createGameRenderer({ canvas: $('c'), antialias: true });
     if(!renderer)return; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.useLegacyLights = true;
 
-    MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    MAT = IslandArt.material(true);
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fd3ff); scene.fog = new THREE.Fog(0xc9ecff, 250, 1100);
     camera = new THREE.PerspectiveCamera(55, 1, 1, 3000);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x6fb7e6, .78)); const sun = new THREE.DirectionalLight(0xfff3d0, .5); sun.position.set(.5, 1, .3); scene.add(sun);
@@ -98,7 +98,14 @@
   /* ---------- 界面小工具 ---------- */
   function pop(t, ms) { const e = $('pop'); e.textContent = t; e.classList.add('on'); clearTimeout(pop.h); pop.h = setTimeout(() => e.classList.remove('on'), ms || 900); }
   function prog(icons, hint) { const k = icons + '|' + hint; if (k === prog.k) return; prog.k = k; $('prog').innerHTML = icons + (hint ? '<small>' + hint + '</small>' : ''); }
-  function show(id) { for (const k of ['title', 'menu', 'story', 'res']) $(k).style.display = k === id ? 'flex' : 'none'; $('hud').style.display = id ? 'none' : 'flex'; if (id) { $('arrow').style.display = 'none'; $('act').style.display = 'none'; $('hand').style.display = 'none'; } }
+  const portrait=Friends.portrait();
+  let showing=null;
+  function show(id) {
+    showing=id;
+    if(id==='story'||id==='res'){
+      $(id).querySelector('.card').prepend(portrait.canvas);portrait.draw(0)
+    }
+     for (const k of ['title', 'menu', 'story', 'res']) $(k).style.display = k === id ? 'flex' : 'none'; $('hud').style.display = id ? 'none' : 'flex'; if (id) { $('arrow').style.display = 'none'; $('act').style.display = 'none'; $('hand').style.display = 'none'; } }
   function sinkTick(m, dt) { const u = m.userData; if (!u.sink) return; u.sink += dt * .22; m.position.y = -u.sink * 9; m.rotation.z = u.sink * .5; if (Math.random() < .5) emit(m.position.x + rnd(-6, 6), 1, m.position.z + rnd(-6, 6), rnd(-1, 1), rnd(3, 7), rnd(-1, 1), 1.2, 4, 5, 0xffffff); if (u.sink > 1.3) { m.visible = false; } }
   const reducedMotion=Island.still;
   function steer(dt) {
@@ -185,7 +192,7 @@
           if (e.away) { if (Math.random() < .6) emit(p.x, p.y, p.z, 0, 1, 0, .9, 4, 5, 0xdfe6ee); if (Math.hypot(p.x, p.z) > 330) { world.remove(e.m); L.en.splice(i, 1); } }
           else if (Math.hypot(p.x, p.z) < 14) { e.away = true; L.gone++; fx.boom(0, 8, rnd(-10, 10)); sfx.boom(); sfx.oops(); L.shake = .5; if (L.hearts > 1) L.hearts--; pop('哎呀！', 500); }
         }
-        L.shake = Math.max(0, L.shake - dt); camera.position.set(rnd(-1, 1) * L.shake * 8, 150, 120 + rnd(-1, 1) * L.shake * 8); camera.lookAt(0, 0, -12);
+        L.shake = reducedMotion?0:Math.max(0, L.shake - dt); camera.position.set(rnd(-1, 1) * L.shake * 8, 150, 120 + rnd(-1, 1) * L.shake * 8); camera.lookAt(0, 0, -12);
         prog('❤️'.repeat(L.hearts) + '🤍'.repeat(L.max - L.hearts), L.t < 6 ? this.how : '✈️ 还有 ' + (L.total - L.gone) + ' 架');
         if (L.gone >= L.total && !L.done) finish(L.hearts >= L.max ? 3 : L.hearts >= L.max / 2 ? 2 : 1, '航母安全了！');
       }
@@ -223,17 +230,17 @@
     setTimeout(() => { if (level !== i || !playing) return; playing = false; if (hum) hum.gain.value = 0; $('rsT').textContent = text; $('rsS').innerHTML = '<span>⭐</span>'.repeat(stars) + '<span style="opacity:.25">⭐</span>'.repeat(3 - stars); $('rsP').textContent = ['', '完成啦，再试试能拿更多星星！', '很棒！', '太厉害了，满分！'][stars]; $('rsNext').textContent = i < 3 ? '下一关 ▶' : '🏅 看奖章'; show('res'); }, 1900);
   }
   function story(i) { level = i; const lv = LV[i]; $('stI').textContent = lv.ico; $('stT').textContent = '第 ' + (i + 1) + ' 关 · ' + lv.name; $('stP').textContent = lv.story; $('stGo').textContent = '▶ 出发'; show('story'); speak(lv.story); }
-  function play() { Island.start(); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) { } clearWorld(); prog.k = ''; L = { t: 0, done: false }; show(null); LV[level].setup(); playing = true; if (hum) hum.gain.value = level < 2 ? .05 : 0; }
+  function play() { Island.start();if(sndOn)Chapters.theme(ac,master,"friends"); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) { } clearWorld(); prog.k = ''; L = { t: 0, done: false }; show(null); LV[level].setup(); playing = true; if (hum) hum.gain.value = level < 2 ? .05 : 0; }
   function menu() {
     playing = false; if (hum) hum.gain.value = 0; level = null; $('menuT').textContent = (team === 'US' ? '🔵 蓝队' : '🔴 红队') + ' · 选一关';
     $('lvs').innerHTML = LV.map((l, i) => `<button class="lv" data-i="${i}"><b>${l.ico}</b>${l.name}<i>${'⭐'.repeat(save[team][i])}</i></button>`).join(''); show('menu'); backdrop();
   }
   function facts() {
     level = null; $('stI').textContent = '📖'; $('stT').textContent = '中途岛的故事'; $('stGo').textContent = '好的 👍';
-    const t = '1942 年 6 月，美国和日本的舰队在太平洋的中途岛附近打了一仗。美国有 3 艘航空母舰，日本有 4 艘。两边离得很远，谁也看不见谁，全靠侦察机去找。美国的飞机先找到了对方，最后赢了这一仗。打仗会让很多人回不了家，所以今天的我们要记住历史，珍惜和平。';
+    const t = '我是小满。你看，海平线一直延伸到天边。1942 年 6 月，美国和日本的舰队在太平洋的中途岛附近打了一仗。美国有 3 艘航空母舰，日本有 4 艘。两边离得很远，谁也看不见谁，全靠侦察机去找。美国的飞机先找到了对方，最后赢了这一仗。打仗会让很多人回不了家，所以今天的我们要记住历史，珍惜和平。';
     $('stP').textContent = t; show('story'); $('story').dataset.back = '1'; speak(t);
   }
-  function medal() { const n = save[team].reduce((a, b) => a + b, 0); $('stI').textContent = n >= 12 ? '🏆' : '🏅'; $('stT').textContent = '小英雄奖章'; $('stGo').textContent = '好的 👍'; const t = '你一共拿到了 ' + n + ' 颗星星！真正的中途岛海战发生在 1942 年。记住历史，是为了珍惜和平。'; $('stP').textContent = t; level = null; show('story'); $('story').dataset.back = '1'; sfx.win(); speak(t); }
+  function medal() { if(sndOn)Chapters.theme(ac,master,'friends',true);const n = save[team].reduce((a, b) => a + b, 0); $('stI').textContent = n >= 12 ? '🏆' : '🏅'; $('stT').textContent = '小英雄奖章'; $('stGo').textContent = '好的 👍'; const t = '你一共拿到了 ' + n + ' 颗星星！真正的中途岛海战发生在 1942 年。记住历史，是为了珍惜和平。'; $('stP').textContent = t; level = null; show('story'); $('story').dataset.back = '1'; sfx.win(); speak(t); }
   function backdrop() { clearWorld(); L = null; fleet(team, 0, 0, .4, 2); for (let i = 0; i < 8; i++) mkCloud(rnd(-300, 300), 60, rnd(-400, -100), rnd(1, 1.5)); camera.position.set(60, 34, 80); camera.lookAt(0, 6, 0); }
 
   let sky, coast;
@@ -242,6 +249,7 @@
     requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if(coast(dt))return; tNow = now / 1000;
     if (playing && L) { L.t += dt; LV[level].update(dt); }
     else if (!L) { const a = reducedMotion ? .4 : tNow*.08; camera.position.set(Math.sin(a) * 95, 36, Math.cos(a) * 95); camera.lookAt(0, 6, 0); }
+    if(!reducedMotion&&(showing==='story'||showing==='res'))portrait.draw(tNow);
     updParticles(dt);
     Pacific.place(sky,ocean,camera,tNow);
     if(!reducedMotion)for(const cloud of clouds){

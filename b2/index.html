@@ -60,10 +60,16 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 #mapgo{flex:0 0 auto;min-width:92px;padding:12px 14px}
 #mapgo.wait{opacity:.35}
 .hide{display:none!important}
+#apron{position:fixed;inset:auto 0 max(18px,env(safe-area-inset-bottom));margin:auto;padding:6px;background:#0a162ad9;border:1px solid #ffffff55;border-radius:32px}
+#apron::backdrop{background:transparent}
+#apron button{background:#15445b;border-radius:22px;padding:12px 20px;color:#fff}
+#apron #leaveApron{background:#fdce77;color:#1b2947}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
 <script src="../assets/passport.js" data-game="b2"></script>
 <link rel="icon" href="../assets/compass.svg">
+<link rel="stylesheet" href="../assets/chapters.css">
+<script src="../assets/chapters.js"></script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -80,10 +86,12 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 <button id="bMute">声音 开</button>
 <div id="map" class="hide"><canvas id="mapc"></canvas><div id="mapcap"><div id="maptxt"></div><button id="mapgo" class="go">继续</button></div></div>
 <div id="ov" class="ov"></div>
+<dialog id="apron"><button id="lightMode">切换晨光</button><button id="leaveApron">返回</button></dialog>
 
 <script src="../assets/fallback.js"></script>
 <script src="../assets/three.min.js"></script>
-<script src="../assets/models.js"></script>
+<script src="../assets/models.js?v=phase4"></script>
+<script src="airlight.js"></script>
 <script>
 (function(){
 'use strict';
@@ -171,15 +179,6 @@ var ground=new THREE.Mesh(new THREE.PlaneGeometry(130000,130000),gLand);ground.r
 
 /* clouds */
 var clouds=new THREE.Group();scene.add(clouds);
-(function(){
-  var g=new THREE.SphereGeometry(1,10,8),m=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.88});
-  for(var i=0;i<40;i++){
-    var cx=-18000+Math.random()*36000,cz=-26000+Math.random()*38000,cy=2000+Math.random()*1500;
-    for(var j=0;j<4;j++){var s=new THREE.Mesh(g,m),r=250+Math.random()*350;
-      s.scale.set(r*1.7,r*.38,r*1.2);s.position.set(cx+(Math.random()-.5)*900,cy+(Math.random()-.5)*80,cz+(Math.random()-.5)*700);clouds.add(s)}
-  }
-})();
-
 function gsAlt(z){return Math.min(330,GEAR+Math.max(0,z-TD_Z)*SLOPE)}
 function heightAt(x,z){
   if(S.leg!=='strike')return 0;
@@ -238,6 +237,14 @@ scene.add(base);base.add(baseNight);base.add(parked);scene.add(rings);
   var rg=new THREE.TorusGeometry(62,1.6,8,40),rmt=new THREE.MeshBasicMaterial({color:0x58ff8e,transparent:true,opacity:.75,fog:false});
   [500,1100,1900,2900,4000].forEach(function(d){var q=new THREE.Mesh(rg,rmt);q.position.set(0,gsAlt(TD_Z+d),TD_Z+d);rings.add(q)});
 })();
+
+const shadeCanvas=cvs(128,128),shadeInk=shadeCanvas.getContext('2d');
+const shade=shadeInk.createRadialGradient(64,64,0,64,64,64);
+shade.addColorStop(0,'#000e');shade.addColorStop(.6,'#0008');shade.addColorStop(1,'#0000');
+shadeInk.fillStyle=shade;shadeInk.fillRect(0,0,128,128);
+const apronShadow=new THREE.Mesh(new THREE.PlaneGeometry(53,25),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadeCanvas),transparent:true,depthWrite:false}));
+apronShadow.rotation.x=-Math.PI/2;base.add(apronShadow);
+const atmosphere=airLight(THREE,scene,base,baseNight,clouds);
 
 /* ---------- tanker ---------- */
 var tanker=new THREE.Group();scene.add(tanker);
@@ -423,8 +430,14 @@ function setEnv(night){
   sun.intensity=night?.38:.95;sun.color.set(night?0xa9c2ee:0xfff0d2);
 }
 function setLeg(leg){
+  if(legStarted){
+    const entries={takeoff:['夜航','舷窗外的城市灯光渐渐远去。'],refuel:['远洋','云层散开，下方是大西洋。'],strike:['夜色','海面消失在身后，山脊在月光下浮现。'],landing:['归途','晨光照亮了出发时的机场。']};
+    Chapters.record(...entries[leg],leg==='takeoff');
+    if(AC&&!S.mute)Chapters.theme(AC,AC.destination,'flight')
+  }
   S.leg=leg;S.state='fly';S.stage='';S.ap=false;S.pitch=S.roll=0;S.yaw=0;S.air=10;S.legT=0;S.imp=null;S.cue=false;S.pend=0;S.salvo=0;
   S.pipBomb=null;S.pipHold=0;S.camInit=true;S.flyCam=null;S.fuel=0;S.contact=false;S.hit=false;S.doneT=-1;S.thr=.8;clearFX();
+  if(!Island.still&&S.state!=='menu'&&document.getElementById('hud'))document.getElementById('hud').animate([{backgroundColor:'#081420'},{backgroundColor:'transparent'}],{duration:960});
   var night=leg==='takeoff'||leg==='strike';setEnv(night);
   base.visible=leg==='takeoff'||leg==='landing';baseNight.visible=leg==='takeoff';parked.visible=leg==='landing';
   rings.visible=leg==='landing';tanker.visible=leg==='refuel';fordow.visible=leg==='strike';
@@ -554,15 +567,33 @@ function update(dt){
 }
 
 /* ---------- cameras ---------- */
+let dawn=false;
+$('lightMode').onclick=()=>{
+  dawn=!dawn;setEnv(!dawn);baseNight.visible=!dawn;clouds.visible=dawn;
+  if(dawn){sky.material=morning;sun.color.setHex(0xffba83);scene.fog.color.setHex(0xffcfab)}
+  $('lightMode').textContent=dawn?'切换月夜':'切换晨光'
+};
+const morning=skyMat('#193563','#497fbb','#ffc08c');
+$('leaveApron').onclick=()=>$('apron').close();
+$('apron').onclose=()=>{
+  if(dawn)$('lightMode').click();parked.visible=false;
+  $('ov').classList.remove('hide');$('ov').querySelector('[data-act="apron"]').focus()
+};
 function camUpdate(dt){
   plane.updateMatrixWorld();fwd(FW);cam.up.set(0,1,0);
   var still=S.state==='deck'||S.state==='done';
   model.visible=!(S.state==='crash'&&S.blast);
-  if(S.state==='menu'){S.orb+=dt*.1;cam.position.set(Math.cos(S.orb)*420,95,480+Math.sin(S.orb)*420);cam.lookAt(0,15,480);return}
+  if(S.state==='menu'&&$('apron').open){
+    if(!Island.still)S.orb+=dt*.12;
+    const a=.44+Math.sin(S.orb)*1.14,r=43*Math.max(1,H/W);
+    cam.position.set(Math.cos(a)*r,9+5*(1+Math.sin(S.orb)),150+Math.sin(a)*r);
+    cam.lookAt(0,3.6,150);return
+  }
+  if(S.state==='menu'){if(!Island.still)S.orb+=dt*.08;cam.position.set(Math.cos(S.orb)*420,95,480+Math.sin(S.orb)*420);cam.lookAt(0,15,480);return}
   if(S.state==='crash'){
     if(S.failT<.05)cam.position.copy(S.pos).add(tA.set(160,70,190));
     cam.lookAt(S.pos);return}
-  if(S.state==='done'){S.orb+=dt*.25;cam.position.set(S.pos.x+Math.cos(S.orb)*150,S.pos.y+45,S.pos.z+Math.sin(S.orb)*150);cam.lookAt(S.pos);return}
+  if(S.state==='done'){if(!Island.still)S.orb+=dt*.25;cam.position.set(S.pos.x+Math.cos(S.orb)*150,S.pos.y+45,S.pos.z+Math.sin(S.orb)*150);cam.lookAt(S.pos);return}
   var v=S.view;
   if(v===0){
     cam.position.copy(plane.localToWorld(tA.set(0,2.6,-7)));cam.quaternion.copy(plane.quaternion);model.visible=false;
@@ -578,7 +609,7 @@ function camUpdate(dt){
     cam.lookAt(tB);
   }else{
     if(still||S.state==='launch'&&S.speed<30){
-      S.orb+=dt*.3;cam.position.set(S.pos.x+Math.cos(S.orb)*105,S.pos.y+30,S.pos.z+Math.sin(S.orb)*105);S.flyCam=null;
+      if(!Island.still)S.orb+=dt*.3;cam.position.set(S.pos.x+Math.cos(S.orb)*105,S.pos.y+30,S.pos.z+Math.sin(S.orb)*105);S.flyCam=null;
     }else{
       if(!S.flyCam||S.flyCam.distanceTo(S.pos)>1000){
         S.flyCam=(S.flyCam||new V3()).copy(S.pos).addScaledVector(FW,Math.max(250,S.speed*2.6));
@@ -632,6 +663,12 @@ function drawHUD(){
   var live=S.state==='fly'||S.state==='launch'||S.state==='deck'||S.state==='arrest';
   var GREEN='#8dffb4',v=S.view,i;
   if(v===0&&live){
+    const gleam=hx.createLinearGradient(0,0,W*.68,H*.9);
+    const shift=Math.sin(S.roll)*.08;
+    for(const [stop,alpha] of [[0,.16],[.28+shift,.014],[.31+shift,.11],[.35+shift,.022],[.73,.003],[1,.14]])gleam.addColorStop(stop,'rgba(151,211,255,'+alpha+')');
+    hx.fillStyle=gleam;hx.fillRect(0,0,W,H);
+    hx.strokeStyle='rgba(155,206,255,.17)';hx.lineWidth=1.5;
+    for(let i=0;i<3;i++){hx.beginPath();hx.ellipse(W*.5,H*.016,W*.55,H*(.19+.012*i),0,0,Math.PI);hx.stroke()}
     hx.fillStyle='rgba(9,11,14,.96)';
     hx.beginPath();hx.moveTo(0,H);hx.lineTo(0,H*.9);hx.quadraticCurveTo(W*.5,H*.8,W,H*.9);hx.lineTo(W,H);hx.closePath();hx.fill();
     hx.strokeStyle='rgba(14,17,21,.92)';hx.lineWidth=Math.max(8,W*.014);
@@ -786,7 +823,9 @@ function uiSteps(){
   if(S.state==='map')i=[0,1,2,4][S.mapN];
   var ch=$('steps').children;for(var k=0;k<ch.length;k++){ch[k].className=k===i?'on':(k<i?'ok':'')}
 }
-function nextView(){S.view=(S.view+1)%VIEWS.length;S.camInit=true;S.flyCam=null;uiView()}
+function nextView(){
+  if(!Island.still)document.getElementById('hud').animate([{backgroundColor:'rgba(202,230,255,.27)'},{backgroundColor:'transparent'}],{duration:290});
+  S.view=(S.view+1)%VIEWS.length;S.camInit=true;S.flyCam=null;uiView()}
 function toggleAp(){
   if(S.state!=='fly'){toast('离地后才能接通自动驾驶');return}
   S.ap=!S.ap;uiAp();
@@ -798,7 +837,7 @@ function startCard(){
   card('<h1><small>OPERATION MIDNIGHT HAMMER · 2025.6.21–22</small>午夜之锤</h1>'+
   '<p>你是长机机长。率领 <b>7 架 B-2「幽灵」</b>从美国密苏里州怀特曼空军基地夜间起飞，横越大西洋与地中海，空中加油后突入伊朗，向<b>福尔多</b>地下核设施的通风井投下 GBU-57 钻地弹，再不间断飞回本土。</p>'+
   '<p class="flow">①夜间起飞 → ②大西洋空中加油 → ③突防 → ④投弹 → ⑤返航着陆</p>'+
-  '<div class="row"><button class="go" data-act="start">开始任务</button></div>'+
+  '<div class="row"><button class="go" data-act="start">开始任务</button><button class="alt" data-act="apron">机场观景</button></div>'+
   '<details><summary style="cursor:pointer;padding:12px">操作说明与视角设置</summary><ul><li><b>左下摇杆</b>：转向与俯仰　<b>右下红键</b>：起飞 / 投弹</li>'+
   '<li><b>视角</b>：座舱第一视角 · 尾随 · 编队 · 轰炸瞄准 · 飞越镜头</li><li><b>自动驾驶</b>：一键代飞（对接加油、进近着陆都可以），动摇杆即接管</li>'+
   '<li>键盘：方向键/WASD，空格 起飞/投弹，V 视角，P 自动驾驶，Q/E 油门</li></ul>'+
@@ -811,6 +850,7 @@ function failCard(){
   '<div class="row"><button class="go" data-act="retry">重试「'+n+'」阶段</button><button class="alt" data-act="restart">从头开始</button></div>');
 }
 function debrief(){
+  if(AC&&!S.mute)Chapters.theme(AC,AC.destination,'flight',true);
   var m=Math.floor(S.time/60),s=Math.floor(S.time%60);
   card('<h1><small>MISSION ACCOMPLISHED</small>任务完成 · 全队返航</h1>'+
   '<p>长机最后一个落地，7 架 B-2 全部安全返回怀特曼。</p>'+
@@ -818,19 +858,24 @@ function debrief(){
   '<p class="note"><b>史实对照：</b>真实行动出动 125 架以上各型飞机，使用约 75 枚精确制导武器，B-2 往返不间断飞行约 36–37 小时，是 GBU-57 首次实战使用。'+
   '战果评估存在分歧：美方称三处设施遭到「极其严重的破坏」，伊朗方面否认遭受重大损失，早期情报评估与外界专家的判断也不一致，国际原子能机构当时无法进入现场核实。</p>'+
   '<div class="row"><button class="go" data-act="restart">再飞一次</button></div>');
+  Chapters.recap($('ov').firstElementChild);
 }
 $('ov').addEventListener('click',function(e){
   var t=e.target.closest('[data-act]');if(!t)return;var a=t.getAttribute('data-act');
+  if(a==='apron'){
+    S.orb=0;parked.visible=true;
+    $('ov').classList.add('hide');$('apron').showModal();return
+  }
   if(a==='mode'){S.intuitive=!S.intuitive;$('modeT').textContent=S.intuitive?'爬升':'俯冲（飞行摇杆式）';return}
   initAudio();if(AC&&AC.state==='suspended')AC.resume();
   $('ov').classList.add('hide');
-  setLeg(a==='retry'?S.leg:'takeoff');
+  legStarted=true;setLeg(a==='retry'?S.leg:'takeoff');
 });
 $('bAct').addEventListener('click',action);
 $('bView').addEventListener('click',nextView);
 $('bAp').addEventListener('click',toggleAp);
 if(Island.muted)$('bMute').textContent='声音 关';
-$('bMute').addEventListener('click',function(){S.mute=!S.mute;this.textContent='声音 '+(S.mute?'关':'开')});
+$('bMute').addEventListener('click',function(){S.mute=!S.mute;if(S.mute)Chapters.silence();this.textContent='声音 '+(S.mute?'关':'开')});
 (function(){
   var st=$('stick'),kn=$('knob'),id=null;
   function mv(e){var r=st.getBoundingClientRect(),R=r.width/2,dx=(e.clientX-r.left-R)/R,dy=(e.clientY-r.top-R)/R,l=Math.hypot(dx,dy);
@@ -873,10 +918,16 @@ function frame(now){
   update(dt);uiSteps();
   if(S.state==='map'){drawHUD();return}
   camUpdate(dt);
+  apronShadow.visible=base.visible&&S.state!=='map'&&plane.position.y<22;
+  apronShadow.position.set(plane.position.x,.21,plane.position.z);
+  apronShadow.rotation.z=plane.rotation.y;
+  apronShadow.material.opacity=.65*Math.max(0,1-plane.position.y/22);
   cam.updateMatrixWorld();sky.position.copy(cam.position);stars.position.copy(cam.position);
   renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.clear();
   haze.visible=sky.material===skyNight;haze.position.copy(cam.position);
-  haze.material.uniforms.clock.value=now*.001;
+  const skyTime=Island.still?0:now*.001;
+  haze.material.uniforms.clock.value=skyTime;
+  atmosphere(cam,skyTime,sky.material===skyNight);
   renderer.render(scene,cam);
   var pr=pipRect();
   if(pr){
@@ -891,7 +942,7 @@ function frame(now){
   drawHUD();
 }
 /* boot: night ramp scene behind the briefing card */
-setLeg('takeoff');S.state='menu';showGame(false);$('toast').classList.remove('show');
+var legStarted=false;setLeg('takeoff');S.state='menu';showGame(false);$('toast').classList.remove('show');
 /*HOOK*/
 uiThr();uiView();uiAct();startCard();
 requestAnimationFrame(frame);

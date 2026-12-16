@@ -12,8 +12,8 @@
     rows.forEach(row=>{group.append(new Option(row[1],items.length));items.push(row)});
     list.append(group)
   }
-  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
-  let renderer,scene,camera,model,drag,yaw,pitch,zoom,frame,last,init;
+  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js?v=phase4';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
+  let sun,fill,floor,renderer,scene,camera,model,drag,yaw,pitch,zoom,frame,last,init;
   const spin=dialog.querySelector('#spin'),caption=dialog.querySelector('output');
   function rotation(v){spin.setAttribute('aria-pressed',v);spin.textContent=v?'暂停旋转':'自动旋转'}
   function resize(){
@@ -28,7 +28,7 @@
     const distance=14.5/Math.min(1,camera.aspect)/zoom;
     camera.position.set(distance*Math.sin(yaw)*Math.cos(pitch),distance*Math.sin(pitch),distance*Math.cos(yaw)*Math.cos(pitch));
     camera.lookAt(0,0,0);
-    renderer.render(scene,camera);frame=requestAnimationFrame(render)
+    floor.visible=pitch>.02;renderer.render(scene,camera);frame=requestAnimationFrame(render)
   }
   function reset(){
     const ship=list.selectedIndex<7;
@@ -41,6 +41,8 @@
     const [type,title,jp,side]=items[list.selectedIndex];
     model=IslandArt.object(type,10,jp,side);
     const center=model.geometry.boundingBox.getCenter(new THREE.Vector3());model.position.copy(center).negate();
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+    floor.position.y=model.geometry.boundingBox.min.y-center.y-.14;
     scene.add(model);reset();
     caption.textContent=(list.selectedIndex+1)+' / '+items.length+'　'+title;
   }
@@ -50,7 +52,24 @@
     renderer.outputColorSpace=T.LinearSRGBColorSpace;renderer.setPixelRatio(Math.min(1.8,devicePixelRatio));scene=new T.Scene();camera=new T.PerspectiveCamera(43,1,.05,180);
     const key=new T.DirectionalLight(0xffedd2,2.16),rim=new T.DirectionalLight(0xb6dcff,1.62);
     key.position.set(4,6,-3);rim.position.set(-4,1,2);
-    scene.add(key,rim,new T.HemisphereLight(0xdfedff,0x9fa9bb,1.1));
+    sun=key;fill=new T.HemisphereLight(0xdfedff,0x9fa9bb,1.1);
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+    key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+    Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.1,far:38});
+    key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.021;
+    floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.26}));
+    floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
+    scene.add(key,rim,fill,floor);
+    const lights=document.createElement('button');
+    lights.textContent='光照 · 晴昼';dialog.querySelector('.tools').append(lights);
+    let phase=0;
+    lights.onclick=()=>{
+      phase=(phase+1)%3;
+      const [label,hex,sky,x,y,bg]=[['晴昼',0xffedd2,0xdfedff,4,6,'#587996'],['暮光',0xffaa65,0xb4bcf9,-8,4,'#996248'],['冷月',0x93c0ff,0x6489ad,4,9,'#1e4065']][phase];
+      sun.position.set(x,y,-6);sun.color.setHex(hex);fill.color.setHex(sky);
+      canvas.style.background='radial-gradient(ellipse at center,'+bg+',#12263a 80%)';
+      lights.textContent='光照 · '+label
+    };
   }
   function scale(f){zoom=Math.min(2.7,Math.max(.55,zoom*f))}
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e;rotation(false)};

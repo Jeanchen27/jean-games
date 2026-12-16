@@ -9,7 +9,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#05080c;color:#e8f1f8;
   font-family:-apple-system,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #radio{position:fixed;top:62px;left:50%;transform:translateX(-50%);max-width:min(88%,560px);padding:7px 13px 7px 30px;border-radius:8px;
   background:rgba(4,12,8,.82);border:1px solid rgba(120,255,160,.35);color:#c9ffd9;font-size:13px;line-height:1.45;
   opacity:0;transition:opacity .25s;pointer-events:none;min-height:20px}
@@ -50,10 +50,14 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 .stat{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;margin:8px 0;color:#c7d6e2}
 .stat b{display:block;font-size:19px;color:#ffd66b}
 .hide{display:none!important}
+.valley{display:block;width:calc(100% + 36px);height:auto;margin:-16px -18px 14px;border-radius:14px 14px 0 0}
+@media(max-height:490px){.valley{height:90px;object-fit:cover}}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
 <script src="../assets/passport.js" data-game="dude44"></script>
 <link rel="icon" href="../assets/compass.svg">
+<link rel="stylesheet" href="../assets/chapters.css">
+<script src="../assets/chapters.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -68,7 +72,8 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 <button id="bMute">声音 开</button>
 <div id="ov" class="ov"></div>
 <script src="../assets/three.min.js"></script>
-<script src="../assets/models.js"></script>
+<script src="../assets/models.js?v=phase4"></script>
+<script src="valley.js"></script>
 <script src="../assets/airmap.js" defer></script>
 <script>
 (function(){
@@ -137,7 +142,7 @@ function buildMap(){
   path(tg,STREAM);tg.strokeStyle='rgba(38,62,70,.9)';tg.lineWidth=15;tg.stroke();tg.strokeStyle='rgba(64,104,118,.95)';tg.lineWidth=10;tg.stroke();tg.strokeStyle='rgba(140,180,190,.55)';tg.lineWidth=3;tg.stroke();
   /* villages */
   VIL.forEach(function(v){for(var k=0;k<20;k++){var hx=v.x+rnd(-75,75),hy=v.y+rnd(-55,55),s=rnd(10,19);
-    tg.fillStyle='rgba(0,0,0,.35)';tg.fillRect(hx+3,hy+3,s,s*.8);tg.fillStyle=k%3?'#c9b894':'#b8a684';tg.fillRect(hx,hy,s,s*.8);tg.fillStyle='rgba(255,255,255,.12)';tg.fillRect(hx,hy,s,2)}});
+    tg.fillStyle='rgba(0,0,0,.35)';tg.fillRect(hx+3,hy+3,s,s*.8);tg.fillStyle='#886f55';tg.fillRect(hx,hy+4,s,s*.8);tg.fillStyle='#3c3832';tg.fillRect(hx+s*.4,hy+s*.74,3,5);tg.fillStyle=k%3?'#c9b894':'#b8a684';tg.fillRect(hx,hy,s,s*.8);tg.fillStyle='rgba(255,255,255,.12)';tg.fillRect(hx,hy,s,2)}});
   /* nomad camp */
   for(i=0;i<7;i++){var tx=CAMP.x+rnd(-40,40),ty=CAMP.y+rnd(-30,30);tg.save();tg.translate(tx,ty);tg.rotate(rnd(-.5,.5));
     tg.fillStyle='rgba(0,0,0,.35)';tg.fillRect(-7,-4,18,12);tg.fillStyle='#2d2520';tg.fillRect(-9,-6,18,12);tg.fillStyle='#3d332b';tg.fillRect(-9,-6,18,3);tg.restore()}
@@ -265,6 +270,8 @@ function triggerDF(){
 /* ================= phases ================= */
 function nearestVil(x,y){var b=VIL[0];VIL.forEach(function(v){if(dist(x,y,v.x,v.y)<dist(x,y,b.x,b.y))b=v});return b}
 function setupPhase(n){
+  Chapters.record(...[null,['山脊','黄昏的风吹过碎石坡，远处传来水声。'],['岩缝','第一夜过去了，谷底慢慢有了光。'],['重逢','又一个夜晚，山谷里传来旋翼声。']][n]);
+  if(!muted)Chapters.theme(AC,master,'ridge');
   S.phase=n;S.chap='wso';S.mode='play';S.pt=0;S.D=0;S.heat=0;S.burst=0;S.dfT=0;S.landed=false;S.flags={};S.doneT=0;S.fade=1;S.droneMsg=false;S.alertT=0;S.gT=0;
   SR=[];DOGS=[];DRONE=null;HELO=null;CMD=[];TRAIL=[];EV=[];TRC=[];PULSE=[];BOOMS=[];PS=[];clearMsg();P.crouch=false;uiCrouch();beaconHeld=false;
   if(n===1){
@@ -442,7 +449,7 @@ function update(dt){
 
 /* ================= eject ================= */
 var SMK=[];
-function startEject(){S.mode='eject';S.t=0;S.ejected=false;SMK=[];P.inj=1;S.playT=0;S.maxD=0;S.bursts=0;S.retries=0;showGame(false)}
+function startEject(){Chapters.record('失联','两名机组人员在山间失散。',true);if(!muted)Chapters.theme(AC,master,'ridge');S.mode='eject';S.t=0;S.ejected=false;SMK=[];P.inj=1;S.playT=0;S.maxD=0;S.bursts=0;S.retries=0;showGame(false)}
 function doEject(){if(S.ejected)return;S.ejected=true;S.ejT=S.t;S.react=Math.max(0,S.t-4.3);S.flash=1;$('bEject').classList.add('hide');nburst(.6,.6,2000,'highpass');boom(.4);
   P.inj=S.react<1.5?1:S.react<3.5?.93:.86}
 function startChute(){S.mode='chute';S.t=0;P.x=700;P.y=1450;PILOT.x=420;PILOT.y=1400;S.phase=0;showGame(false);$('stick').classList.remove('hide');
@@ -503,7 +510,7 @@ function redVig(v){if(v<=.04)return;var vg=ctx.createRadialGradient(W/2,H/2,Math
 var HL=null,FP=[],HTR=[],SANDY=[],PUFF=[],TK=null;
 function tankPos(){var a=TK.a,x=TK.cx+Math.cos(a)*TK.R,y=TK.cy+Math.sin(a)*TK.R*.62,x2=TK.cx+Math.cos(a+.02)*TK.R,y2=TK.cy+Math.sin(a+.02)*TK.R*.62;
   TK.x=x;TK.y=y;TK.h=Math.atan2(y2-y,x2-x);var c=Math.cos(TK.h),sn=Math.sin(TK.h);TK.dx=x-c*42+sn*20;TK.dy=y-sn*42-c*20}
-function startHeli(){
+function startHeli(){Chapters.record('山谷上空','救援机组接过了下一段旅程。');if(!muted)Chapters.theme(AC,master,'ridge');
   resetWorld();S.mode='heli';S.chap='heli';S.t=0;S.pt=0;S.fade=1;controls('heli');
   HL={x:1350,y:1975,vx:0,vy:0,a:-2.4,rot:0,dmg:0,hoist:0,got:false,hov:false,sh:0,wx:1390,wy:1995,wa:-2.4,fuel:.36,fed:false,ct:false};
   TK={a:.6,cx:1030,cy:1730,R:240,x:0,y:0,h:0,dx:0,dy:0};tankPos();
@@ -594,6 +601,15 @@ function drawHeliWorld(){
   ctx.fillStyle=h.fed?'#555':'#e8e2d0';circ(ctx,TK.dx,TK.dy,2.6);
   c130(TK.x,TK.y,TK.h,.55,'#7d858c');
   if(h.ct){ctx.strokeStyle='rgba(30,30,30,.9)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(h.x+Math.cos(h.a)*14,h.y+Math.sin(h.a)*14);ctx.lineTo(TK.dx,TK.dy);ctx.stroke()}
+  if(!stillAir){
+    ctx.save();ctx.fillStyle='#f4d9a3';
+    for(let j=0;j<44;j++){
+      const u=(S.t*.79+j*.617)%1,a=j*2.4+u*.53,r=12+u*43;
+      ctx.globalAlpha=.24*Math.sin(u*Math.PI);
+      circ(ctx,h.x+r*Math.cos(a),h.y+.72*r*Math.sin(a),1+u*4)
+    }
+    ctx.restore()
+  }
   drawHeliW(h.wx,h.wy,h.wa,h.rot+.6,1,'#535a50');
   drawHeliW(h.x+rnd(-h.sh,h.sh),h.y+rnd(-h.sh,h.sh),h.a,h.rot,1);
   ctx.lineCap='round';HTR.forEach(function(t){if(t.t<t.dl)return;var q=clamp((t.t-t.dl)/.22,0,1),q0=Math.max(0,q-.4);
@@ -617,7 +633,7 @@ function drawHeliHUD(){
 
 /* ================= interlude: the damaged A-10 ================= */
 var A={};
-function startA10(){S.mode='a10';S.chap='a10';S.t=0;S.pt=0;S.fade=1;clearMsg();controls('a10');SMK=[];S.heliVol=0;
+function startA10(){Chapters.record('返航','一名飞行员独自飞向海岸。');if(!muted)Chapters.theme(AC,master,'ridge');S.mode='a10';S.chap='a10';S.t=0;S.pt=0;S.fade=1;clearMsg();controls('a10');SMK=[];S.heliVol=0;
   A={roll:-.15,pitch:0,alt:4200,dist:140,n:0,bias:-.3,over:0,fire:false,hyd:false,done:false,ej:false,ejT:0};
   msg('Sandy：我中弹了！左发起火、液压在掉——得把它飞进科威特。用摇杆把机翼拉平。',6)}
 function updA10(dt){
@@ -681,7 +697,7 @@ function stripIntro(){S.mode='trans';controls('none');S.heliVol=0;
   card('<div class="story"><h1><small>APRIL 5 · 凌晨</small>第五章 · 临时跑道</h1><p>直升机把上校送到伊斯法罕省南部一条废弃的农用跑道，换乘固定翼飞机回家。</p>'+
     '<p>然后，两架 MC-130J 出了故障，飞不起来了。</p><p>你现在是负责守住跑道的地面指挥。大约 100 名特战队员、一个重伤的上校，都在等替换飞机。</p></div>'+
     '<div class="row"><button class="go" data-act="strip">守住跑道</button></div>')}
-function startStrip(){
+function startStrip(){Chapters.record('临时跑道','接回机组后，仍有人在等待归途。');if(!muted)Chapters.theme(AC,master,'ridge');
   resetWorld();S.mode='strip';S.chap='strip';S.t=0;S.pt=0;S.fade=1;controls('strip');S.heliVol=0;
   ST={cv:[],thr:0,ch:2,rc:0,jam:0,jcd:0,spawn:8,eta:80,st:'hold',pl:null,bt:0,booms:[],bombs:[],wr:[],dots:[],k:1,ox:0,oy:0,to:false,c1:false,c2:false};
   for(var i=0;i<56;i++){var a=Math.random()*6.283;ST.dots.push({x:500+Math.cos(a)*rnd(90,300),y:315+Math.sin(a)*rnd(45,110),ph:Math.random()*6})}
@@ -761,8 +777,23 @@ function zPlay(){return clamp(Math.min(W,H)/360,.9,2.4)}
 function drawTerrain(){var z=S.z,x0=S.cx-W/2/z,y0=S.cy-H/2/z,sx=Math.max(0,x0),sy=Math.max(0,y0),ex=Math.min(WW,x0+W/z),ey=Math.min(WH,y0+H/z);
   if(ex>sx&&ey>sy)ctx.drawImage(TC,sx,sy,ex-sx,ey-sy,(sx-x0)*z,(sy-y0)*z,(ex-sx)*z,(ey-sy)*z)}
 function circ(c,x,y,r){c.beginPath();c.arc(x,y,r,0,6.2832);c.fill()}
-function person(x,y,dir,col,low){ctx.fillStyle='rgba(0,0,0,.35)';circ(ctx,x+1.5,y+1.5,4.6);ctx.fillStyle=col;circ(ctx,x,y,low?3.6:4.6);
-  ctx.strokeStyle='#15130f';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(dir)*9,y+Math.sin(dir)*9);ctx.stroke()}
+function person(x,y,dir,col,low,hero=false){
+  if(Math.abs(x-S.cx)>W/S.z*.5+26||Math.abs(y-S.cy)>H/S.z*.5+26)return;
+  const moving=hero&&P.moving&&!stillAir,step=moving?Math.sin(S.playT*(low?8:12)):0;
+  ctx.save();ctx.translate(x,y);ctx.rotate(dir);ctx.scale(hero?1.13:.9,hero?1.13:.9);
+  ctx.fillStyle='rgba(16,11,8,.47)';ctx.beginPath();ctx.ellipse(-1,1,7,4.5,0,0,6.29);ctx.fill();
+  ctx.lineCap='round';
+  for(const side of [-1,1]){
+    ctx.lineWidth=2.6;ctx.strokeStyle='#39382e';ctx.beginPath();ctx.moveTo(-1,side*1.65);ctx.lineTo(-3+side*step*3,side*2);ctx.stroke();
+    ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(1,side*2.5);ctx.lineTo(.1-side*step*2,side*4.3);ctx.lineTo(2-side*step*2.6,side*4.1);ctx.stroke()
+  }
+  ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,0,low?4.8:3.5,3.9,0,0,6.29);ctx.fill();
+  ctx.fillStyle='#494838';ctx.fillRect(-4,-2.95,3.8,5.9);
+  ctx.fillStyle=hero?'#e2bd77':'#786350';circ(ctx,2,0,2.39);
+  ctx.fillStyle='#282f31';ctx.fillRect(3,-1.8,1.31,3.6);
+  if(hero){ctx.strokeStyle='#f9f1ce';ctx.lineWidth=.9;ctx.beginPath();ctx.arc(0,0,7.3,.48,5.8);ctx.stroke();ctx.fillStyle='#fff3b9';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(6,-2.1);ctx.lineTo(6,2.1);ctx.fill()}
+  ctx.restore()
+}
 function chuteCanopy(x,y,r,rot){for(var i=0;i<8;i++){ctx.fillStyle=i%2?'#e7dfca':'#c9642c';ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,rot+i*.785,rot+(i+1)*.785);ctx.closePath();ctx.fill()}
   ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(x,y,r,0,6.3);ctx.stroke()}
 function drawWorld(){
@@ -781,9 +812,7 @@ function drawWorld(){
   SR.forEach(function(s){person(s.x,s.y,s.dir,s.kind==='tribe'?'#5c4632':'#3d4530',s.pinned)});
   if(S.mode==='play'||S.mode==='failwait'||S.mode==='trans'){
     ctx.globalAlpha=(P.cover||P.crev)&&!P.moving?.55:1;
-    ctx.fillStyle='rgba(0,0,0,.35)';circ(ctx,P.x+1.5,P.y+1.5,5);ctx.fillStyle='#7d8a62';circ(ctx,P.x,P.y,P.crouch?3.8:4.8);
-    ctx.strokeStyle='#f2f6f9';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(P.x,P.y,P.crouch?3.8:4.8,0,6.3);ctx.stroke();
-    ctx.strokeStyle='#f2f6f9';ctx.beginPath();ctx.moveTo(P.x+Math.cos(P.dir)*5,P.y+Math.sin(P.dir)*5);ctx.lineTo(P.x+Math.cos(P.dir)*9,P.y+Math.sin(P.dir)*9);ctx.stroke();
+    person(P.x,P.y,P.dir,'#899363',P.crouch,true);
     ctx.globalAlpha=1;
   }
   if(S.mode==='chute'){
@@ -932,7 +961,8 @@ function flashFade(){if(S.fade>0){ctx.fillStyle='rgba(0,0,0,'+S.fade+')';ctx.fil
 function controls(m){var v={stick:/wso|heli|a10|chute/.test(m),bCrouch:m==='wso',bBeacon:m==='wso',bSandy:m==='heli',bStrike:m==='strip',bJam:m==='strip'};for(var k in v)$(k).classList.toggle('hide',!v[k]);if(!v.stick){jx=jy=0;$('knob').style.transform=''}if(m!=='a10')$('bEject').classList.add('hide')}
 function showGame(on){controls(on?'wso':'none')}
 function uiCrouch(){$('bCrouch').classList.toggle('on',P.crouch)}
-function card(html){var o=$('ov');o.innerHTML='<div class="card">'+html+'</div>';o.classList.remove('hide')}
+function card(html){var o=$('ov');o.innerHTML='<div class="card">'+html+'</div>';o.classList.remove('hide');
+  if(!html.includes('data-act="retry"'))Valley.card(o.firstElementChild,/NIGHT|DAY TWO|临时跑道/.test(html)&&!html.includes('goStart'),/第一夜|行动|第二夜|从头开始/.test(html))}
 function startCard(){
   var dis=S.mapReady?'':'disabled';
   card('<h1><small>DUDE 44 · 2026.4.3–5</small>敌后 48 小时</h1>'+
@@ -964,6 +994,7 @@ function debrief(){
   '<li>伊斯法罕南部一条废弃农用跑道上，两架 MC-130J 因故障被困；空中力量轰炸赶来的车队、实施电子干扰。约 100 名特战队员等了约两小时后由替换飞机接走，两架 MC-130J 和四架小型直升机由美军自行摧毁。</li></ul>'+
   '<p class="note">各方说法有出入：伊朗方面称击落了多架美机（后来修正）、称营救行动失败，伊方公布的己方伤亡数字前后不一；有些报道细节（例如所谓的「心跳探测」技术）未经证实。游戏中的地形、人物和遭遇均为虚构简化。</p>'+
   '<div class="row"><button class="go" data-act="restart">再玩一次</button></div>');
+  Chapters.recap($('ov').firstElementChild);if(!muted)Chapters.theme(AC,master,'ridge',true);
 }
 function heliIntro(){S.mode='trans';controls('none');
   card('<div class="story"><h1><small>APRIL 3 · 与此同时</small>第一章 · 营救飞行员</h1><p>前座的飞行员 Dude 44 Alpha 落在几英里外，伤得不轻，但他用电台报告了位置。</p>'+
@@ -978,7 +1009,7 @@ $('ov').addEventListener('click',function(e){
   else if(a==='toHeli')heliIntro();
   else if(a==='heli')startHeli();else if(a==='a10')startA10();else if(a==='strip')startStrip();
   else if(a==='p1')setupPhase(1);else if(a==='p2')setupPhase(2);else if(a==='p3')setupPhase(3);
-  else if(a.indexOf('ch-')===0){resetStats();var c=a.slice(3);PILOT.x=266;PILOT.y=1498;SEAT.x=784;SEAT.y=1618;S.L={seen:false,steep:false};S.fix1=.2;
+  else if(a.indexOf('ch-')===0){Chapters.record('章节起点','从选定章节开始回看。',true);resetStats();var c=a.slice(3);PILOT.x=266;PILOT.y=1498;SEAT.x=784;SEAT.y=1618;S.L={seen:false,steep:false};S.fix1=.2;
     if(c==='heli')heliIntro();else if(c==='a10')startA10();else if(c==='strip')stripIntro();else setupPhase(+c.slice(1))}
   else if(a==='retry'){if(S.chap==='heli')startHeli();else if(S.chap==='a10')startA10();else if(S.chap==='strip')startStrip();else{if(S.phase===2)S.fix=S.fix1;setupPhase(S.phase)}}
 });

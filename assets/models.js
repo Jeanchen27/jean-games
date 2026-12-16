@@ -3,8 +3,11 @@ const IslandArt=(()=>{
   const T=THREE,tau=Math.PI*2,cache=new Map(),black=0x1d2831,glass=0x275574,ivory=0xf1eee0;
   const mix=(a,b,t)=>[16,8,0].reduce((v,n)=>v+(Math.round((a>>n&255)*(1-t)+(b>>n&255)*t)<<n),0);
   class Form{
-    p=[];c=[];ix=[];
-    point(p,c){this.p.push(...p);this.c.push((c>>16&255)/255,(c>>8&255)/255,(c&255)/255);return this.p.length/3-1}
+    p=[];c=[];ix=[];finishes=[];
+    point(p,c){
+      const r=c>>16&255,b=c&255;
+      this.finishes.push(b-r>57?1:0,r-b>42?1:0,c===black?.83:0);
+      this.p.push(...p);this.c.push((c>>16&255)/255,(c>>8&255)/255,(c&255)/255);return this.p.length/3-1}
     face(points,c){
       const i=this.point(points[0],c);
       for(let j=1;j<points.length;j++){this.point(points[j],c);if(j>1)this.ix.push(i,i+j-1,i+j)}
@@ -43,7 +46,7 @@ const IslandArt=(()=>{
     mesh(size){
       const g=new T.BufferGeometry();
       g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));
-      g.setIndex(this.ix);g.computeVertexNormals();g.computeBoundingBox();
+      g.setAttribute('finish',new T.Float32BufferAttribute(this.finishes,3));g.setIndex(this.ix);g.computeVertexNormals();g.computeBoundingBox();
       const box=g.boundingBox.getSize(new T.Vector3()),k=size/Math.max(box.x,box.z);
       g.scale(k,k,k);g.computeBoundingSphere();return g
     }
@@ -257,8 +260,37 @@ const IslandArt=(()=>{
     }
     const geo=g.mesh(size);cache.set(key,geo);return geo
   }
+  // Finish channels distinguish painted skins, glazing, timber and dark trim.
+  function material(kids=false){
+    const mat=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:kids?15:44,specular:0x24282c});
+    mat.extensions={derivatives:true};
+    mat.onBeforeCompile=shader=>{
+      shader.vertexShader='attribute vec3 finish;varying vec3 vFinish,vLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        vFinish=finish;
+        vLocal=position;
+      `);
+      shader.fragmentShader='varying vec3 vFinish,vLocal;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 eye=normalize(vViewPosition);
+        vec3 bounce=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
+        float rim=pow(1.-clamp(dot(eye,normal),0.,1.),3.);
+        float above=smoothstep(-.14,.15,bounce.y);
+        vec3 reflected=mix(vec3(.036,.076,.098),mix(vec3(.91,.94,.99),vec3(.17,.39,.64),abs(bounce.y)),above);
+        float glint=pow(max(dot(bounce,normalize(vec3(-.6,.48,.45))),0.),88.);
+        float energy=clamp(.12+dot(outgoingLight,vec3(.42,.94,.43)),.16,1.);
+        float timber=vFinish.y,windowPane=vFinish.x;
+        float shine=mix(.064+.22*rim,.42+.51*rim,windowPane)*(1.-.94*timber)*(1.-vFinish.z);
+        float grain=sin(96.*vLocal.z+2.*sin(4.*vLocal.x)+sin(23.*vLocal.z));
+        float fade=1.-smoothstep(.02,.17,length(fwidth(vLocal)));
+        outgoingLight*=1.+fade*(timber*.072*grain+.017*sin(vLocal.x*17.+vLocal.z*7.));
+        outgoingLight=mix(outgoingLight,reflected*energy,shine)+energy*glint*shine;
+        #include <opaque_fragment>
+      `);
+    };
+    return mat
+  }
   function object(type,size=10,jp=false,side=1){
-    const m=new T.Mesh(geometry(type,size,jp,side),new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:22,specular:0x343941}));
+    const m=new T.Mesh(geometry(type,size,jp,side),material());
     if(type==='rescue'){
       const hub=new T.Group();hub.position.y=size*.147;hub.name='rotor';
       const blade=new T.BoxGeometry(size*.95,size*.006,size*.025),dark=new T.MeshPhongMaterial({color:0x353c43});
@@ -267,5 +299,5 @@ const IslandArt=(()=>{
     }
     return m
   }
-  return {geometry,object}
+  return {geometry,object,material}
 })();
