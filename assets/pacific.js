@@ -66,6 +66,13 @@ const Pacific = (() => {
         vec2 q=p*.031;
         float m=sin(q.x*1.5+q.y*1.2+t*.67+2.*a.x)+sin(q.y*2.7-q.x-t*.78);
         vec2 g=(a*.32+b*.16+vec2(.05*m,.074*cos(q.y*3.+m+t*.48)))/(1.+d*.0013);
+        // Long swell and crosswind ripples travel at different phase speeds.
+        float swell=dot(p,vec2(.083,.145))-t*1.28+.45*m;
+        float chop=dot(p,vec2(-.45,.31))-t*2.34+.65*sin(swell);
+        float ridge=sin(swell)+.36*sin(chop);
+        g+=(vec2(.046,.083)*cos(swell)+vec2(-.052,.037)*cos(chop))/(1.+d*.003);
+        vec2 capillary=texture2D(grain,(p*vec2(3.9,8.2)+vec2(-t*1.4,t*2.3))/256.).rg-.5;
+        g+=capillary*.19/(1.+d*.027);
         vec3 n=normalize(vec3(g.x,1.,g.y));
         float fr=pow(1.-clamp(dot(n,v),0.,1.),4.);
         float s=max(dot(reflect(-v,n),sunDir),0.);
@@ -76,6 +83,8 @@ const Pacific = (() => {
         vec3 c=deep*(.7+.58*cloudShade+.14*m);
         c+=vec3(.008,.12,.104)*smoothstep(-1.,1.7,m)*(deep.g+.16)*1.4;
         c=mix(c,hor,.05+.74*fr);
+        float froth=smoothstep(.85,1.35,ridge)*smoothstep(.32,.84,a.x+.5+b.y*.6);
+        c=mix(c,hor*.78+vec3(.18),froth*.62/(1.+d*.005));
         float crest=m+a.y*.95+b.x*.63;
         c+=mix(hor,vec3(1.),storybook)*smoothstep(2.08,2.55,crest)*(.29+.42*storybook)/(1.+d*.006);
         c+=sunCol*sun*(pow(s,540.)*1.45+pow(s,80.)*.32+pow(s,8.)*.06);

@@ -414,10 +414,12 @@ function waterLight(material, surfaceLayer){
       float t=tide;
       p+=.58*vec2(sin(p.y+t),cos(p.x*.83-t*.74));
       float wave=sin(p.x+t*.65)+sin(p.y*1.13-t*.7)+.56*cos(p.x-p.y+t*.48);
-      float line=pow(max(0.,1.-abs(wave)*.7),5.);
+      float crossWave=cos(p.y*.83+t*.62)+sin(p.x*1.27-t*.4)+.52*sin(p.x+p.y+t*.43);
+      float line=pow(max(0.,1.-abs(wave)*.72),6.)*.65+pow(max(0.,1.-abs(crossWave)*.85),7.)*.42;
+      line*=.66+.34*sin(.37*p.x+.42*p.y+t*.36);
       float falloff=1.-smoothstep(34.,135.,distance(cameraPosition,seaPoint));
       diffuseColor.rgb*=.85+.1*wave;
-      diffuseColor.rgb+=vec3(.36,.78,.86)*line*falloff;
+      diffuseColor.rgb+=vec3(.36,.78,.86)*line*falloff*(.26+.74*smoothstep(-65.,0.,seaPoint.y));
     `);
   };
   return material
@@ -504,25 +506,62 @@ function jelly(col){
  return g
 }
 function whale(){
- const g=new THREE.Group();
- const slate=P(0x356d92,{shininess:44}),white=P(0xb7d6db);
- const profile=[[.68,-8],[1.22,-6],[2.21,-3],[2.67,1],[2.48,5],[2.1,7],[1.34,9],[0,9.7]];
- const shape=new THREE.LatheGeometry(profile.map(([r,z])=>new THREE.Vector2(r,z)),32);
- shape.rotateX(Math.PI/2);
- mesh(shape,slate,0,0,0,g).scale.x=1.14;
- oval(g,white,0,-1.14,2,2.76,1.66,7.5);
- const tail=new THREE.Group();tail.position.z=-7.4;g.add(tail);
- oval(tail,slate,0,0,-1.42,.82,.73,2.42);
- for(const side of [-1,1]){
-   oval(tail,slate,side*2.2,0,-3.45,2.9,.27,1.05).rotation.y=side*.35;
-   oval(g,slate,side*3.22,-1.33,.7,3.52,.25,1.02).rotation.set(0,side*.78,-side*.31);
-   oval(g,P(0x09182e),side*2.51,-.2,6.08,.17,.17,.24);
-   for(let i=0;i<7;i++)oval(g,white,side*(2.8-.027*i*i),.36+.4*Math.sin(i),3-i,.18,.09,.34)
+ const g=new THREE.Group(),slate=P(0x366887,{flatShading:false,shininess:38});
+ // Rings from the tail stock to the rostrum. Flatten the snout and blend the pleated underside into the flanks.
+ const rings=[[-9.6,.14,.14],[-9,.45,.34],[-8,.54,.63],[-6,.77,1.08],[-4,1.31,1.6],[-2,1.96,2.05],[0,2.48,2.39],[2,2.73,2.5],[4,2.74,2.36],[6,2.54,2.03],[7.6,2.07,1.43],[8.8,1.42,.8],[9.48,.63,.37],[9.68,0,0]];
+ const curve=new THREE.CatmullRomCurve3(rings.map(v=>new V3(...v)));
+ const skin=new THREE.BufferGeometry(),pos=[],colors=[],indices=[],n=64;
+ const dark=new THREE.Color(0x244d70),pale=new THREE.Color(0xb4d5d8),mid=new THREE.Color(0x51829a);
+ for(let j=0;j<=48;j++){
+   const {x:z,y:w,z:h}=curve.getPoint(j/48);
+   for(let i=0;i<n;i++){
+     const a=i*2*Math.PI/n,x=Math.sin(a),y=Math.cos(a);
+     const throat=THREE.MathUtils.smoothstep(-y,.23,.65)*THREE.MathUtils.smoothstep(z,-3,2);
+     const stripe=Math.pow(.5+.5*Math.cos(32*a),4)*throat;
+     pos.push(x*w,y*h+.052*stripe,z);
+     const col=mid.clone().lerp(dark,Math.max(0,y)).lerp(pale,throat);
+     col.multiplyScalar(1-.26*stripe+.06*Math.sin(i*11+j*19)*Math.sin(3*a+z));
+     colors.push(col.r,col.g,col.b);
+     const k=j*n+i,b=j*n+(i+1)%n;
+     if(j)indices.push(k-n,k,b,b,b-n,k-n)
+   }
  }
- g.userData.swim=t=>{tail.rotation.x=.38*Math.sin(t*1.55);g.rotation.x=.064*Math.sin(t*1.55-.9)};
+ skin.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ skin.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ skin.setIndex(indices);skin.computeVertexNormals();
+ mesh(skin,waterLight(P(0xffffff,{vertexColors:true,flatShading:false,shininess:32}),false),0,0,0,g);
+ const tail=new THREE.Group();g.add(tail);
+ const fins=[];
+ for(const side of [-1,1]){
+   const outline=new THREE.Shape();
+   outline.moveTo(0,.32);outline.bezierCurveTo(1,.83,3.54,.42,4.55,-1.6);
+   outline.bezierCurveTo(3.1,-1.09,1.92,-1.92,.53,-1.47);outline.lineTo(0,-.96);
+   const blade=mesh(new THREE.ExtrudeGeometry(outline,{depth:.12,bevelThickness:.1,bevelSize:.09,bevelSegments:3}),slate,0,.05,0,tail);
+   blade.rotation.x=Math.PI/2;blade.scale.x=side;
+   const pivot=new THREE.Group();pivot.position.set(side*2.18,-.94,3.6);g.add(pivot);
+   oval(pivot,slate,side*1.48,0,-1.95,2.98,.22,.81).rotation.y=side*.92;
+   fins.push(pivot);
+   oval(g,P(0x081522,{flatShading:false}),side*2.53,-.12,5.75,.142,.145,.2);
+   const lip=new THREE.CatmullRomCurve3([[2.54,-.46,5.63],[2.32,-.46,6.82],[1.94,-.34,7.88],[1.15,-.21,9.04],[0,-.13,9.68]].map(([x,y,z])=>new V3(side*x,y,z)));
+   mesh(new THREE.TubeGeometry(lip,24,.045,5,false),P(0x182f41),0,0,0,g)
+ }
+ const dorsal=oval(g,slate,0,1.72,-3.38,.12,.71,.48);
+ dorsal.rotation.x=-.68;
+ g.userData.swim=t=>{
+   const phase=t*1.55;
+   const bend=z=>{const u=Math.max(0,-z/9);return 1.36*u*u*Math.sin(phase-u*1.4)};
+   for(let j=0;j<=48;j++){
+     const dy=bend(pos[j*n*3+2]);
+     for(let i=j*n;i<(j+1)*n;i++)skin.attributes.position.setY(i,pos[i*3+1]+dy)
+   }
+   skin.attributes.position.needsUpdate=true;skin.computeVertexNormals();
+   tail.position.set(0,bend(-9.1),-9.1);
+   tail.rotation.x=.36*Math.sin(phase-1.93);
+   fins.forEach((fin,i)=>fin.rotation.z=(i?1:-1)*(-.33+.17*Math.sin(phase*.62+i*.38)));
+   g.rotation.x=.047*Math.sin(phase);g.rotation.z=.07*Math.sin(phase*.5)
+ };
  return g
 }
-
 // Batch the branching reef into a few draw calls.
 function reef(gardens){
  const branches=[],buds=[],stones=[];
@@ -592,13 +631,17 @@ function fishMesh(col,s){const g=new THREE.Group(),m=P(col,{emissive:col,emissiv
  }
  const dorsal=oval(g,m,0,.62,-.18,.055,.34,.64);dorsal.rotation.x=.23;
 
- const t=mesh(new THREE.ConeGeometry(.7,1,4),m,0,0,-1.8,g);t.rotation.x=Math.PI/2;t.scale.x=.2;g.userData.fin=t;
+ const tail=new THREE.Group();tail.position.z=-1.21;g.add(tail);
+ for(const side of [-1,1]){
+   oval(tail,m,0,side*.22,-.47,.084,.23,.69).rotation.x=side*.54;
+   oval(g,m,side*.45,-.13,.04,.085,.22,.47).rotation.y=-side*.62
+ }
+ g.userData.swim=t=>{tail.rotation.y=Math.sin(t*8)*.52;g.rotation.z=.11*Math.sin(t*2);g.rotation.x=.085*Math.cos(t*1.2)};
  const eye=B(0x092942);
  for(const sign of [-1,1])mesh(new THREE.SphereGeometry(.115,6,4),eye,.34*sign,.17,.76,g);
  g.scale.setScalar(s||1);return g}
 function orbit(m,c,r,sp,bob){world.add(m);const o={m,a:R(0,6.28),up(dt){o.a+=sp*dt;
  if(m.userData.swim)m.userData.swim(T+o.a);
- if(m.userData.fin){m.userData.fin.rotation.z=Math.sin(T*10+o.a)*.52;m.userData.fin.position.x=.27*Math.sin(T*10+o.a)}
  m.position.set(c.x+Math.cos(o.a)*r,c.y+Math.sin(o.a*3)*bob,c.z+Math.sin(o.a)*r);m.rotation.y=Math.atan2(-Math.sin(o.a)*sp,Math.cos(o.a)*sp)}};o.up(0);critters.push(o);return o}
 function school(col,n,x,y,z){for(let i=0;i<n;i++)orbit(fishMesh(col,R(.7,1.2)),new V3(x+R(-4,4),y+R(-5,5),z+R(-4,4)),R(9,20),R(.35,.6),1.5)}
 
@@ -825,7 +868,7 @@ function drawGuide(){
  const direction=Math.hypot(diff.x,diff.z)<6&&Math.abs(diff.y)>6?(diff.y>0?'上浮':'下潜'):Math.abs(turn)>.32?(turn>0?'右转':'左转'):Math.abs(diff.y)>8?(diff.y>0?'上浮':'下潜'):'向前';
  mark.textContent='◆ '+direction+' · '+Math.round(diff.length()*L.k)+' 米';
  mark.style.left=(50+Math.max(-25,Math.min(25,turn*25)))+'%';
- mark.style.top=(39-Math.max(-7,Math.min(7,diff.y*.4)))+'%'
+ mark.style.top=((innerWidth>760?23:innerHeight>700?33:41)-Math.max(-4,Math.min(4,diff.y*.4)))+'%'
 }
 function panelMeters(){
  const c=$('meters'),pen=c.getContext('2d');pen.clearRect(0,0,440,124);

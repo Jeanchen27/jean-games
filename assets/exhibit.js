@@ -12,7 +12,7 @@
     rows.forEach(row=>{group.append(new Option(row[1],items.length));items.push(row)});
     list.append(group)
   }
-  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js?v=phase4';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
+  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js?v=6';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
   let sun,fill,floor,renderer,scene,camera,model,drag,yaw,pitch,zoom,frame,last,init;
   const spin=dialog.querySelector('#spin'),caption=dialog.querySelector('output');
   function rotation(v){spin.setAttribute('aria-pressed',v);spin.textContent=v?'暂停旋转':'自动旋转'}
@@ -36,7 +36,7 @@
     const moving=spin.getAttribute('aria-pressed')==='true';
     if(moving){invalidate();if(eco&&now-last<32)return}
     const dt=Math.min(.05,(now-last)*.001);last=now;
-    if(moving){yaw+=dt*.26;const rotor=model.getObjectByName('rotor');if(rotor)rotor.rotation.y+=dt*3}
+    if(moving){yaw+=dt*.26;model.material.userData.propAngle.value+=dt*5;const rotor=model.getObjectByName('rotor');if(rotor)rotor.rotation.y+=dt*3}
     const distance=14.5/Math.min(1,camera.aspect)/zoom;
     camera.position.set(distance*Math.sin(yaw)*Math.cos(pitch),distance*Math.sin(pitch),distance*Math.cos(yaw)*Math.cos(pitch));
     camera.lookAt(0,0,0);

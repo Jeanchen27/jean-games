@@ -246,7 +246,7 @@
   let sky, coast;
   let last = 0;
   function frame(now) {
-    requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if(coast(dt))return; tNow = now / 1000;
+    requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if(coast(dt))return; tNow = now / 1000;MAT.userData.propAngle.value=reducedMotion?0:tNow*24;
     if (playing && L) { L.t += dt; LV[level].update(dt); }
     else if (!L) { const a = reducedMotion ? .4 : tNow*.08; camera.position.set(Math.sin(a) * 95, 36, Math.cos(a) * 95); camera.lookAt(0, 6, 0); }
     if(!reducedMotion&&(showing==='story'||showing==='res'))portrait.draw(tNow);

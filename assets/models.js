@@ -6,7 +6,7 @@ const IslandArt=(()=>{
     p=[];c=[];ix=[];finishes=[];
     point(p,c){
       const r=c>>16&255,b=c&255;
-      this.finishes.push(b-r>57?1:0,r-b>42?1:0,c===black?.83:0);
+      this.finishes.push(b-r>57?1:0,r-b>42?1:0,this.prop?-1:c===black?.83:0);
       this.p.push(...p);this.c.push((c>>16&255)/255,(c>>8&255)/255,(c&255)/255);return this.p.length/3-1}
     face(points,c){
       const i=this.point(points[0],c);
@@ -22,6 +22,12 @@ const IslandArt=(()=>{
     // Elliptical cross sections along the local longitudinal axis.
     body(rows,c,x=0,n=18){
       this.strip(rows.map(([z,r,h,y=0])=>Array.from({length:n},(_,i)=>[x+r*Math.cos(tau*i/n),y+h*Math.sin(tau*i/n),z])),c,true)
+    }
+    brace(a,b,r,c){
+      const d=new T.Vector3(...b).sub(new T.Vector3(...a)).normalize();
+      const u=d.clone().cross(Math.abs(d.y)>.95?new T.Vector3(1,0,0):new T.Vector3(0,1,0)).normalize().multiplyScalar(r);
+      const v=d.clone().cross(u);
+      this.strip([a,b].map(p=>[u,v,u.clone().negate(),v.clone().negate()].map(q=>q.clone().add(new T.Vector3(...p)).toArray())),c,true)
     }
     box(x,y,z,w,h,l,c){
       const a=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*w/2,y,z+j*l/2]),b=a.map(([u,v,w])=>[u,v+h,w]);
@@ -94,7 +100,36 @@ const IslandArt=(()=>{
       }
     }
     if(!big){
+      // Recessed radial engine, cooling flaps and cowling lip.
+      for(let j=0;j<16;j++){
+        const a=tau*j/16,at=(r,z,da=0)=>[w*r*Math.cos(a+da),.055+w*r*1.1*Math.sin(a+da),z];
+        g.face([at(.8,-4.53),at(.8,-4.53,.395),at(.78,-4.69,.395),at(.78,-4.69)],mix(c,black,.27));
+        g.face([at(.79,-4.69),at(.79,-4.69,.395),at(.71,-4.69,.395),at(.71,-4.69)],mix(c,ivory,.21));
+        g.face([at(.35,-4.68),at(.67,-4.68),at(.67,-4.68,.24),at(.35,-4.68,.24)],0x45494a);
+        g.face([at(1.007,-3.67),at(1.007,-3.67,.35),at(1.065,-3.34,.35),at(1.065,-3.34)],mix(c,black,.28));
+      }
+      for(const side of [-1,1]){
+        // Wrap the fuselage roundel over its tapered cross section.
+        const patch=(a,r)=>{
+          const z=1.37+Math.cos(a)*r,dy=Math.sin(a)*r;
+          const rx=w*(.74-(z-.3)*.24/1.7);
+          return [side*(.018+Math.sqrt(Math.max(0,rx*rx-dy*dy/1.21))),.16+z*.025+dy,z]
+        };
+        for(let i=0;i<30;i++){
+          const a=tau*i/30;
+          g.face([patch(a,0),patch(a,.39),patch(a+tau/30,.39)],jp?0xbd322b:0x162d4c)
+        }
+        if(!jp)for(let i=0;i<10;i++){
+          const star=j=>{const v=patch(tau*j/10+Math.PI/2,j%2?.14:.34);v[0]+=side*.028;return v};
+          const center=patch(0,0);center[0]+=side*.028;
+          g.face([center,star(i),star(i+1)],ivory)
+        }
+
+      }
+      g.brace([0,.83,.23],[0,1.68,.26],.044,black);
+      g.brace([0,1.67,.26],[0,1.86,4.05],.012,black);
       g.body([[-5.22,0,0],[-4.86,.32,.32],[-4.49,.34,.34]],jp?0x979991:0x606976);
+      g.prop=true;
       for(let i=0;i<3;i++){
         const p=(x,y)=>[x*Math.cos(i*tau/3)-y*Math.sin(i*tau/3),x*Math.sin(i*tau/3)+y*Math.cos(i*tau/3),-4.77];
         g.face([p(0,.15),p(.14,.9),p(.04,1.61),p(-.09,1.55),p(-.1,.5)],black);
@@ -154,7 +189,38 @@ const IslandArt=(()=>{
         for(let i=0;i<5;i++)g.box(s*b*.52,y+.03,40+i*1.17,b*.64,.05,.49,ivory);
         for(let i=0;i<7;i++)g.box(x+s*1.2,y+2.14,-10+i,.1,.43,.66,black);
       }
+      // Bridge wings, signal yards, tripod mast and bracing.
+      for(const sign of [-1,1]){
+        g.brace([x+sign*.94,y+4,-8],[x,y+9,-6],.11,sup);
+        g.brace([x+sign*1.95,y+8,-6],[x,y+10.9,-6],.035,black);
+        g.brace([x,y+10.7,-6],[x,y+5,sign*6-6],.03,black);
+        g.box(x+sign*1.22,y+3.3,-9,1.3,.21,3.8,c);
+        for(let i=0;i<5;i++)g.box(x+sign*.98,y+4.1,-9+i,.16,.3,.63,0x132532);
+        for(let i=0;i<8;i++){
+          const z=-19+i*6.1;
+          g.box(sign*w,4.18,z,.24,1.51,5.33,0x192c38);
+          g.box(sign*(w+.14),4.02,z,.54,.18,5.54,sup);
+          g.brace([sign*(w+.19),4.18,z-2.6],[sign*(w+.19),5.69,z+2.6],.084,c)
+        }
+      }
       g.box(x,y+6,-6,1.1,.16,2.83,black);
+      g.box(x,y+8,-6,4,.14,.19,sup);
+      for(let i=0;i<7;i++)g.box(0,y+.074,31+i*1.26,11,.045,.066,black);
+      // Parked air group, all baked into the carrier mesh.
+      for(const side of [-1,1])for(let i=0;i<3;i++){
+        const px=side*3.22,z=10+i*5.4+(side+1)*.56,py=y+.67;
+        const paint=jp?0xb8bdab:0x7893a6;
+        g.disc(px,y+.061,z,1.12,mix(deck,black,.39),10);
+        g.body([[-1.8,.16],[-1.64,.34],[-.48,.32],[1.55,.09],[1.9,0]].map(([a,b])=>[z+a,b,b,py-a*.104]),paint,px,8);
+        g.box(px,py+.24,z-.49,.4,.31,.81,glass);
+        g.fin(px,py-.14,z+1.38,.67,.81,paint);
+        g.box(px,py-.12,z+1.41,1.58,.07,.44,paint);
+        for(const k of [-1,1]){
+          g.face([[px,py,z-1],[px+k*2.24,py+.15,z-.84],[px+k*2.15,py+.15,z-.19],[px,py,z+.28]],paint);
+          g.disc(px+k*1.68,py+.14,z-.53,.235,jp?0xbe3022:0x203655,10);
+          g.box(px+k*.35,y+.09,z-.82,.13,.62,.21,black)
+        }
+      }
       if(!jp){g.box(x,y,1,2.5,6.1,5.9,c);g.box(x,y+6,1,2.63,.6,6,black)}
     }
     return g
@@ -263,11 +329,18 @@ const IslandArt=(()=>{
   // Finish channels distinguish painted skins, glazing, timber and dark trim.
   function material(kids=false){
     const mat=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:kids?15:44,specular:0x24282c});
+    mat.userData.propAngle={value:0};
     mat.extensions={derivatives:true};
     mat.onBeforeCompile=shader=>{
-      shader.vertexShader='attribute vec3 finish;varying vec3 vFinish,vLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      shader.uniforms.propAngle=mat.userData.propAngle;
+      shader.vertexShader='uniform float propAngle;attribute vec3 finish;varying vec3 vFinish,vLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
         #include <begin_vertex>
         vFinish=finish;
+        if(finish.z<0.){
+          float cs=cos(propAngle),sn=sin(propAngle);
+          transformed.xy=mat2(cs,sn,-sn,cs)*transformed.xy;
+          vFinish.z=.45;
+        }
         vLocal=position;
       `);
       shader.fragmentShader='varying vec3 vFinish,vLocal;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`

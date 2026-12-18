@@ -52,7 +52,9 @@
         float edge=1.-smoothstep(.04,.16+.06*y,line);
         float wash=(1.-smoothstep(.12,.72,abs(x)))*(.54+.22*f);
         float fade=smoothstep(.0,.12,y)*(1.-smoothstep(.35,1.,y));
-        gl_FragColor=vec4(.76,.94,1.,(edge*.72+wash)*fade*opacity);
+        float turbulence=sin(93.*x+f*2.)*sin(127.*y+3.*f-time*7.);
+        float crossWave=pow(.5+.5*cos(64.*y-9.*time-13.*abs(x)+f),3.);
+        gl_FragColor=vec4(.76,.94,1.,(edge*(.47+.53*crossWave)+wash)*fade*opacity*(.92+.28*turbulence));
       }`
   });
 
@@ -98,6 +100,11 @@
     for (let i = 0; i < NP; i++) {
       if (pLife[i] <= 0) { pAl[i] = 0; continue; }
       pLife[i] -= dt; const j = i * 3; pV[j + 1] -= pG[i] * dt;
+      if(pCol[j]<.32){
+        const age=pMax[i]-pLife[i];
+        pV[j]+=(1.85+.38*Math.sin(pPos[j+2]+age)-pV[j])*dt*.85;
+        pV[j+1]*=1.-dt*.27;
+      }
       pPos[j] += pV[j] * dt; pPos[j + 1] += pV[j + 1] * dt; pPos[j + 2] += pV[j + 2] * dt;
       pSize[i] += pGrow[i] * dt; pAl[i] = pLife[i] > 0 ? pA0[i] * Math.min(1, pLife[i] / pMax[i] * 1.6) : 0;
     }
@@ -185,6 +192,11 @@
   FX.boom = (x, y, z, s) => {
     if (!visAt(x, z)) return;
     SFX.boom(x, z, s);
+    emit(x,y,z,0,1,0,.18,4*s,9*s,0xfff5ce,1);
+    for(let i=0;i<13;i++){
+      const a=i*2.4,r=rnd(2,7)*s;
+      emit(x,y,z,Math.sin(a)*r,rnd(3,9)*s,Math.cos(a)*r,rnd(.35,1.14),.34*s,-.12*s,0xffb044,1,12*s)
+    }
     for (let i = 0; i < 14; i++) emit(x, y, z, rnd(-2, 2) * s, rnd(1, 5) * s, rnd(-2, 2) * s, rnd(.4, .9), 1.6 * s, 2.5 * s, i % 3 ? 0xff8a2a : 0xffe08a, 1, 4);
     for (let i = 0; i < 12; i++) emit(x + rnd(-1, 1), y + 1, z + rnd(-1, 1), rnd(-1, 1), rnd(2, 5), rnd(-1, 1), rnd(2.5, 5), 2 * s, 2.2, 0x1c1c1c, .75);
   };
@@ -212,7 +224,18 @@
     points = new THREE.Points(pg, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, fog: false, uniforms: { sc: { value: 500 } },
       vertexShader: 'attribute vec3 aCol;attribute float aSize,aAl;uniform float sc;varying vec3 c;varying float al;void main(){c=aCol;al=aAl;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*sc/max(1.,-mv.z);gl_Position=projectionMatrix*mv;}',
-      fragmentShader: 'varying vec3 c;varying float al;void main(){float d=length(gl_PointCoord-.5);if(d>.5||al<=0.)discard;gl_FragColor=vec4(c,al*smoothstep(.5,.15,d));}'
+      fragmentShader: `varying vec3 c;varying float al;
+        void main(){
+          vec2 uv=gl_PointCoord-.5;
+          float d=length(uv)*2.;
+          if(d>1.||al<=0.)discard;
+          float billow=sin(uv.x*19.+sin(uv.y*14.))*cos(uv.y*16.+uv.x*9.);
+          float density=1.-smoothstep(.14,1.,d+.17*billow*d);
+          vec3 color=c;
+          if(c.r<.32)color+=vec3(.115,.12,.13)*(.64-uv.y+.32*billow);
+          else if(c.b<.9)color=mix(c*vec3(.85,.49,.22),vec3(1.,.95,.66),density*al);
+          gl_FragColor=vec4(color,al*density*(1.-smoothstep(.87,1.,d)));
+        }`
     }));
     points.frustumCulled = false; points.renderOrder = 5; scene.add(points);
     selRing = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 48), new THREE.MeshBasicMaterial({ color: 0xe8dcc0, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false, fog: false }));
@@ -221,7 +244,7 @@
   }
   function resize() {
     W = window.innerWidth; H = window.innerHeight; renderer.setPixelRatio(Pacific.pixelRatio()); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
-    points.material.uniforms.sc.value = H / (2 * Math.tan(camera.fov * Math.PI / 360));
+    points.material.uniforms.sc.value = H * renderer.getPixelRatio() / (2 * Math.tan(camera.fov * Math.PI / 360));
     const m = $('map'), dpr = Math.min(window.devicePixelRatio || 1, 2); m.width = W * dpr; m.height = H * dpr;
   }
   const TOD = [[0, -30, 0x040913, 0x0c1424, 0x8fa3c8, .1, .3], [238, -12, 0x07101f, 0x1a2036, 0x8fa3c8, .1, .32], [270, -3, 0x14264a, 0x8a6258, 0xff9a66, .35, .6], [318, 5, 0x27457a, 0xe8a47a, 0xffb070, .75, .68], [395, 20, 0x3a72b8, 0xc4d9ea, 0xfff0d8, 1.12, .78], [720, 80, 0x3570ba, 0xc8dcec, 0xffffff, 1.2, .82], [1020, 26, 0x3a72b8, 0xc4d9ea, 0xfff0d8, 1.1, .78], [1115, 5, 0x2c4a86, 0xeea272, 0xff9a60, .7, .55], [1200, -5, 0x0c1830, 0x5c4450, 0xff7755, .2, .35], [1250, -12, 0x07101f, 0x1a2036, 0x8fa3c8, .1, .32], [1440, -30, 0x040913, 0x0c1424, 0x8fa3c8, .1, .3]];
@@ -237,7 +260,7 @@
     const sc = cA.setHex(a[4]).lerp(cB.setHex(b[4]), k), I = L(a[5], b[5]);
     sky.material.uniforms.sunCol.value.copy(sc); ocean.material.uniforms.sunCol.value.copy(sc).multiplyScalar(I);
     sky.material.uniforms.sunDir.value.copy(dir); ocean.material.uniforms.sunDir.value.copy(dir);
-    sunL.color.copy(sc); sunL.intensity = I * 1.5; sunL.position.copy(dir).multiplyScalar(1000); hemi.intensity = L(a[6], b[6]) * 1.3;
+    sunL.color.copy(sc); sunL.intensity = I * (1.5-.82*Math.min(I,1)); sunL.position.copy(dir).multiplyScalar(1000); hemi.intensity = L(a[6], b[6]) * (1.3-.39*Math.min(I,1));
     ocean.material.uniforms.deep.value.setHex(0x0a2f52).multiplyScalar(.3 + .7 * I / 1.2);
   }
 
@@ -304,7 +327,7 @@
     }
     for (const [u, v] of views) if (u.isFlight && u.dead) dropView(u, v);
     if (sel && (sel.isFlight ? !sel.dead : true) && shown(sel) && !(sel.dead && views.get(sel) && views.get(sel).sink >= 1)) {
-      selRing.visible = true; const r = sel.isBase ? 55 : sel.isFlight ? 6 : sel.len / 100 * SCL * .75; selRing.scale.set(r, r, 1); selRing.position.set(sel.x, sel.isFlight ? sel.alt : .25, sel.z);
+      selRing.visible = true; const r = sel.isBase ? 55 : sel.isFlight ? 6 : sel.len / 100 * SCL * .75; selRing.material.opacity=.8*THREE.MathUtils.smoothstep(cam.dist/r,1.7,4.8); selRing.scale.set(r, r, 1); selRing.position.set(sel.x, sel.isFlight ? sel.alt : .25, sel.z);
     } else selRing.visible = false;
   }
   function place(el, x, y, z) {
@@ -643,7 +666,7 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
   let last = 0, uiAt = 0;
   function frame(now) {
     requestAnimationFrame(frame); const dtR = Math.min(.1, (now - last) / 1000 || 0); last = now;
-    if(coast(dtR,!started))return;
+    if(coast(dtR,!started))return;skin.userData.propAngle.value=Pacific.still?0:now*.024;
     if (!S) { renderer.render(scene, camera); return; }
     if (started && !S.over) {
       let att = null;
