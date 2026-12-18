@@ -1,7 +1,11 @@
 (() => {
   const dialog=document.getElementById('exhibit'),canvas=dialog.querySelector('canvas'),list=dialog.querySelector('select');
   const groups=[
-    ['中途岛 · 舰艇',[['CV','蓝灰甲板'],['CV','木色甲板',true,-1],['DD','驱逐舰'],['BB','战列舰'],['CA','重巡洋舰'],['CL','轻巡洋舰'],['SS','潜艇']]],
+    ['中途岛 · 航母',[
+      ['CV','企业号 · CV-6',false,1,'企业'],['CV','约克城号 · CV-5',false,1,'约克城'],['CV','大黄蜂号 · CV-8',false,1,'大黄蜂'],
+      ['CV','赤城号',true,-1,'赤城'],['CV','加贺号',true,1,'加贺'],['CV','苍龙号',true,1,'苍龙'],['CV','飞龙号',true,-1,'飞龙']
+    ]],
+    ['中途岛 · 舰艇',[['DD','驱逐舰'],['BB','战列舰'],['CA','重巡洋舰'],['CL','轻巡洋舰'],['SS','潜艇']]],
     ['中途岛 · 飞机',['F4F','A6M','SBD','D3A','TBD','B5N','PBY','E13','F2A','TBF','SB2U','B17'].map(t=>[t,t,['A6M','D3A','B5N','E13'].includes(t)])],
     ['午夜之锤',[['wing','飞翼'],['jet','双垂尾飞机'],['liner','大型加油机']]],
     ['敌后 48 小时',[['rescue','救援直升机'],['twin','双发飞机'],['cargo','运输机']]]
@@ -12,7 +16,7 @@
     rows.forEach(row=>{group.append(new Option(row[1],items.length));items.push(row)});
     list.append(group)
   }
-  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js?v=6';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
+  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js?v=7';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
   let sun,fill,floor,renderer,scene,camera,model,drag,yaw,pitch,zoom,frame,last,init;
   const spin=dialog.querySelector('#spin'),caption=dialog.querySelector('output');
   function rotation(v){spin.setAttribute('aria-pressed',v);spin.textContent=v?'暂停旋转':'自动旋转'}
@@ -43,20 +47,23 @@
     floor.visible=pitch>.02;renderer.render(scene,camera)
   }
   function reset(){
-    const ship=list.selectedIndex<7;
+    const ship=['CV','BB','CA','CL','DD','SS'].includes(items[list.selectedIndex][0]);
     yaw=ship?2.13:2.45;pitch=ship?.38:.49;
     zoom=camera.aspect>1.3?(ship?1.62:1.34):1.04
   }
   function choose(){
     if(!renderer)return;
+    invalidate();
     if(model){scene.remove(model);model.material.dispose();model.children.forEach(h=>h.children.forEach(m=>{m.geometry.dispose();m.material.dispose()}))}
-    const [type,title,jp,side]=items[list.selectedIndex];
-    model=IslandArt.object(type,10,jp,side);
+    const [type,title,jp,side,name]=items[list.selectedIndex];
+    const compare=model?.name==='CV'&&type==='CV';
+    model=IslandArt.object(type,10,jp,side,name);
+    model.name=type;
     const center=model.geometry.boundingBox.getCenter(new THREE.Vector3());model.position.copy(center).negate();
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
     floor.position.y=model.geometry.boundingBox.min.y-center.y-.14;
-    scene.add(model);reset();
-    caption.textContent=(list.selectedIndex+1)+' / '+items.length+'　'+title;
+    scene.add(model);if(!compare)reset();
+    caption.textContent=(list.selectedIndex+1)+' / '+items.length+'　'+title+(name?(side<0?' · 左舷舰岛':' · 右舷舰岛'):'');
   }
   function setup(){
     const T=THREE;
@@ -71,7 +78,10 @@
     key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.021;
     floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.26}));
     floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
-    scene.add(key,rim,fill,floor);
+    const softbox=new T.DirectionalLight(0xd1e6ff,.69);
+    softbox.position.set(0,1,2);
+    camera.add(softbox);
+    scene.add(camera,key,rim,fill,floor);
     const lights=document.createElement('button');
     lights.textContent='光照 · 晴昼';dialog.querySelector('.tools').append(lights);
     let phase=0;
@@ -92,6 +102,11 @@
   dialog.querySelector('#smaller').onclick=()=>scale(1/1.2);
   dialog.querySelector('#center').onclick=reset;
   spin.onclick=()=>rotation(spin.getAttribute('aria-pressed')!=='true');
+  for(const [label,a,h] of [['左舷',-1.57,.105],['右舷',1.57,.105],['俯视',1.57,1.569]]){
+    const button=document.createElement('button');button.textContent=label;
+    button.onclick=()=>{rotation(false);yaw=a;pitch=h;zoom=Math.min(1.78,Math.max(1.02,camera.aspect*1.02));invalidate()};
+    dialog.querySelector('.angles').append(button)
+  }
   list.onchange=choose;
   dialog.onclose=()=>{
     cancelAnimationFrame(frame);frame=0;drag=null;

@@ -84,3 +84,6 @@ button,a{touch-action:manipulation}
 .packActions{display:flex;flex-wrap:wrap;gap:8px}
 .quality{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
 @media(max-width:450px){#offline,#museum,.filter-btn,.share-all-btn{font-size:12px;padding:10px;min-height:42px}.toolbar{gap:7px}#pack{padding:16px}.mast{gap:6px}}
+#exhibit .angles{display:flex;gap:6px;margin-top:10px}
+#exhibit .angles button{flex:1;padding:9px 4px}
+@media(max-width:540px){#exhibit canvas{height:clamp(214px,39dvh,370px)}#exhibit{padding:14px}#exhibit output{font-size:13px}}

@@ -61,7 +61,7 @@
   /* ---------- 舰艇模型 ---------- */
   function shipGeo(s) {
     const L = s.len / 100 * SCL, jp = s.side === 'JP';
-    return IslandArt.geometry(s.cls,L,jp,s.isl||1);
+    return IslandArt.geometry(s.cls,L,jp,s.isl||1,false,s.isCV?s.name:"");
   }
   function planeGeo(type, side) {
     const scale=type==='B17'?2.3:type==='PBY'?2:type==='TBF'?1.35:1;
@@ -291,6 +291,17 @@
       if (!vis) { v.lb.style.display = 'none'; continue; }
       if (s.isBase) { if (s.fire > .5 && Math.random() < .3) emit(rnd(-25, 20), 1, rnd(0, 10), rnd(.5, 1.5), rnd(2, 4), rnd(-.3, .3), rnd(3, 6), 3, 2.5, 0x222222, .6); }
       else {
+        const geo=v.hull.geometry;
+        // One named hull per battle. Never disclose enemy readiness through its appearance.
+        if(geo.userData.deckStarts){
+          let count=6;
+          if(s.side===P){
+            let ready=0;
+            for(const type in s.air)ready+=s.air[type].ready;
+            count=Math.min(6,Math.ceil(ready/10))
+          }
+          geo.setDrawRange(0,geo.userData.deckStarts[s.dead?0:count]??Infinity)
+        }
         let y = s.sub && s.sub.sm ? -v.L * .09 : 0, roll = 0;
         if (s.dead) { v.sink += dtR * .09; y -= v.sink * v.L * .22; roll = v.sink * .6; if (Math.random() < .3) emit(s.x + rnd(-2, 2), 1, s.z + rnd(-2, 2), rnd(-.5, .5), rnd(2, 4), rnd(-.5, .5), rnd(2, 4), 3, 2, 0x555555, .5); }
         v.mesh.position.set(s.x, y, s.z); const swell=Pacific.still||s.dead||s.sub?0:Math.sin(now*.00085+s.x*.012+s.z*.025);

@@ -138,9 +138,73 @@ const IslandArt=(()=>{
     }
     return g
   }
-  function vessel(type,jp,side){
-    const g=new Form(),carrier=type==='CV',sub=type==='SS',w=({CV:6.1,SS:4.2,BB:6.65,CA:5.4,CL:5.1,DD:4.9})[type]||5;
-    const c=jp?0x61686b:0x455e76,sup=mix(c,ivory,.21),h=carrier?6.3:sub?1.6:4.2;
+  // Art proportions in hundredths of hull length. Negative Z points forward.
+  const carriers={
+    企业:{beam:5.85,deck:6.68,bridge:-7,levels:4,stack:6.3,steel:0x445d73},
+    约克城:{beam:5.85,deck:6.68,bridge:-7.6,levels:4,stack:6.1,steel:0x50657a},
+    大黄蜂:{beam:5.85,deck:6.68,bridge:-6.7,levels:4,stack:6.45,steel:0x61707c},
+    赤城:{beam:6.04,deck:5.91,bridge:-2,levels:3,ports:[-7],steel:0x51585f},
+    加贺:{beam:6.48,deck:6.28,bridge:-15,levels:3,ports:[-3],steel:0x63696c},
+    苍龙:{beam:5.04,deck:5.84,bridge:-16,levels:3,ports:[-6,1],steel:0x616b72},
+    飞龙:{beam:5.24,deck:6.04,bridge:-1,levels:3,ports:[-10,-3],steel:0x59636b}
+  };
+  function tower(g,name,v,x,y,c,sup){
+    const z=v.bridge,top=y+v.levels*1.18;
+    const length=v.ports?6.6:name==='大黄蜂'?11:9.5;
+    for(let i=0;i<v.levels;i++){
+      const level=y+i*1.18,l=length-i*1.12,w=2.31-i*.16;
+      g.box(x,level,z,w,1.05,l,sup);
+      g.box(x,level+1.05,z,w+.35,.13,l+.31,c);
+      for(const sign of [-1,1]){
+        for(let j=0;j<5;j++)g.box(x+sign*w*.5,level+.49,z+l*(j-2)*.18,.07,.35,l*.12,black);
+        g.box(x+sign*.45,level+.49,z-l*.5,.71,.35,.09,black)
+      }
+    }
+    const mast=z+1.1,H=v.ports?4.6:6.3;
+    g.box(x,top,mast,.2,H,.2,c);
+    for(const sign of [-1,1]){
+      g.box(x+sign*1.11,top-1.2,z-1.5,1.26,.19,2.6,c);
+      g.brace([x+sign*.94,top-1,z-.94],[x,top+H*.77,mast],.105,sup);
+      g.brace([x+sign*2,top+H*.58,mast],[x,top+H,mast],.037,black);
+      g.brace([x,top+H,mast],[x,top-.8,z+sign*length*.44],.03,black)
+    }
+    g.box(x,top+H*.58,mast,4,.14,.19,sup);
+    g.box(x,top+.76,mast,1.35,.2,1.88,black);
+    if(v.ports){
+      // Downturned starboard uptakes, independent of island side.
+      for(const at of v.ports){
+        const width=v.ports.length===1?3.86:2.05;
+        const lip=v.deck+1.87;
+        const ring=(cx,cy,t,r)=>Array.from({length:16},(_,i)=>{
+          const a=i*tau/16,k=Math.cos(a)*r;
+          return [cx+k*Math.sin(t),cy+k*Math.cos(t),at+width*r*Math.sin(a)]
+        });
+        g.strip([ring(v.beam-.5,y-2.05,0,1),ring(lip-1,y-2.05,.36,1),ring(lip-.2,y-2.58,.93,.98),ring(lip,y-3.2,1.29,.94)],c,true);
+        g.strip([ring(lip,y-3.2,1.29,.97),ring(lip+.1,y-3.61,1.29,.96)],black,true);
+        g.face(ring(lip+.1,y-3.61,1.29,.96),0x0c1921)
+      }
+    }else{
+      // Rounded stack casing and lattice aerial.
+      const stackZ=z+8,cap=y+v.stack;
+      const oval=(h,r)=>Array.from({length:24},(_,i)=>[x+r*1.34*Math.cos(i*tau/24),h,stackZ+r*3.13*Math.sin(i*tau/24)]);
+      g.strip([oval(y,1),oval(cap-.52,.95)],c,true);
+      g.strip([oval(cap-.52,1),oval(cap,1)],black,true);g.face(oval(cap,1),0x141e25);
+      for(let j=-2;j<=2;j++)g.box(x,cap,stackZ+j,2.04,.09,.12,sup);
+      const az=mast,ay=top+H;
+      if(name==='约克城'){
+        g.box(x,ay-.42,az,2.23,.38,1.75,c);
+        g.box(x,ay,az+.64,.11,2.86,.12,sup)
+      }
+      const width=name==='大黄蜂'?1.46:1.87;
+      for(let k=-4;k<=4;k++)g.box(x+k*width/4,ay,az,.063,1.72,.07,black);
+      for(let k=0;k<=4;k++)g.box(x,ay+k*.42,az,width*2,.07,.07,black);
+      g.box(x,y,stackZ+4.6,1.84,2.9,2.44,sup)
+    }
+  }
+  function vessel(type,jp,side,name){
+    const v=type==='CV'?(carriers[name]||carriers[jp?(side<0?'赤城':'加贺'):'企业']):null;
+    const g=new Form(),carrier=type==='CV',sub=type==='SS',w=v?.beam||({SS:4.2,BB:6.65,CA:5.4,CL:5.1,DD:4.9})[type]||5;
+    const c=v?.steel||(jp?0x61686b:0x455e76),sup=mix(c,ivory,.21),h=carrier?6.3:sub?1.6:4.2;
     if(sub){
       g.body([[-50,0],[-44,.74],[-35,.95],[-23,1],[24,1],[42,.56],[50,0]].map(([z,r])=>[z,w*r,w*r,-1.6]),c);
       g.box(0,h,-3,3.7,4,12,sup);g.box(0,h+4,-3,2.9,.5,11,c);g.box(0,h+4,-5,.48,4,.46,black);return g
@@ -158,13 +222,13 @@ const IslandArt=(()=>{
       for(let i=0;i<20;i++)g.box(sign*w1,h-.34,i*2.6-25,.09,.74,.09,sup);
     }
     if(carrier){
-      const deck=jp?0xba9766:0x465970,b=w*1.16;
+      const deck=jp?0xba9766:0x465970,b=v.deck;
       for(const s of [-1,1]){
         g.box(s*b*.86,h,-1,.43,1,90,sup);
         for(let j=0;j<12;j++)g.box(s*b*.93,h-.68,-41+j*7.4,.72,1.53,.53,sup);
       }
       for(let i=0;i<96;i++){
-        const half=b*Math.min(1,.78+Math.min(i,95-i)*.055);
+        const half=b*Math.min(1,(jp?.64:.78)+Math.min(i,95-i)*(name==="加贺"?.038:.055));
         g.box(0,h+.68,i-47.5,half*2,.42,1,mix(deck,black,(i*7%11)*.013));
       }
       const y=h+1.11;
@@ -174,28 +238,15 @@ const IslandArt=(()=>{
         g.box(s*2.46,y,z,.1,.04,5.5,black);g.box(0,y,z+s*2.75,5,.04,.1,black)
       }
       if(jp)g.disc(0,y+.09,-36,3.95,0xb42d26);
-      const x=(side||1)*b*.91;
-      for(let i=0;i<4;i++){
-        g.box(x,y+i*1.25,-7,2.54-i*.15,1.1,10-i*1.3,sup);
-        g.box(x,y+i*1.25+1.1,-7,2.7-i*.15,.16,10.1-i*1.3,c)
-      }
-      g.box(x,y+4,-7,2.18,.43,6.35,black);
-      g.box(x,y+5,-6,.22,6,.22,c);g.box(x,y+9,-6,3,.2,.18,c);
+      tower(g,name,v,(side||1)*b*.94,y,c,sup);
       for(const s of [-1,1]){
         for(let i=0;i<9;i++){
           g.box(s*b*.93,h-.39,i*8.1-32,.76,.39,6.7,c);
           g.box(s*b*.975,h+.01,i*8.1-32,.12,.13,6.64,ivory);
         }
         for(let i=0;i<5;i++)g.box(s*b*.52,y+.03,40+i*1.17,b*.64,.05,.49,ivory);
-        for(let i=0;i<7;i++)g.box(x+s*1.2,y+2.14,-10+i,.1,.43,.66,black);
       }
-      // Bridge wings, signal yards, tripod mast and bracing.
       for(const sign of [-1,1]){
-        g.brace([x+sign*.94,y+4,-8],[x,y+9,-6],.11,sup);
-        g.brace([x+sign*1.95,y+8,-6],[x,y+10.9,-6],.035,black);
-        g.brace([x,y+10.7,-6],[x,y+5,sign*6-6],.03,black);
-        g.box(x+sign*1.22,y+3.3,-9,1.3,.21,3.8,c);
-        for(let i=0;i<5;i++)g.box(x+sign*.98,y+4.1,-9+i,.16,.3,.63,0x132532);
         for(let i=0;i<8;i++){
           const z=-19+i*6.1;
           g.box(sign*w,4.18,z,.24,1.51,5.33,0x192c38);
@@ -203,12 +254,12 @@ const IslandArt=(()=>{
           g.brace([sign*(w+.19),4.18,z-2.6],[sign*(w+.19),5.69,z+2.6],.084,c)
         }
       }
-      g.box(x,y+6,-6,1.1,.16,2.83,black);
-      g.box(x,y+8,-6,4,.14,.19,sup);
       for(let i=0;i<7;i++)g.box(0,y+.074,31+i*1.26,11,.045,.066,black);
-      // Parked air group, all baked into the carrier mesh.
-      for(const side of [-1,1])for(let i=0;i<3;i++){
-        const px=side*3.22,z=10+i*5.4+(side+1)*.56,py=y+.67;
+      // Keep aircraft last so the draw range can reflect ready aircraft.
+      g.deckStarts=[];
+      for(let i=0;i<3;i++)for(const side of [-1,1]){
+        g.deckStarts.push(g.ix.length);
+        const px=side*2.91,z=10+i*5.4+(side+1)*.56,py=y+.67;
         const paint=jp?0xb8bdab:0x7893a6;
         g.disc(px,y+.061,z,1.12,mix(deck,black,.39),10);
         g.body([[-1.8,.16],[-1.64,.34],[-.48,.32],[1.55,.09],[1.9,0]].map(([a,b])=>[z+a,b,b,py-a*.104]),paint,px,8);
@@ -221,7 +272,7 @@ const IslandArt=(()=>{
           g.box(px+k*.35,y+.09,z-.82,.13,.62,.21,black)
         }
       }
-      if(!jp){g.box(x,y,1,2.5,6.1,5.9,c);g.box(x,y+6,1,2.63,.6,6,black)}
+
     }
     return g
   }
@@ -292,11 +343,11 @@ const IslandArt=(()=>{
     }
     return g
   }
-  function geometry(type,size=10,jp=false,side=1,kids=false){
-    const key=[type,size,jp,side,kids].join(':');
+  function geometry(type,size=10,jp=false,side=1,kids=false,name=""){
+    const key=[type,size,jp,side,kids,name].join(':');
     if(cache.has(key))return cache.get(key);
     const boat=['CV','SS','DD','CL','CA','BB'].includes(type);
-    const g=boat?vessel(type,jp,side):paint[type]?classic(type,jp):modern(type);
+    const g=boat?vessel(type,jp,side,name):paint[type]?classic(type,jp):modern(type);
     if(boat&&type!=='CV'&&type!=='SS'){
       const c=jp?0x757674:0x586f85,upper=mix(c,ivory,.24);
       const [beam,tiers,funnels,bridge]=({BB:[9,5,2,-10],CA:[7,4,2,-14],CL:[6.2,3,3,-18],DD:[5.4,2,2,-17]})[type];
@@ -324,7 +375,7 @@ const IslandArt=(()=>{
       const accent=jp?[1,.31,.22]:[.15,.48,1];
       for(let j=0;j<3;j++)g.c[i+j]=g.c[i+j]*.63+accent[j]*.37;
     }
-    const geo=g.mesh(size);cache.set(key,geo);return geo
+    const geo=g.mesh(size);if(g.deckStarts)geo.userData.deckStarts=g.deckStarts;cache.set(key,geo);return geo
   }
   // Finish channels distinguish painted skins, glazing, timber and dark trim.
   function material(kids=false){
@@ -362,8 +413,8 @@ const IslandArt=(()=>{
     };
     return mat
   }
-  function object(type,size=10,jp=false,side=1){
-    const m=new T.Mesh(geometry(type,size,jp,side),material());
+  function object(type,size=10,jp=false,side=1,name=""){
+    const m=new T.Mesh(geometry(type,size,jp,side,false,name),material());
     if(type==='rescue'){
       const hub=new T.Group();hub.position.y=size*.147;hub.name='rotor';
       const blade=new T.BoxGeometry(size*.95,size*.006,size*.025),dark=new T.MeshPhongMaterial({color:0x353c43});
