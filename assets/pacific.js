@@ -104,8 +104,7 @@ const Pacific = (() => {
     sky.material.uniforms.time.value=sea.material.uniforms.time.value=still?0:t;
   }
   function pixelRatio(){
-    const budget=matchMedia('(pointer: coarse)').matches?1250000:2400000;
-    return Math.min(devicePixelRatio||1,2,Math.sqrt(budget/(innerWidth*innerHeight)));
+    return Island.ratio();
   }
   return {skyMesh,water,color,place,still,pixelRatio};
 })();
@@ -206,6 +205,6 @@ function coastViewer(renderer,kids){
       bird.children[0].rotation.z=flap;bird.children[1].rotation.z=-flap;
     });
     Pacific.color(sky,sea,phase,Pacific.still?1:1-Math.exp(-dt*3.5));
-    Pacific.place(sky,sea,camera,t);renderer.render(scene,camera);return true;
+    Pacific.place(sky,sea,camera,t);if(Island.draw(performance.now(),!panel.open))renderer.render(scene,camera);return true;
   };
 }

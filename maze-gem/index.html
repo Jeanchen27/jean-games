@@ -101,7 +101,7 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 <link rel="stylesheet" href="../assets/motion.css">
 <link rel="stylesheet" href="../assets/story.css">
 
-<script src="../assets/passport.js" data-game="maze-gem"></script>
+<script src="../assets/passport.js?v=5" data-game="maze-gem"></script>
 <script src="../assets/story.js?v=island2"></script>
 <link rel="icon" href="../assets/compass.svg">
 </head>
@@ -228,7 +228,7 @@ function resize(){
   const wide=matchMedia("(min-width:900px) and (min-height:570px), (max-height:570px) and (orientation:landscape) and (min-width:620px)").matches;
   var w=$("board").clientWidth,h=window.innerHeight-(wide?46:378);
   W=Math.max(240,Math.min(w,Math.max(h,246),wide?740:492));
-  var dpr=window.devicePixelRatio||1;
+  var dpr=Island.ratio(W,W);
   cv.style.width=W+"px";cv.style.height=W+"px";cv.width=Math.round(W*dpr);cv.height=Math.round(W*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);delete cv.dataset.ready;
 }
@@ -339,7 +339,7 @@ function draw(){
 function loop(){
   if(S){const now=performance.now();var k=reduce?1:1-Math.exp(-(now-previousFrame)/42);previousFrame=now;S.ax+=(S.px-S.ax)*k;S.ay+=(S.py-S.ay)*k;
     if(Math.abs(S.px-S.ax)<0.01)S.ax=S.px;if(Math.abs(S.py-S.ay)<0.01)S.ay=S.py}
-  if(!modalOpen||!cv.dataset.ready){draw();cv.dataset.ready="1"}requestAnimationFrame(loop);
+  if(!cv.dataset.ready||(!modalOpen&&Island.draw(performance.now()))){draw();cv.dataset.ready="1"}requestAnimationFrame(loop);
 }
 function refresh(){
   storeMaze();
@@ -568,6 +568,8 @@ document.addEventListener("keydown",function(e){
   if(m!=null&&!modalOpen){e.preventDefault();unlock();move(m)}
 });
 var sx=0,sy=0,sw=false;
+cv.addEventListener("pointercancel",()=>{sw=false});
+Island.cancel(()=>{sw=false;stopHold();});
 cv.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;sw=true});
 cv.addEventListener("pointerup",function(e){if(!sw)return;sw=false;unlock();var dx=e.clientX-sx,dy=e.clientY-sy;
   if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;

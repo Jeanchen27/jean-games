@@ -1,0 +1,66 @@
+const root=self.registration.scope;
+const prefix='jean-island:'+root+':',active=prefix+VERSION;
+const entries=Object.keys(FILES);
+async function progress(done){
+  for(const client of await self.clients.matchAll({includeUncontrolled:true,type:'window'})){
+    if(client.url.startsWith(root))client.postMessage({kind:'island-progress',done,total:entries.length})
+  }
+}
+async function install(){
+  const cache=await caches.open(active);
+  let done=0;
+  // Keep the old version until the new copy has passed every integrity check.
+  async function save(path){
+    const address=new URL(path,root);
+    const previous=await cache.match(address);
+    if(!previous){
+      for(let i=0;i<3;i++){
+        try{
+          const response=await fetch(address.href+'?pack='+VERSION+'-'+i,{cache:'no-store',signal:self.AbortSignal?.timeout?.(25000)});
+          if(!response.ok)throw Error(path);
+          const digest=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());
+          const hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+          if(hex!==FILES[path])throw Error('Version mismatch '+path);
+          await cache.put(address,response);
+          break
+        }catch(error){if(i===2)throw error}
+      }
+    }
+    if(++done%4===0||done===entries.length)await progress(done)
+  }
+  for(let i=0;i<entries.length;i+=5)await Promise.all(entries.slice(i,i+5).map(save));
+  await self.skipWaiting()
+}
+self.addEventListener('install',e=>e.waitUntil(install()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  await self.clients.claim();
+  for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==active)await caches.delete(name);
+})()));
+self.addEventListener('message',e=>{
+  if(e.data==='check-pack')e.waitUntil((async()=>{
+    const keys=new Set((await (await caches.open(active)).keys()).map(k=>k.url));
+    e.ports[0].postMessage({ready:entries.every(p=>keys.has(new URL(p,root).href)),version:VERSION})
+  })())
+});
+async function serve(request,address){
+  const saved=await caches.match(address,{cacheName:active});
+  if(!saved)return fetch(request);
+  const range=request.headers.get('Range');
+  if(!range)return saved;
+  const m=/^bytes=(\d*)-(\d*)$/.exec(range);
+  if(!m||(!m[1]&&!m[2]))return saved;
+  const content=await saved.blob(),size=content.size;
+  const start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));
+  const end=m[1]&&m[2]?Math.min(size-1,Number(m[2])):size-1;
+  if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  return new Response(content.slice(start,end+1),{status:206,headers:{
+    'Content-Type':content.type||'audio/mpeg','Accept-Ranges':'bytes','Content-Length':String(end-start+1),
+    'Content-Range':'bytes '+start+'-'+end+'/'+size
+  }})
+}
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET'||!e.request.url.startsWith(root))return;
+  const address=new URL(e.request.url);address.search='';address.hash='';
+  if(address.pathname.endsWith('/'))address.pathname+='index.html';
+  if(Object.prototype.hasOwnProperty.call(FILES,address.href.slice(root.length)))e.respondWith(serve(e.request,address))
+});

@@ -150,7 +150,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--abyss);font-fami
 }
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
-<script src="../assets/passport.js" data-game="deepblue"></script>
+<script src="../assets/passport.js?v=5" data-game="deepblue"></script>
 <link rel="icon" href="../assets/compass.svg">
 </head>
 <body>
@@ -350,12 +350,12 @@ const LEVELS=[
 /* ---------- 渲染器 ---------- */
 const renderer=createGameRenderer({canvas:$('c'),antialias:true});
     if(!renderer)return;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(60,1,.5,1400);
 const hemi=new THREE.HemisphereLight(0xcfefff,0x35506a,1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(.4,1,.3);scene.add(sun);
-function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?74:60;camera.updateProjectionMatrix()}
+function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setPixelRatio(Island.ratio(w,h));renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?74:60;camera.updateProjectionMatrix()}
 window.addEventListener('resize',resize);resize();
 
 /* ---------- 潜艇模型 ---------- */
@@ -934,6 +934,12 @@ document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('pointerdo
 document.querySelectorAll('[data-hold]').forEach(b=>{const k=b.dataset.hold,off=()=>{hold[k]=0;b.classList.remove('on')};
  b.addEventListener('pointerdown',e=>{e.preventDefault();hold[k]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,off))});
 const J=$('joy'),knob=$('knob');
+Island.cancel(()=>{
+ joy.id=null;joy.x=joy.y=0;knob.style.transform='';
+ for(const k in hold)hold[k]=0;
+ for(const k in keys)keys[k]=0;
+ document.querySelectorAll('[data-hold].on').forEach(b=>b.classList.remove('on'));
+});
 function jmv(e){const r=J.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;knob.style.transform=`translate(${x*40}px,${y*40}px)`}
 J.addEventListener('pointerdown',e=>{e.preventDefault();joy.id=e.pointerId;try{J.setPointerCapture(e.pointerId)}catch(_){}jmv(e)});
 J.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)jmv(e)});
@@ -1058,7 +1064,7 @@ function frame(now){requestAnimationFrame(frame);mixSea();const dt=Math.min(.05,
  shafts.visible=L.base===0&&camera.position.y<0;
  light.strength.value=.54*Math.exp(camera.position.y*.026);
  light.aspect.value=camera.aspect;light.heading.value=Math.sin(sub.yaw)*.5+camera.position.x*.002;
- renderer.render(scene,camera)}
+ if(Island.draw(now,paused||inMenu))renderer.render(scene,camera)}
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
 
 region=0;loadLevel(-1);showMenu();requestAnimationFrame(frame);

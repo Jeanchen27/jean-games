@@ -66,7 +66,7 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 #apron #leaveApron{background:#fdce77;color:#1b2947}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
-<script src="../assets/passport.js" data-game="b2"></script>
+<script src="../assets/passport.js?v=5" data-game="b2"></script>
 <link rel="icon" href="../assets/compass.svg">
 <link rel="stylesheet" href="../assets/chapters.css">
 <script src="../assets/chapters.js"></script>
@@ -109,7 +109,7 @@ var SHAFT=[{n:'通风井 A',x:-170,z:-240,hits:0,asg:0},{n:'通风井 B',x:170,z
 /* ---------- renderer / scene ---------- */
 var glc=$('gl'),renderer=createGameRenderer({canvas:glc,antialias:true,logarithmicDepthBuffer:true});
     if(!renderer)return;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+
 renderer.autoClear=false;
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0xcfe3f2);
@@ -837,6 +837,7 @@ function startCard(){
   card('<h1><small>OPERATION MIDNIGHT HAMMER · 2025.6.21–22</small>午夜之锤</h1>'+
   '<p>你是长机机长。率领 <b>7 架 B-2「幽灵」</b>从美国密苏里州怀特曼空军基地夜间起飞，横越大西洋与地中海，空中加油后突入伊朗，向<b>福尔多</b>地下核设施的通风井投下 GBU-57 钻地弹，再不间断飞回本土。</p>'+
   '<p class="flow">①夜间起飞 → ②大西洋空中加油 → ③突防 → ④投弹 → ⑤返航着陆</p>'+
+  '<a href="../index.html" style="display:inline-block;color:inherit;padding:10px">返回游戏大厅</a>'+
   '<div class="row"><button class="go" data-act="start">开始任务</button><button class="alt" data-act="apron">机场观景</button></div>'+
   '<details><summary style="cursor:pointer;padding:12px">操作说明与视角设置</summary><ul><li><b>左下摇杆</b>：转向与俯仰　<b>右下红键</b>：起飞 / 投弹</li>'+
   '<li><b>视角</b>：座舱第一视角 · 尾随 · 编队 · 轰炸瞄准 · 飞越镜头</li><li><b>自动驾驶</b>：一键代飞（对接加油、进近着陆都可以），动摇杆即接管</li>'+
@@ -883,7 +884,8 @@ $('bMute').addEventListener('click',function(){S.mute=!S.mute;if(S.mute)Chapters
   function up(e){if(e.pointerId!==id)return;id=null;jx=jy=0;kn.style.transform=''}
   st.addEventListener('pointerdown',function(e){id=e.pointerId;try{st.setPointerCapture(id)}catch(x){}mv(e);e.preventDefault()});
   st.addEventListener('pointermove',function(e){if(e.pointerId===id)mv(e)});
-  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);st.addEventListener('lostpointercapture',up);
+  Island.cancel(()=>{id=null;jx=jy=0;kn.style.transform='';for(const k in keys)keys[k]=false;tid=null});
   var th=$('thr'),tid=null;
   function tv(e){var r=th.getBoundingClientRect();S.thr=clamp(1-(e.clientY-r.top)/r.height,0,1);uiThr()}
   th.addEventListener('pointerdown',function(e){tid=e.pointerId;try{th.setPointerCapture(tid)}catch(x){}tv(e);e.preventDefault()});
@@ -903,7 +905,7 @@ document.addEventListener('contextmenu',function(e){e.preventDefault()});
 
 function resize(){
   W=window.innerWidth;H=window.innerHeight;DPR=Math.min(window.devicePixelRatio||1,2);
-  renderer.setSize(W,H,false);cam.aspect=W/H;cam.fov=W<H?82:62;cam.updateProjectionMatrix();
+  renderer.setPixelRatio(Island.ratio(W,H));renderer.setSize(W,H,false);cam.aspect=W/H;cam.fov=W<H?82:62;cam.updateProjectionMatrix();
   hud.width=W*DPR;hud.height=H*DPR;mapc.width=W*DPR;mapc.height=H*DPR;
 }
 window.addEventListener('resize',resize);resize();
@@ -918,6 +920,7 @@ function frame(now){
   update(dt);uiSteps();
   if(S.state==='map'){drawHUD();return}
   camUpdate(dt);
+  if(!Island.draw(now,S.state==='menu'&&!$('apron').open))return;
   apronShadow.visible=base.visible&&S.state!=='map'&&plane.position.y<22;
   apronShadow.position.set(plane.position.x,.21,plane.position.z);
   apronShadow.rotation.z=plane.rotation.y;

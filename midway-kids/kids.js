@@ -256,7 +256,7 @@
       cloud.position.x=cloud.userData.origin+Math.sin(tNow*.12+cloud.position.z)*8;
       cloud.position.y=cloud.userData.alt+Math.sin(tNow*.36+cloud.position.z)*.85;
     }
-    renderer.render(scene, camera);
+    if(Island.draw(now,!playing))renderer.render(scene, camera);
   }
 
   function boot() {
@@ -264,7 +264,8 @@
     const cv = $('c'); let downAt = 0, dx0 = 0, dy0 = 0;
     cv.addEventListener('pointerdown', e => { hold.down = true; hold.x = e.clientX; hold.y = e.clientY; downAt = performance.now(); dx0 = e.clientX; dy0 = e.clientY; sInit(); if (playing && LV[level].tap && !L.done) LV[level].tap(e.clientX, e.clientY); });
     cv.addEventListener('pointermove', e => { if (hold.down) { hold.x = e.clientX; hold.y = e.clientY; } });
-    const up = () => { hold.down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+    const up = () => { hold.down = false; };
+    Island.cancel(()=>{up();for(const k in keys)keys[k]=false}); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
     window.addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ' && playing && LV[level].act) { LV[level].act(); e.preventDefault(); } }); window.addEventListener('keyup', e => keys[e.key] = false);
     document.addEventListener('click', e => { if (e.target.closest('button')) { sInit(); sfx.click(); } }, true);
     $('act').addEventListener('pointerdown', e => { e.preventDefault(); sInit(); if (playing && LV[level].act) LV[level].act(); });

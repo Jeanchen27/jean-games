@@ -71,3 +71,16 @@ button,a{touch-action:manipulation}
 #journal .prefs input{accent-color:#3bbdaf;width:17px;height:17px;vertical-align:middle}
 .island-still #panorama{animation:none}
 .island-still .preview img,.island-still .card,.island-still .brand img{transition:none;transform:none}
+#pack{width:min(92vw,445px);background:#0c2336;color:#edf9ff;padding:22px;border-radius:24px;border:1px solid #477286}
+#pack::backdrop{background:#02101ac9;backdrop-filter:blur(7px)}
+#pack p,#pack small{line-height:1.7;color:#bdd1df;font-size:14px}
+#pack small{font-size:12px}
+#pack h2{margin-top:6px}
+#pack button,#offline{border:1px solid #5cacbf77;border-radius:22px;color:#99eddf;background:#113449;padding:11px 15px;cursor:pointer;font:600 14px system-ui}
+#pack .close{float:right;font-size:21px;padding:4px 12px}
+#pack #downloadPack{color:#103344;background:#7ae0cc}
+#pack button:disabled{opacity:.6}
+#packMeter{width:100%;margin-bottom:12px;accent-color:#63ead4}
+.packActions{display:flex;flex-wrap:wrap;gap:8px}
+.quality{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+@media(max-width:450px){#offline,#museum,.filter-btn,.share-all-btn{font-size:12px;padding:10px;min-height:42px}.toolbar{gap:7px}#pack{padding:16px}.mast{gap:6px}}

@@ -364,8 +364,11 @@
       .preview:hover img{transform:scale(1.055)}
     }
   </style>
-<link rel="stylesheet" href="assets/hall.css">
+<link rel="stylesheet" href="assets/hall.css?v=5">
 <link rel="icon" href="assets/compass.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/island-180.png">
+<meta name="theme-color" content="#0a2032">
 </head>
 <body>
   <div class="wrap">
@@ -383,6 +386,7 @@
         <button class="filter-btn" data-filter="kids">亲子探险 4</button>
         <button class="filter-btn" data-filter="history">历史模拟 4</button>
         <button class="filter-btn" data-filter="favorites">我的收藏</button>
+        <button id="offline">保存离线版</button>
         <button id="museum">3D 模型展厅 ↗</button>
         <button class="share-all-btn" id="copyHomeBtn">分享大厅</button>
       </div><p hidden id="empty">还没有收藏。点游戏封面上的星星，就能把它放在这里。</p>
@@ -618,6 +622,7 @@
     <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
     <h2>我的探险护照</h2>
     <form id="identity"><select id="avatar" aria-label="头像"><option>鲸</option><option>星</option><option>岛</option><option>月</option></select><input id="nick" maxlength="16" required aria-label="昵称"><button>保存</button></form>
+    <label class="quality">画面质量 <select id="quality"><option value="auto">自动</option><option value="eco">省电</option><option value="high">高清</option></select></label>
     <div class="prefs"><label><input type="checkbox" id="silence"> 默认静音</label><label><input type="checkbox" id="still"> 减少装饰动画</label></div><small>新打开的游戏使用这些设置，动态效果也遵循系统偏好。</small>
     <h3 id="rank"></h3><div id="badges"></div>
     <h3>游玩记录</h3><div id="historyList"></div>
@@ -625,8 +630,8 @@
     <button id="backup">导出备份</button> <button id="restore">导入备份</button><input type="file" id="upload" accept=".json" hidden>
     <p id="message" role="status"></p>
   </dialog>
-  <script src="assets/passport.js"></script>
-  <script src="assets/hall.js"></script>
+  <script src="assets/passport.js?v=5"></script>
+  <script src="assets/hall.js?v=5"></script>
 <dialog id="exhibit">
   <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
   <h2>海空模型展厅</h2>
@@ -636,5 +641,15 @@
   <div class="tools"><button id="spin">自动旋转</button><button id="smaller" aria-label="缩小">−</button><button id="larger" aria-label="放大">＋</button><button id="center">复位</button></div>
   <small>拖动查看不同角度。模型为游戏美术重建，部分同类机型和舰艇共用造型，大小已统一。</small>
 </dialog>
-<script src="assets/exhibit.js?v=phase4"></script>
+<script src="assets/exhibit.js?v=5"></script>
+<dialog id="pack" aria-labelledby="packTitle">
+<form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+<h2 id="packTitle">随身探险岛</h2>
+<p id="packInfo" role="status">一次保存七款游戏、模型展厅和海洋讲解，约 4.8 MB。完成后可断网打开。</p>
+<progress hidden id="packMeter"></progress>
+<div class="packActions"><button id="downloadPack">保存全部游戏</button><button id="installApp" hidden>安装到设备</button><button id="removePack" hidden>移除离线文件</button></div>
+<p>也可以在浏览器菜单中选择「添加到主屏幕」。安装后请在新入口确认离线状态。</p>
+<small>清理网站数据可能同时清除离线文件和进度。换设备前，可在探险护照里导出备份。</small>
+</dialog>
+<script src="assets/offline.js"></script>
 </body></html>

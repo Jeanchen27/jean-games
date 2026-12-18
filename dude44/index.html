@@ -54,7 +54,7 @@ button{font-family:inherit;color:#e8f1f8;border:0;padding:0;cursor:pointer}
 @media(max-height:490px){.valley{height:90px;object-fit:cover}}
 </style>
 <link rel="stylesheet" href="../assets/motion.css">
-<script src="../assets/passport.js" data-game="dude44"></script>
+<script src="../assets/passport.js?v=5" data-game="dude44"></script>
 <link rel="icon" href="../assets/compass.svg">
 <link rel="stylesheet" href="../assets/chapters.css">
 <script src="../assets/chapters.js"></script>
@@ -969,6 +969,7 @@ function startCard(){
   '<p>2026 年 4 月 3 日，一架美军 F-15E「打击鹰」在伊朗西南部扎格罗斯山区上空被击落。两名机组人员弹射，落在相距数英里的山里。接下来的两天，是一场和搜捕队赛跑的营救。</p>'+
   '<p>你将轮流扮演：<b>后座武器系统官</b>、<b>HH-60W 营救直升机机长</b>、<b>受伤的 A-10 飞行员</b>，以及<b>守临时跑道的地面指挥</b>。</p>'+
   '<p>第一幕 · 你坐在后座。留意画面里的提示，先让自己安全落地。</p>'+
+  '<a href="../index.html" style="display:inline-block;color:inherit;padding:10px">返回游戏大厅</a>'+
   '<div class="row"><button class="go" id="goStart" data-act="start" '+dis+'>'+(S.mapReady?'从头开始':'地图生成中…')+'</button></div>'+
   '<div class="chs">章节：<button data-act="ch-heli" '+dis+'>一 营救飞行员</button><button data-act="ch-a10" '+dis+'>插曲 A-10</button><button data-act="ch-p1" '+dis+'>二 黄昏</button>'+
   '<button data-act="ch-p2" '+dis+'>三 岩缝</button><button data-act="ch-p3" '+dis+'>四 着陆区</button><button data-act="ch-strip" '+dis+'>五 跑道</button></div>'+
@@ -1030,7 +1031,8 @@ $('bMute').addEventListener('click',function(){muted=!muted;this.textContent='�
   function up(e){if(e.pointerId!==id)return;id=null;jx=jy=0;kn.style.transform=''}
   st.addEventListener('pointerdown',function(e){id=e.pointerId;try{st.setPointerCapture(id)}catch(x){}mv(e);e.preventDefault()});
   st.addEventListener('pointermove',function(e){if(e.pointerId===id)mv(e)});
-  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);st.addEventListener('lostpointercapture',up);
+  Island.cancel(()=>{id=null;jx=jy=0;kn.style.transform='';for(const k in keys)keys[k]=false;beaconHeld=false});
 })();
 window.addEventListener('keydown',function(e){
   if(keys[e.code])return;keys[e.code]=true;
@@ -1044,11 +1046,11 @@ window.addEventListener('keydown',function(e){
 });
 window.addEventListener('keyup',function(e){keys[e.code]=false;if(e.code==='Space'||e.code==='KeyB')beaconHeld=false});
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
-function resize(){W=window.innerWidth;H=window.innerHeight;DPR=Math.min(window.devicePixelRatio||1,2);cv.width=W*DPR;cv.height=H*DPR;dk.width=W;dk.height=H}
+function resize(){W=window.innerWidth;H=window.innerHeight;DPR=Island.ratio(W,H);cv.width=W*DPR;cv.height=H*DPR;dk.width=W;dk.height=H}
 window.addEventListener('resize',resize);resize();
 
 var last=performance.now();
-function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render()}
+function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-last)/1000);last=now;update(dt);if(Island.draw(now,S.mode==='menu'))render()}
 startCard();
 setTimeout(function(){buildMap();S.mapReady=true;if(S.mode==='menu')startCard()},30);
 /*HOOK*/

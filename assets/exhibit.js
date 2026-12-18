@@ -16,19 +16,31 @@
   let sun,fill,floor,renderer,scene,camera,model,drag,yaw,pitch,zoom,frame,last,init;
   const spin=dialog.querySelector('#spin'),caption=dialog.querySelector('output');
   function rotation(v){spin.setAttribute('aria-pressed',v);spin.textContent=v?'暂停旋转':'自动旋转'}
+  // A stationary exhibit only needs a new frame on interaction or resize.
+  let eco=false;
+  function invalidate(){
+    if(!frame&&model&&dialog.open)frame=requestAnimationFrame(render)
+  }
+  for(const event of ['click','change','wheel','pointermove']){
+    dialog.addEventListener(event,()=>{if(event!=='pointermove'||drag)invalidate()},true)
+  }
   function resize(){
     if(!renderer||!dialog.open)return;
+    invalidate();
     const w=canvas.clientWidth,h=canvas.clientHeight;
-    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
+    renderer.setPixelRatio(Island.ratio(w,h));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
   }
   function render(now){
+    frame=0;
     if(!dialog.open)return;
+    const moving=spin.getAttribute('aria-pressed')==='true';
+    if(moving){invalidate();if(eco&&now-last<32)return}
     const dt=Math.min(.05,(now-last)*.001);last=now;
-    if(spin.getAttribute('aria-pressed')==='true'){yaw+=dt*.26;const rotor=model.getObjectByName('rotor');if(rotor)rotor.rotation.y+=dt*3}
+    if(moving){yaw+=dt*.26;const rotor=model.getObjectByName('rotor');if(rotor)rotor.rotation.y+=dt*3}
     const distance=14.5/Math.min(1,camera.aspect)/zoom;
     camera.position.set(distance*Math.sin(yaw)*Math.cos(pitch),distance*Math.sin(pitch),distance*Math.cos(yaw)*Math.cos(pitch));
     camera.lookAt(0,0,0);
-    floor.visible=pitch>.02;renderer.render(scene,camera);frame=requestAnimationFrame(render)
+    floor.visible=pitch>.02;renderer.render(scene,camera)
   }
   function reset(){
     const ship=list.selectedIndex<7;
@@ -49,7 +61,7 @@
   function setup(){
     const T=THREE;
     renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
-    renderer.outputColorSpace=T.LinearSRGBColorSpace;renderer.setPixelRatio(Math.min(1.8,devicePixelRatio));scene=new T.Scene();camera=new T.PerspectiveCamera(43,1,.05,180);
+    renderer.outputColorSpace=T.LinearSRGBColorSpace;scene=new T.Scene();camera=new T.PerspectiveCamera(43,1,.05,180);
     const key=new T.DirectionalLight(0xffedd2,2.16),rim=new T.DirectionalLight(0xb6dcff,1.62);
     key.position.set(4,6,-3);rim.position.set(-4,1,2);
     sun=key;fill=new T.HemisphereLight(0xdfedff,0x9fa9bb,1.1);
@@ -82,7 +94,7 @@
   spin.onclick=()=>rotation(spin.getAttribute('aria-pressed')!=='true');
   list.onchange=choose;
   dialog.onclose=()=>{
-    cancelAnimationFrame(frame);
+    cancelAnimationFrame(frame);frame=0;drag=null;
     if(location.hash==='#gallery')history.replaceState(null,'',location.pathname+location.search)
   };
   addEventListener('resize',resize);
@@ -91,7 +103,7 @@
     try{
       init??=load('three.min').then(()=>load('models')).then(setup);
       await init;if(!dialog.open)return;
-      cancelAnimationFrame(frame);resize();choose();rotation(!Island.load().still&&!matchMedia('(prefers-reduced-motion: reduce)').matches);last=performance.now();frame=requestAnimationFrame(render)
+      eco=Island.load().quality==='eco';resize();choose();rotation(!Island.load().still&&!matchMedia('(prefers-reduced-motion: reduce)').matches);last=performance.now()-34;invalidate()
     }catch{caption.textContent='暂时无法显示 3D 模型，请检查 WebGL 或刷新重试。'}
   }
   if(location.hash==='#gallery')document.getElementById('museum').click();

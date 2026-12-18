@@ -70,7 +70,7 @@
     }
     if(reset)index=ids.indexOf(last[0]||saved[0]||ids[0]);
     filter();feature();
-    $('silence').checked=!!data.muted;$('still').checked=!!data.still;
+    $('quality').value=data.quality||'auto';$('silence').checked=!!data.muted;$('still').checked=!!data.still;
     document.documentElement.classList.toggle('island-still',!!data.still);
     if(!$('journal').open||reset){$('nick').value=data.name;$('avatar').value=data.avatar}
     $('rank').textContent='探索等级 '+(earned+1)+'　·　勋章 '+earned+'/5';
@@ -84,6 +84,7 @@
     if(!last.length)$('historyList').textContent='开始游戏后，这里会留下你的足迹。';
   }
   for(const [id,pref] of [['silence','muted'],['still','still']])$(id).onchange=()=>{if(update(d=>d[pref]=$(id).checked))$('message').textContent='偏好已保存'};
+  $('quality').onchange=()=>{if(update(d=>d.quality=$('quality').value))$('message').textContent='下一次打开游戏时生效'};
   $('profile').onclick=()=>{render();$('message').textContent='';$('journal').showModal()};
   $('identity').onsubmit=e=>{e.preventDefault();$('message').textContent=update(d=>{d.name=$('nick').value.trim()||'探险家';d.avatar=$('avatar').value})?'护照已保存':'保存失败'};
   const snapshot=()=>Object.fromEntries(keys.map(k=>[k,Island.read(k)]));
@@ -99,6 +100,7 @@
     const list=(a,options)=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(x=>options.includes(x));
     const num=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
     if(d!==null){
+      check(!('quality' in d)||['eco','auto','high'].includes(d.quality));
       check(['still','muted'].every(k=>!(k in d)||typeof d[k]==='boolean'));
       check(typeof d.name==='string'&&d.name.length<=16&&Object.hasOwn(mascots,d.avatar)&&list(d.favorites,ids)&&list(d.tours,[0,1,2])&&list(d.wins,['maze-gem','maze-3d']));
       check(d.plays&&typeof d.plays==='object'&&!Array.isArray(d.plays)&&Object.entries(d.plays).every(([id,p])=>ids.includes(id)&&num(p.time,9e12)&&num(p.count,1e8)))

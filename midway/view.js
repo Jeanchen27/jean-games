@@ -555,6 +555,8 @@
     });
     const up = e => { if (!pts.has(e.pointerId)) return; const single = pts.size === 1; pts.delete(e.pointerId); lastD = 0; if (single && moved <= 7 && performance.now() - t0 < 600 && e.type === 'pointerup') h.tap(e.clientX, e.clientY); };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture',up);
+    Island.cancel(()=>{pts.clear();lastD=0;lastC=null;panelHold=false});
     el.addEventListener('wheel', e => { e.preventDefault(); lastTouch = performance.now(); h.pinch(e.deltaY > 0 ? .87 : 1.15, { x: e.clientX, y: e.clientY }); }, { passive: false });
     el.addEventListener('contextmenu', e => e.preventDefault());
   }
@@ -654,7 +656,8 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
     if (started && S.over && !S.endShown) { S.endShown = true; showEnd(); }
     lighting(S.T); updCamera(); sync(dtR, now); updParticles(dtR);
     sky.material.uniforms.time.value=ocean.material.uniforms.time.value=Pacific.still?0:now/1000;
-    renderer.render(scene, camera); sndFrame();
+    if(!mapOpen&&Island.draw(now,dlgOpen))renderer.render(scene, camera);
+    sndFrame();
     if (mapOpen) drawMap();
     if (now > uiAt) { uiAt = now + 300; hud(); drawPanel(); const hh = $('hud').offsetHeight; $('toasts').style.top = (hh + 2) + 'px'; $('cine').style.top = (hh + 2) + 'px'; }
   }
@@ -674,7 +677,7 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
       tap: (x, y) => { if (!started) return; handleTap(pickMap(x, y), m2w(x, y)); }
     });
     const pn = $('panel');
-    pn.addEventListener('pointerdown', () => panelHold = true); window.addEventListener('pointerup', () => setTimeout(() => panelHold = false, 60)); window.addEventListener('pointercancel', () => panelHold = false);
+    pn.addEventListener('pointercancel',()=>panelHold=false);pn.addEventListener('pointerdown', () => panelHold = true); window.addEventListener('pointerup', () => setTimeout(() => panelHold = false, 60)); window.addEventListener('pointercancel', () => panelHold = false);
     pn.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) panelAct(b.dataset.a); });
     $('spd').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setSpeed(+b.dataset.s); if (cine.active) cine.override = true; });
     $('bMap').onclick = () => toggleMap(); $('bLog').onclick = showLog; $('logX').onclick = () => $('log').style.display = 'none';

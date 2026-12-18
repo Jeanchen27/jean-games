@@ -90,7 +90,7 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 <link rel="stylesheet" href="../assets/motion.css">
 <link rel="stylesheet" href="../assets/story.css">
 
-<script src="../assets/passport.js" data-game="maze-3d"></script>
+<script src="../assets/passport.js?v=5" data-game="maze-3d"></script>
 <script src="../assets/story.js?v=island2"></script>
 <link rel="icon" href="../assets/compass.svg">
 </head>
@@ -246,7 +246,7 @@ function emojiSprite(ch,col){
 function init3d(){
   if(!T)return false;
   try{renderer=new T.WebGLRenderer({canvas:glc,antialias:true})}catch(e){return false}
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+
   scene=new T.Scene();scene.background=new T.Color(0x0d1130);scene.fog=new T.Fog(0x0d1130,3,15);
   camera=new T.PerspectiveCamera(78,1.2,0.05,200);scene.add(camera);
   scene.add(new T.AmbientLight(0xffd5c6,.72));
@@ -384,10 +384,11 @@ function resize(){
   const wide=matchMedia("(min-width:900px) and (min-height:570px), (max-height:570px) and (orientation:landscape) and (min-width:620px)").matches;
   var w=$("view").clientWidth,h=Math.round(Math.max(210,Math.min(w*(w<430?1.14:.86),window.innerHeight-(wide?46:348))));
   glc.style.height=h+"px";
-  if(ok3d){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  if(ok3d){renderer.setPixelRatio(Island.ratio(w,h));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 }
 function loop(t){
   requestAnimationFrame(loop);if(!ok3d||!S)return;
+  if(!anim&&!Island.draw(t,modalOpen))return;
   if(anim){var k=Math.max(0,Math.min(1,(t-anim.t0-(anim.delay||0))/anim.dur)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     place(anim.fx+(anim.tx-anim.fx)*e,anim.fz+(anim.tz-anim.fz)*e,anim.fa+(anim.ta-anim.fa)*e,anim.walk&&!reduce?Math.sin(k*Math.PI)*0.05:0);
     if(k>=1){var done=anim.done;anim=null;if(done)done();if(queued&&!modalOpen){var q=queued;queued=null;act(q)}}}
@@ -664,6 +665,8 @@ document.addEventListener("keydown",function(e){
   if(m&&!modalOpen){e.preventDefault();unlock();act(m)}
 });
 var sx=0,sy=0,sw=false;
+glc.addEventListener("pointercancel",()=>{sw=false});
+Island.cancel(()=>{sw=false;stopHold();queued=null});
 glc.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;sw=true});
 glc.addEventListener("pointerup",function(e){if(!sw)return;sw=false;unlock();var dx=e.clientX-sx,dy=e.clientY-sy;
   if(Math.max(Math.abs(dx),Math.abs(dy))<20){act("F");return}
