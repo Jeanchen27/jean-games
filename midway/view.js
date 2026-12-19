@@ -63,9 +63,9 @@
     const L = s.len / 100 * SCL, jp = s.side === 'JP';
     return IslandArt.geometry(s.cls,L,jp,s.isl||1,false,s.isCV?s.name:"");
   }
-  function planeGeo(type, side) {
+  function planeGeo(type, side, variant="") {
     const scale=type==='B17'?2.3:type==='PBY'?2:type==='TBF'?1.35:1;
-    return IslandArt.geometry(type,2.2*scale,side==='JP');
+    return IslandArt.geometry(type,2.2*scale,side==='JP',1,false,variant);
   }
   function wakeGeo(L) {
     const g=new THREE.BufferGeometry(),w=L*.086,tail=L*.34;
@@ -278,6 +278,8 @@
   }
   function flightView(f) {
     const v = { lb: mkLabel(f), txt: '', mesh: new THREE.Group(), pl: [], h: 2.5 }, geo = planeGeo(f.type, f.side), big = ['B17', 'PBY'].includes(f.type) ? 2 : 1;
+    v.near=geo;
+    v.far=IslandArt.hasDistant(f.type)?planeGeo(f.type,f.side,'distant'):geo;
     for (let i = 0; i < f.n0; i++) { const m = new THREE.Mesh(geo, skin), r = Math.ceil(i / 2), sx = i % 2 ? 1 : -1; m.userData.o = [sx * r * 3.1 * big, (i % 3) * .25, r * 2.6 * big]; m.position.set(...m.userData.o); v.mesh.add(m); v.pl.push(m); }
     v.mesh.rotation.order = 'YXZ'; scene.add(v.mesh); return v;
   }
@@ -324,9 +326,13 @@
       let v = views.get(f); if (!v) { v = flightView(f); views.set(f, v); }
       const vis = shown(f); v.mesh.visible = vis; if (!vis) { v.lb.style.display = 'none'; continue; }
       v.mesh.position.set(f.x, f.alt, f.z); v.mesh.rotation.set(f.pitch || 0, -f.hdg, 0);
+      const distance=camera.position.distanceTo(v.mesh.position);
+      const screenSpan=2.2*H/(.89*Math.max(1,distance));
+      v.distant=screenSpan<(v.distant?26:20);
       const swirl = S.T - f.engT < .5 && PT[f.type].role === 'F';
       for (let i = 0; i < v.pl.length; i++) {
         const m = v.pl[i]; m.visible = i < f.n; if (!m.visible) continue;
+        m.geometry=v.distant?v.far:v.near;
         if (swirl) { const a = now * .0022 * (i % 2 ? 1 : -1) + i * 1.3, r = 3 + (i % 3) * 2; m.position.set(Math.cos(a) * r, Math.sin(a * 1.7) * 1.5, Math.sin(a) * r); m.rotation.set(0, -a + (i % 2 ? Math.PI : 0), .6 * (i % 2 ? 1 : -1)); }
         else { const o = m.userData.o; m.position.set(o[0], o[1], o[2]); m.rotation.set(0, 0, 0); }
       }

@@ -1,12 +1,17 @@
 (() => {
   const dialog=document.getElementById('exhibit'),canvas=dialog.querySelector('canvas'),list=dialog.querySelector('select');
+  const labels={A6M:'A6M2 · 零式舰战',F4F:'F4F-4 · 野猫',SBD:'SBD · 无畏',D3A:'D3A1 · 九九式舰爆',B5N:'B5N2 · 九七式舰攻'};
+  const gear=document.createElement('button');
+  let extended=true;
+  gear.onclick=()=>{extended=!extended;choose()};
+  dialog.querySelector('.angles').append(gear);
   const groups=[
     ['中途岛 · 航母',[
       ['CV','企业号 · CV-6',false,1,'企业'],['CV','约克城号 · CV-5',false,1,'约克城'],['CV','大黄蜂号 · CV-8',false,1,'大黄蜂'],
       ['CV','赤城号',true,-1,'赤城'],['CV','加贺号',true,1,'加贺'],['CV','苍龙号',true,1,'苍龙'],['CV','飞龙号',true,-1,'飞龙']
     ]],
     ['中途岛 · 舰艇',[['DD','驱逐舰'],['BB','战列舰'],['CA','重巡洋舰'],['CL','轻巡洋舰'],['SS','潜艇']]],
-    ['中途岛 · 飞机',['F4F','A6M','SBD','D3A','TBD','B5N','PBY','E13','F2A','TBF','SB2U','B17'].map(t=>[t,t,['A6M','D3A','B5N','E13'].includes(t)])],
+    ['中途岛 · 飞机',['F4F','A6M','SBD','D3A','TBD','B5N','PBY','E13','F2A','TBF','SB2U','B17'].map(t=>[t,labels[t]||t,['A6M','D3A','B5N','E13'].includes(t)])],
     ['午夜之锤',[['wing','飞翼'],['jet','双垂尾飞机'],['liner','大型加油机']]],
     ['敌后 48 小时',[['rescue','救援直升机'],['twin','双发飞机'],['cargo','运输机']]]
   ];
@@ -16,7 +21,7 @@
     rows.forEach(row=>{group.append(new Option(row[1],items.length));items.push(row)});
     list.append(group)
   }
-  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js?v=7';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
+  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js?v=8';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
   let sun,fill,floor,renderer,scene,camera,model,drag,yaw,pitch,zoom,frame,last,init;
   const spin=dialog.querySelector('#spin'),caption=dialog.querySelector('output');
   function rotation(v){spin.setAttribute('aria-pressed',v);spin.textContent=v?'暂停旋转':'自动旋转'}
@@ -56,8 +61,15 @@
     invalidate();
     if(model){scene.remove(model);model.material.dispose();model.children.forEach(h=>h.children.forEach(m=>{m.geometry.dispose();m.material.dispose()}))}
     const [type,title,jp,side,name]=items[list.selectedIndex];
-    const compare=model?.name==='CV'&&type==='CV';
-    model=IslandArt.object(type,10,jp,side,name);
+    const plane=!!labels[type];
+    const compare=(model?.name==='CV'&&type==='CV')||(plane&&labels[model?.name]);
+    gear.hidden=!plane;
+    gear.disabled=type==='D3A';
+    gear.textContent=gear.disabled?'固定轮架':extended?'收起轮架':'放下轮架';
+    dialog.querySelectorAll('.angles button:not(:first-child)').forEach((button,i)=>{
+      button.textContent=(plane?['左侧','右侧','俯视']:['左舷','右舷','俯视'])[i]
+    });
+    model=IslandArt.object(type,10,jp,side,plane&&extended?"gear":name);
     model.name=type;
     const center=model.geometry.boundingBox.getCenter(new THREE.Vector3());model.position.copy(center).negate();
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
@@ -104,7 +116,7 @@
   spin.onclick=()=>rotation(spin.getAttribute('aria-pressed')!=='true');
   for(const [label,a,h] of [['左舷',-1.57,.105],['右舷',1.57,.105],['俯视',1.57,1.569]]){
     const button=document.createElement('button');button.textContent=label;
-    button.onclick=()=>{rotation(false);yaw=a;pitch=h;zoom=Math.min(1.78,Math.max(1.02,camera.aspect*1.02));invalidate()};
+    button.onclick=()=>{rotation(false);yaw=a;pitch=h;zoom=labels[model.name]?1.04:Math.min(1.78,Math.max(1.02,camera.aspect*1.02));invalidate()};
     dialog.querySelector('.angles').append(button)
   }
   list.onchange=choose;

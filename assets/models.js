@@ -68,6 +68,144 @@ const IslandArt=(()=>{
     g.body([[-1,0],[-.99,.91],[-.85,1],[.48,.97],[1.45,.19],[1.52,0]].map(([a,b])=>[z+a*w*1.6,w*b,w*b,y]),(i,j)=>j<2?black:c,x);
     g.body([[z-w*2,0,0,y],[z-w*1.62,w*.28,w*.28,y],[z-w*1.51,w*.28,w*.28,y]],0x889196,x,10)
   }
+  // Span and length in metres. Other dimensions are model-space estimates.
+  const aircraft={
+    A6M:{span:12,len:9.06,w:.74,y:-.34,canopy:[-2.06,.64,5],paint:0xc4c4b4,tip:.16,tail:1.58},
+    F4F:{span:11.58,len:8.8,w:.94,y:.05,canopy:[-1.98,-.08,3],paint:0x526e86,tip:.52,tail:1.84},
+    SBD:{span:12.66,len:10.09,w:.79,y:-.35,canopy:[-2.19,1.39,7],paint:0x526f89,tip:.19,tail:1.82},
+    D3A:{span:14.37,len:10.21,w:.71,y:-.28,canopy:[-2.25,1.53,7],paint:0x556754,tip:.04,tail:1.57},
+    B5N:{span:15.52,len:10.3,w:.7,y:-.28,canopy:[-2.33,1.83,9],paint:0x425c50,tip:.23,tail:1.7}
+  };
+  function carrierPlane(type,gear,distant){
+    const g=new Form(),p=aircraft[type],w=p.w,c=p.paint,b=5*p.span/p.len;
+    const wild=type==='F4F',val=type==='D3A',zero=type==='A6M',dauntless=type==='SBD';
+    const jp=val||zero||type==='B5N',lower=jp?0xcecdbd:0xb5c4cb,hood=jp?0x242f38:c;
+    const stations=[[-4.54,.8],[-4.4,1],[-3.42,1],[-3.24,.92],[-2.6,.96],[-1,.94],[.6,.78],[2,.58],[3.6,.31],[4.57,.16],[4.95,0]];
+    const height=z=>.12+.03*z;
+    const depth=wild?1.17:1.07;
+    function section(t){
+      const taper=val?Math.sqrt(1-t*t):1-(1-p.tip)*(wild?t*.62:t*.72+t*t*.28);
+      const chord=(wild?3.21:val?2.72:3.07)*taper*(1-.45*Math.max(0,(t-.96)/.04));
+      return [b*t,p.y+Math.max(0,t-.22)*(zero?.64:.47),-1.01+(wild?.21:.08)*t,chord,.244*(1-t*.89)]
+    }
+    if(distant){
+      // Same wing stations and fuselage proportions for small screen silhouettes.
+      g.body(stations.map(([z,r])=>[z,w*r,w*r*depth,height(z)]),(i,j)=>j<3?hood:i>4?lower:c,0,8);
+      g.face(Array.from({length:8},(_,i)=>[w*.8*Math.cos(i*tau/8),w*.8*Math.sin(i*tau/8),-4.54]),black);
+      g.body([[-5.05,0,0],[-4.53,.28,.28]],0x939da0,0,6);
+      g.body([[p.canopy[0],0,0,w],[p.canopy[0]+.51,.45,.5,w],[p.canopy[1]-.4,.41,.42,w],[p.canopy[1],0,0,w*.9]],glass,0,6);
+      for(const side of [-1,1]){
+        g.strip([0,.22,.6,.84,.95,1].map(t=>{
+          const [x,y,z,l]=section(t);
+          return [[x*side,y,z-l/2],[x*side,y,z+l/2]]
+        }),c);
+        g.face([[0,.35,2.86],[side*2.2,.47,3.95],[side*2,.46,4.49],[0,.35,4.75]],c);
+        if(val)g.box(side*1.91,-2,-1.87,.36,1.82,.84,c)
+      }
+      g.face([[0,.3,2.5],[0,p.tail,3.95],[0,p.tail,4.51],[0,.3,4.9]],c);
+      return g
+    }
+    g.body(stations.map(([z,r])=>[z,w*r,w*r*depth,height(z)]),(i,j)=>j<3?hood:i>13&&i<23?lower:c,0,24);
+    // Radial cylinders, intake ring, cooling gills and individual exhaust stubs.
+    const ring=(r,z)=>Array.from({length:32},(_,i)=>[w*r*Math.cos(i*tau/32),w*r*Math.sin(i*tau/32),z]);
+    g.face(ring(.84,-4.54),0x111820);
+    g.strip([ring(.69,-4.54),ring(.71,-4.61),ring(.85,-4.61),ring(.98,-4.42)],hood,true);
+    for(let i=0;i<14;i++){
+      const a=i*tau/14,at=(r,z,d=0)=>[w*r*Math.cos(a+d),w*r*Math.sin(a+d),z];
+      g.brace(at(.22,-4.56),at(.64,-4.56),.075,0x646c70);
+      g.brace(at(.23,-4.63),at(.59,-4.63,.1),.019,0xa4aaae);
+      g.face([at(1.01,-3.78),at(1.01,-3.78,.42),at(1.1,-3.35,.42),at(1.1,-3.35)],mix(hood,black,.24))
+    }
+    g.body([[-5.05,0,0],[-4.91,.19,.19],[-4.7,.26,.26],[-4.53,.23,.23]],jp?0xb6b7b1:0x737e84);
+    g.prop=true;
+    for(let i=0;i<3;i++){
+      const a=i*tau/3,v=(x,y)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),-4.76+.22*x];
+      g.face([v(-.04,.18),v(.14,.83),v(.09,1.51),v(-.12,1.51),v(-.16,1.24),v(-.1,.5)],jp?0x777471:black);
+      g.face([v(.09,1.51),v(.03,1.66),v(-.09,1.63),v(-.12,1.51)],jp?0x942c22:0xf6c34a)
+    }
+    g.prop=false;
+    const [front,back,bays]=p.canopy;
+    const canopy=(t,a)=>{
+      const z=front+(back-front)*t,r=Math.min(1,.17+t*6,.15+(1-t)*4.6);
+      return [Math.cos(a)*w*.66*r,w*(wild?.98:.86)-z*.072+Math.sin(a)*r*.56,z]
+    };
+    const arch=t=>Array.from({length:13},(_,i)=>canopy(t,i*Math.PI/12));
+    g.strip(Array.from({length:25},(_,i)=>arch(i/24)),i=>mix(glass,0xa0daec,.55*Math.sin(i*Math.PI/12)));
+    for(let i=0;i<=bays;i++){
+      const row=arch(.14+.68*i/bays);
+      for(let k=1;k<row.length;k++)g.brace(row[k-1],row[k],.027,c)
+    }
+    for(const a of [.57,2.57])for(let i=0;i<8;i++)g.brace(canopy(i/8,a),canopy((i+1)/8,a),.022,c);
+    const mast=back+.06;
+    g.brace([0,.28,mast],[0,1.68,mast+.13],.047,hood);
+    g.brace([0,1.68,mast+.13],[0,p.tail+.09,4.16],.012,black);
+    const rudder=[[val?.65:2.49,.26],[3.33,.7],[3.72,p.tail*.94],[4.1,p.tail+.12],[4.49,p.tail+.1],[4.78,p.tail*.91],[4.94,.51],[4.76,.24]];
+    const fins=[-.048,.048].map(x=>rudder.map(([z,y])=>[x,y,z]));
+    g.strip(fins,c,true);fins.forEach(row=>g.face(row,c));
+    g.wing([[0,.34,2.86,4.76,.105],[1.48,.4,3.27,4.65,.076],[2.02,.46,3.64,4.46,.05],[2.21,.47,3.95,4.19,.012]],c,lower);
+    // The same surface parametrization locates paint and panel lines on the airfoil.
+    function mark(surface,r){
+      // Conform the insignia to both curved skins, including the narrower tail.
+      const badge=(n,scale,lift,color)=>g.strip([0,.25,.5,.75,1].map(t=>
+        Array.from({length:n},(_,i)=>{
+          const a=i*tau/n,d=r*t*scale(i);
+          return surface(d*Math.sin(a),-d*Math.cos(a),lift)
+        })),color,true);
+      badge(28,()=>1,.015,jp?0xb42c21:0x142a49);
+      if(!jp)badge(10,i=>i%2?.35:.91,.029,ivory)
+    }
+    for(const s of [-1,1]){
+      const wing=(t,u,side=1,offset=0)=>{
+        const [x,y,z,l,h]=section(t);
+        return [s*x,y+side*(h*Math.sin(Math.PI*Math.pow(u,.69))+offset),z+(u-.5)*l]
+      };
+      const ts=[0,.16,.22,.36,.48,.6,.7,.8,.9,.94,.96,.98,.995,1];
+      for(const side of [-1,1]){
+        g.strip(ts.map(t=>Array.from({length:17},(_,i)=>wing(t,i/16,side))),i=>mix(side>0?c:lower,black,i===0?.16:i===13?.25:0));
+        const t=wild?.67:dauntless?.77:.67;
+        mark((x,z,h)=>wing(t+x/b,.5+z/section(t+x/b)[3],side,h),wild?.77:val?.81:dauntless?.55:.64)
+      }
+      g.strip([-1,1].map(side=>Array.from({length:17},(_,i)=>wing(1,i/16,side))),c);
+      for(const t of [.32,.57,.89])for(let j=0;j<8;j++)g.brace(wing(t,j/8),wing(t,(j+1)/8),.009,mix(c,black,.53));
+      if(dauntless){
+        // Split dive brakes with recessed dark circles on the upper skin.
+        for(let j=0;j<16;j++){
+          const t=.18+j*.032;
+          g.face([wing(t,.79,1,.024),wing(t+.032,.79,1,.024),wing(t+.032,.987,1,.024),wing(t,.987,1,.024)],0x78443d);
+          for(const u of [.84,.93]){
+            const [x,y,z]=wing(t+.016,u,1,.042);
+            g.disc(x,y,z,.049,black,8)
+          }
+        }
+      }
+      mark((dx,dz,off)=>{
+        const z=2.07+dz,r=w*(.58-(z-2)*.15);
+        return [s*(Math.sqrt(Math.max(0,r*r-(dx/depth)**2))+off),height(z)+dx,z]
+      },w*.47);
+      g.brace([s*w*.7,-.38,-3.4],[s*w*.79,-.53,-2.99],.09,0x594941);
+    }
+    function wheel(x,y,z,r){
+      const rim=(dx,k)=>Array.from({length:18},(_,i)=>[x+dx*r,y+Math.cos(i*tau/18)*k*r,z+Math.sin(i*tau/18)*k*r]);
+      g.strip([rim(-.32,.81),rim(-.22,1),rim(.22,1),rim(.32,.81)],0x141b22,true);
+      for(const sign of [-1,1]){g.face(rim(.32*sign,.81),black);g.face(rim(.34*sign,.47),0x919699)}
+    }
+    if(val||gear){
+      for(const s of [-1,1]){
+        const x=s*(wild?1.1:1.91),z=wild?-2.73:-1.95;
+        wheel(x,-1.76,z,.4);
+        if(val){
+          g.body([[-.32,0,0],[-.21,.15,.78],[.11,.18,.8],[.42,0,0]].map(([a,r,h])=>[z+a,r,h,-.94]),c,x);
+          g.body([[-.58,0,0],[-.39,.23,.37],[0,.26,.49],[.53,.17,.36],[1,0,0]].map(([a,r,h])=>[z+a,r,h,-1.54]),c,x)
+        }else{
+          g.brace([wild?s*.51:x*.86,p.y,z+.29],[x,-1.77,z],.095,0x979da1);
+          g.brace([wild?s*.44:x*.85,p.y-.1,z+1],[x,-1.58,z],.065,black);
+          if(!wild)g.box(x+s*.14,-1.44,z,.074,1.09,.46,lower)
+        }
+      }
+      g.brace([0,.1,4.12],[0,-.42,4.36],.06,black);wheel(0,-.47,4.36,.17)
+    }
+    return g
+  }
   function classic(type,jp){
     const g=new Form(),c=paint[type]||0x677d93,lower=mix(c,ivory,.56);
     const big=type==='B17'||type==='PBY',high=type==='PBY',round=jp||type==='SBD';
@@ -347,7 +485,7 @@ const IslandArt=(()=>{
     const key=[type,size,jp,side,kids,name].join(':');
     if(cache.has(key))return cache.get(key);
     const boat=['CV','SS','DD','CL','CA','BB'].includes(type);
-    const g=boat?vessel(type,jp,side,name):paint[type]?classic(type,jp):modern(type);
+    const g=boat?vessel(type,jp,side,name):aircraft[type]?carrierPlane(type,name==='gear',name==='distant'):paint[type]?classic(type,jp):modern(type);
     if(boat&&type!=='CV'&&type!=='SS'){
       const c=jp?0x757674:0x586f85,upper=mix(c,ivory,.24);
       const [beam,tiers,funnels,bridge]=({BB:[9,5,2,-10],CA:[7,4,2,-14],CL:[6.2,3,3,-18],DD:[5.4,2,2,-17]})[type];
@@ -423,5 +561,5 @@ const IslandArt=(()=>{
     }
     return m
   }
-  return {geometry,object,material}
+  return {geometry,object,material,hasDistant:type=>!!aircraft[type]}
 })();
