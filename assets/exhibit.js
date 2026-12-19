@@ -10,7 +10,13 @@
       ['CV','企业号 · CV-6',false,1,'企业'],['CV','约克城号 · CV-5',false,1,'约克城'],['CV','大黄蜂号 · CV-8',false,1,'大黄蜂'],
       ['CV','赤城号',true,-1,'赤城'],['CV','加贺号',true,1,'加贺'],['CV','苍龙号',true,1,'苍龙'],['CV','飞龙号',true,-1,'飞龙']
     ]],
-    ['中途岛 · 舰艇',[['DD','驱逐舰'],['BB','战列舰'],['CA','重巡洋舰'],['CL','轻巡洋舰'],['SS','潜艇']]],
+    ['战列舰与巡洋舰',[
+      ['BB','金刚级 · 榛名',true],['CA','利根级 · 利根',true,1,'tone'],['CA','最上级 · 最上',true,1,'mogami'],
+      ['CA','新奥尔良级 · 新奥尔良'],['CA','彭萨科拉级 · 彭萨科拉',false,1,'pensacola'],['CL','轻巡洋舰']
+    ]],
+    ['驱逐舰与潜艇',[
+      ['DD','阳炎级 · 谷风',true],['DD','西姆斯级 · 哈曼',false,1,'sims'],['SS','伊-168',true],['SS','鹦鹉螺号 · SS-168'],['SS','坦博尔号 · SS-198',false,1,'tambor'],['DD','绿鹃号 · 拖船',false,1,'tug']
+    ]],
     ['中途岛 · 飞机',['F4F','A6M','SBD','D3A','TBD','B5N','PBY','E13','F2A','TBF','SB2U','B17'].map(t=>[t,labels[t]||t,['A6M','D3A','B5N','E13'].includes(t)])],
     ['午夜之锤',[['wing','飞翼'],['jet','双垂尾飞机'],['liner','大型加油机']]],
     ['敌后 48 小时',[['rescue','救援直升机'],['twin','双发飞机'],['cargo','运输机']]]
@@ -21,7 +27,7 @@
     rows.forEach(row=>{group.append(new Option(row[1],items.length));items.push(row)});
     list.append(group)
   }
-  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js?v=8';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
+  const load=src=>new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='assets/'+src+'.js?v=9';tag.onload=resolve;tag.onerror=reject;document.head.append(tag)});
   let sun,fill,floor,renderer,scene,camera,model,drag,yaw,pitch,zoom,frame,last,init;
   const spin=dialog.querySelector('#spin'),caption=dialog.querySelector('output');
   function rotation(v){spin.setAttribute('aria-pressed',v);spin.textContent=v?'暂停旋转':'自动旋转'}
@@ -62,7 +68,8 @@
     if(model){scene.remove(model);model.material.dispose();model.children.forEach(h=>h.children.forEach(m=>{m.geometry.dispose();m.material.dispose()}))}
     const [type,title,jp,side,name]=items[list.selectedIndex];
     const plane=!!labels[type];
-    const compare=(model?.name==='CV'&&type==='CV')||(plane&&labels[model?.name]);
+    const ships=['CV','BB','CA','CL','DD','SS'];
+    const compare=(ships.includes(model?.name)&&ships.includes(type))||(plane&&labels[model?.name]);
     gear.hidden=!plane;
     gear.disabled=type==='D3A';
     gear.textContent=gear.disabled?'固定轮架':extended?'收起轮架':'放下轮架';
@@ -75,7 +82,7 @@
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
     floor.position.y=model.geometry.boundingBox.min.y-center.y-.14;
     scene.add(model);if(!compare)reset();
-    caption.textContent=(list.selectedIndex+1)+' / '+items.length+'　'+title+(name?(side<0?' · 左舷舰岛':' · 右舷舰岛'):'');
+    caption.textContent=(list.selectedIndex+1)+' / '+items.length+'　'+title+(type==='CV'?(side<0?' · 左舷舰岛':' · 右舷舰岛'):'');
   }
   function setup(){
     const T=THREE;

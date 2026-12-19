@@ -61,7 +61,9 @@
   /* ---------- 舰艇模型 ---------- */
   function shipGeo(s) {
     const L = s.len / 100 * SCL, jp = s.side === 'JP';
-    return IslandArt.geometry(s.cls,L,jp,s.isl||1,false,s.isCV?s.name:"");
+    const variant=s.isCV?s.name:s.variant||(s.name==='坦博尔'?'tambor':s.name==='绿鹃（拖船）'?'tug':s.name==='彭萨科拉'?'pensacola':
+      ['哈曼','休斯','莫里斯','安德森','拉塞尔'].includes(s.name)?'sims':'');
+    return IslandArt.geometry(s.cls,L,jp,s.isl||1,false,variant);
   }
   function planeGeo(type, side, variant="") {
     const scale=type==='B17'?2.3:type==='PBY'?2:type==='TBF'?1.35:1;
@@ -304,11 +306,20 @@
           }
           geo.setDrawRange(0,geo.userData.deckStarts[s.dead?0:count]??Infinity)
         }
-        let y = s.sub && s.sub.sm ? -v.L * .09 : 0, roll = 0;
+        const depth=s.sub?.sm?1:0;
+        v.dive=Pacific.still?depth:(v.dive??depth);
+        v.dive+=(depth-v.dive)*(1-Math.exp(-dtR*1.65));
+        let y=-v.L*.115*v.dive,roll=0;
         if (s.dead) { v.sink += dtR * .09; y -= v.sink * v.L * .22; roll = v.sink * .6; if (Math.random() < .3) emit(s.x + rnd(-2, 2), 1, s.z + rnd(-2, 2), rnd(-.5, .5), rnd(2, 4), rnd(-.5, .5), rnd(2, 4), 3, 2, 0x555555, .5); }
-        v.mesh.position.set(s.x, y, s.z); const swell=Pacific.still||s.dead||s.sub?0:Math.sin(now*.00085+s.x*.012+s.z*.025);
-        v.mesh.rotation.set(swell*.005,-s.hdg,roll+swell*.012);
-        v.wake.visible = s.spd > 3 && !(s.sub && s.sub.sm); v.wake.material.uniforms.opacity.value=Math.min(.64,s.spd/41);
+        v.mesh.position.set(s.x,y,s.z);
+        v.mesh.rotation.y=-s.hdg;
+        // Rock the hull in ship space, keeping the wake on the sea plane.
+        const motion=Pacific.still||s.dead||s.sub?.sm?0:s.cls==='DD'?1.45:s.cls==='BB'?.65:1;
+        const phase=now*.001+s.x*.012+s.z*.025;
+        v.hull.position.y=motion*v.L*.0024*Math.sin(phase*1.17);
+        v.hull.rotation.set(motion*.007*Math.sin(phase*.82)-.074*(depth-v.dive),0,roll+motion*.019*Math.sin(phase*1.1+.6));
+        v.wake.visible=!s.dead&&s.spd>3&&v.dive<.4;
+        v.wake.material.uniforms.opacity.value=Math.min(.64,s.spd/41)*Math.max(0,1-v.dive*2.5);
         v.wake.material.uniforms.time.value=Pacific.still?0:now*.001;
         if (s.fire > .3 && !s.dead && Math.random() < Math.min(.9, .12 + s.fire * .07)) {
           const o = rnd(-.3, .3) * v.L, px = s.x + Math.sin(s.hdg) * o, pz = s.z - Math.cos(s.hdg) * o, big = Math.min(2, .7 + s.fire * .12);

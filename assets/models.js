@@ -339,21 +339,162 @@ const IslandArt=(()=>{
       g.box(x,y,stackZ+4.6,1.84,2.9,2.44,sup)
     }
   }
+  // Local bow is -Z. Cross sections, mounts and deck fittings share one mesh.
+  function drum(g,x,y,z,rx,rz,h,c,rake=0){
+    const ring=(dy,k)=>Array.from({length:12},(_,i)=>[x+rx*k*Math.cos(i*tau/12),y+dy,z+rake*dy/h+rz*k*Math.sin(i*tau/12)]);
+    const top=ring(h,.93);
+    g.strip([ring(0,1),top],c,true);g.face(top,mix(c,ivory,.09))
+  }
+  function mount(g,z,d,n,k,lift,c,x=0,deck=4.2){
+    const base=deck+lift;
+    drum(g,x,deck,z,1.87*k,1.87*k,lift+.66*k,c);
+    const ring=(h,r)=>[[-1,-1.8],[1,-1.8],[1.62,-1],[1.62,1.1],[1.16,1.76],[-1.16,1.76],[-1.62,1.1],[-1.62,-1]]
+      .map(([a,b])=>[x+a*k*r,base+h*k,z+b*k*d*r]);
+    const top=ring(2.43,.84);
+    g.strip([ring(.58,1),ring(1.95,1),top],c,true);g.face(top,mix(c,ivory,.24));
+    for(let i=0;i<n;i++){
+      const u=x+(i-(n-1)/2)*k*.84;
+      const at=t=>[u,base+k*(1.46+.095*t),z+k*d*t];
+      g.brace(at(1),at(2.3),k*.32,black);
+      g.brace(at(2.2),at(6),k*.164,mix(c,black,.36));
+      g.brace(at(6),at(6.23),k*.17,black)
+    }
+  }
+  function submarine(g,jp,name){
+    const tambor=name==='tambor';
+    const c=jp?0x535e63:0x394d5a,beam=jp?3.95:4.46;
+    const hull=[[-50,.03],[-48,.46],[-43,.78],[-32,.98],[-19,1],[20,1],[32,.91],[42,.57],[49,.21],[50,.03]];
+    g.body(hull.map(([z,r])=>[z,beam*r,beam*r,-1.65]),i=>i>=10?0x222e34:c,0,24);
+    const h=jp?2.8:3.2;
+    const deck=hull.map(([z,r])=>[z*.94,r*beam*.66]);
+    for(const s of [-1,1]){
+      g.strip(deck.map(([z,r])=>{
+        const y=h-Math.max(0,Math.abs(z)-32)*.18;
+        return [[s*r,-1.6,z],[s*r,y,z],[0,y,z]]
+      }),i=>i===2?0x283743:c);
+      const rail=(z,y)=>[s*beam*.61,h+y,z];
+      g.brace(rail(-31,.86),rail(31,.86),.043,0x8898a3);
+      for(let z=-31;z<=31;z+=3.1)g.brace(rail(z,0),rail(z,.86),.055,c);
+      g.brace([0,h+8.1,-4],[s*1.1,h+.48,30],.029,c);
+      g.brace([0,h+7.2,-6],[s*1,h+.48,-30],.029,c);
+      for(let i=0;i<6;i++)g.box(s*1.4,h+4.73,-7.5+i,.25,.33,.48,black);
+      for(let i=0;i<27;i++)g.box(s*beam*.99,.17,i*1.72-23,.12,.42,.93,black);
+      g.face([[s*2,-1,-34],[s*6,-1,-33],[s*6,-1,-31],[s*2,-1,-30]],c);
+      g.face([[0,-1,40],[s*6,-1,43],[s*6,-1,45],[0,-1,46]],c);
+      g.brace([s*2,-3,34],[s*2,-3,45],.19,c);
+      for(let i=0;i<4;i++){
+        const blade=(r,a)=>[s*2+r*Math.cos(i*tau/4+a),-3+r*Math.sin(i*tau/4+a),45+.3*a];
+        g.face([blade(0,0),blade(1.45,0),blade(1.52,.51),blade(.5,.74)],0xb59758)
+      }
+    }
+    g.fin(0,-5,46,6,6,c);
+    drum(g,0,h,-4,1.86,tambor?5.5:jp?6.3:7.4,3.9,c);
+    drum(g,0,h+3.83,-3,2.04,6.8,.46,black);
+    drum(g,0,h+4.26,-5,1.54,3.6,1.35,c);
+    for(const z of [-6,-3]){
+      g.box(0,h+5,z,.26,4,.26,black);g.box(0,h+9,z-.26,.26,.25,.77,c)
+    }
+    mount(g,-18,-1,1,tambor?.38:.52,0,c,0,h);
+    if(!jp&&!tambor)mount(g,16,1,1,.53,0,c,0,h);
+    return g
+  }
+  function escort(g,type,jp,name){
+    const bb=type==='BB',dd=type==='DD',tone=name==='tone',mogami=name==='mogami';
+    const sims=name==='sims',pensacola=name==='pensacola',cl=type==='CL';
+    const c=jp?0x606970:0x49617a,light=mix(c,ivory,.25);
+    if(name==='tug'){
+      g.box(0,4.2,-9,6,3.2,23,c);g.box(0,7.4,-13,5.6,3.4,9,light);
+      g.box(0,9.2,-13,5.72,.86,9.12,black);
+      drum(g,0,4.2,4,2,2,10,c,1);drum(g,0,14.2,5,2,2,1,black);
+      g.box(0,4.2,-22,.38,15,.38,c);
+      for(const side of [-1,1])g.brace([side*3,4.2,20],[0,11,25],.32,c);
+      drum(g,0,4.2,30,2,2,2,black);return
+    }
+    const bridge=bb?-14:tone?-4:mogami?-10:dd?-18:-14;
+    const k=bb?1.54:dd?.84:1.04;
+    const battery=bb?[[-33,-1],[-24,-1,3.1],[23,1,3.1],[33,1]]:
+      tone?[[-37,-1],[-29,-1,2.5],[-21,1,2.5],[-13,1]]:
+      mogami?[[-36,-1],[-27,-1],[-20,-1,2.55],[25,1,2.55],[33,1]]:
+      dd&&jp?[[-31,-1],[25,1,2],[33,1]]:
+      dd?[[-34,-1,0,1],[-27,-1,2,1],[25,1,2,1],[33,1,0,1]]:
+      pensacola?[[-32,-1],[-24,-1,2.5,3],[25,1,2.5,3],[33,1]]:
+      cl?[[-34,-1],[-25,-1,2.4],[25,1,2.4],[34,1]]:
+      [[-32,-1,0,3],[-24,-1,2.5,3],[31,1,0,3]];
+    for(const [z,d,r=0,n=2] of battery)mount(g,z,d,n,k,r,c);
+    const beam=bb?8:dd?5:6.45,levels=bb?7:dd?2:4,end=tone?17:19;
+    g.box(0,4.2,(bridge-4+end)/2,beam,1.64,end-bridge+4,c);
+    for(let i=0;i<levels;i++){
+      const w=beam*(.94-i*.084),z=bridge+i*.24,y=5.84+i*1.51;
+      g.box(0,y,z,w,1.43,6.6-i*.49,light);
+      g.box(0,y+1.32,z,w+1,.19,7.2-i*.49,c);
+      for(let j=-2;j<=2;j++)g.box(j*w*.17,y+.62,z-3.33+i*.245,w*.13,.45,.11,black);
+      for(const s of [-1,1])g.box(s*w*.5,y+.6,z,.13,.42,5.4-i*.52,black)
+    }
+    const top=5.84+levels*1.51;
+    drum(g,0,top,bridge+1,1.44,1.51,1.09,c);
+    g.box(0,top+.75,bridge+1,5.7,.46,.63,light);
+    for(const [z,y] of [[bridge+2,top+5.9],[tone?15:17,bb?16:12.6]]){
+      g.box(0,5.8,z,.27,y-5.8,.27,c);g.box(0,y-1.87,z,6,.17,.19,black);
+      for(const s of [-1,1]){
+        g.brace([s*1.82,5.8,z-1.7],[0,y-2,z],.145,c);
+        g.brace([s*3,y-1.87,z],[0,y,z],.046,black)
+      }
+    }
+    g.brace([0,top+5.9,bridge+2],[0,bb?16:12.6,tone?15:17],.052,black);
+    const stacks=bb?[-4,6]:tone?[5]:mogami?[-1,6]:sims?[-6]:dd?[-9,4]:[-4,7];
+    for(const z of stacks){
+      const radius=bb?2.13:1.58,height=bb?7.8:dd?5.2:6.3,rake=jp?1.5:.61;
+      drum(g,0,5.84,z,radius,radius*1.42,height,c,rake);
+      drum(g,0,5.84+height,z+rake,radius,radius*1.44,.75,0x151f29);
+      g.box(0,5.84+height+.76,z+rake,radius*1.7,.07,.11,light)
+    }
+    for(const s of [-1,1]){
+      // Bow chain runs, breakwater and davit-mounted boats.
+      g.brace([s*1.48,4.33,-44],[s*.78,4.33,-39],.13,black);
+      drum(g,s*.78,4.21,-39,.42,.42,.42,c);
+      g.brace([0,4.48,-39],[s*beam*.46,4.48,-37.95],.23,light);
+      const boatX=s*(beam*.5+.68),boatZ=dd?-10:5;
+      g.body([[-3,0],[-2,.52],[1.9,.52],[3,0]].map(([z,r])=>[boatZ+z,r,r*.62,6.62]),0x9d927a,boatX,8);
+      for(const dz of [-1.7,1.7]){
+        g.brace([s*beam*.45,5.7,boatZ+dz],[boatX,7.82,boatZ+dz],.078,light);
+        g.brace([boatX,7.82,boatZ+dz],[boatX,6.68,boatZ+dz],.04,black)
+      }
+      if(bb)for(const z of [-11,-4,4,11])mount(g,z,z<0?-1:1,2,.54,.36,c,s*5.22);
+      if(dd||jp&&!bb){
+        const z=dd?(s<0?-1:11):12;
+        const x=dd?0:s*3.91;
+        g.box(x,5.74,z,3,.48,2.7,c);
+        for(let j=0;j<4;j++){
+          const u=x+(j-1.5)*.61;
+          g.brace([u-.65,6.6,z-2.44],[u+.65,6.6,z+2.44],.34,black)
+        }
+      }
+      if(!dd&&!bb){
+        const z=tone?29+s*3:19;
+        g.brace([s*1.1,6,z-2],[s*5.2,6.4,z+4],.39,light);
+        if(tone){
+          const x=s*2.53;
+          g.body([[-3,.16],[-2,.48],[0,.4],[3,.08]].map(([a,r])=>[z+a,r,r,7]),0x53675c,x,8);
+          g.face([[x-3.6,7,z-1.4],[x+3.6,7,z-1.4],[x+3.6,7,z-.4],[x-3.6,7,z-.4]],0x697c69);
+          g.fin(x,7,z+2,.95,1.55,c);
+          g.brace([x,4.2,z],[x,7,z],.23,c)
+        }
+      }
+      for(let i=0;i<3;i++)g.box(s*1.47,4.21,40+i*1.44,.84,.42,.78,light)
+    }
+  }
   function vessel(type,jp,side,name){
     const v=type==='CV'?(carriers[name]||carriers[jp?(side<0?'赤城':'加贺'):'企业']):null;
     const g=new Form(),carrier=type==='CV',sub=type==='SS',w=v?.beam||({SS:4.2,BB:6.65,CA:5.4,CL:5.1,DD:4.9})[type]||5;
     const c=v?.steel||(jp?0x61686b:0x455e76),sup=mix(c,ivory,.21),h=carrier?6.3:sub?1.6:4.2;
-    if(sub){
-      g.body([[-50,0],[-44,.74],[-35,.95],[-23,1],[24,1],[42,.56],[50,0]].map(([z,r])=>[z,w*r,w*r,-1.6]),c);
-      g.box(0,h,-3,3.7,4,12,sup);g.box(0,h+4,-3,2.9,.5,11,c);g.box(0,h+4,-5,.48,4,.46,black);return g
-    }
+    if(sub)return submarine(g,jp,name);
     const hull=[[-50,.01],[-46,.37],[-38,.7],[-25,.94],[-15,1],[23,1],[36,.94],[46,.74],[49,.54],[50,.02]];
     for(const s of [-1,1]){
       const rows=hull.map(([z,r])=>[[s*w*r*.56,-3,z*.93],[s*w*r*.84,.03,z*.975],[s*w*r*.88,.46,z*.98],[s*w*r,h*.79,z],[s*w*r,h,z]]);
       g.strip(rows,(i,j)=>i===0?0x814039:i===1?black:mix(c,black,j%2*.045));
       for(let i=1;i<17;i++)g.box(s*w*.994,h*.68,-15+i*2.35,.1,.32,.6,black);
     }
-    const outline=hull.map(([z,r])=>[w*r,h,z]);g.face([...outline,...outline.slice().reverse().map(([x,y,z])=>[-x,y,z])],c);
+    const outline=hull.map(([z,r])=>[w*r,h,z]);g.face([...outline,...outline.slice().reverse().map(([x,y,z])=>[-x,y,z])],type==='BB'?0x988269:type==='CA'&&jp?0x806654:c);
     if(!sub)for(const sign of [-1,1]){
       const w1=carrier?w*1.08:w*.92;
       g.box(sign*w1,h+.17,-.5,.095,.12,51,mix(c,ivory,.34));
@@ -486,29 +627,7 @@ const IslandArt=(()=>{
     if(cache.has(key))return cache.get(key);
     const boat=['CV','SS','DD','CL','CA','BB'].includes(type);
     const g=boat?vessel(type,jp,side,name):aircraft[type]?carrierPlane(type,name==='gear',name==='distant'):paint[type]?classic(type,jp):modern(type);
-    if(boat&&type!=='CV'&&type!=='SS'){
-      const c=jp?0x757674:0x586f85,upper=mix(c,ivory,.24);
-      const [beam,tiers,funnels,bridge]=({BB:[9,5,2,-10],CA:[7,4,2,-14],CL:[6.2,3,3,-18],DD:[5.4,2,2,-17]})[type];
-      g.box(0,4,-6,beam,2.6,42,c);
-      for(let i=0;i<tiers;i++){
-        const w=beam*(.87-i*.095),z=bridge+i*.48,y=6.6+i*1.53;
-        g.box(0,y,z,w,1.23,10-i,upper);
-        g.box(0,y+1.12,z,w+.16,.38,10.4-i,c);
-        for(let k=-2;k<=2;k++)g.box(k*w*.164,y+.47,z-(10-i)/2-.07,w*.097,.39,.15,black);
-      }
-      const height=6.6+tiers*1.53;
-      g.box(0,height,bridge+2,.3,5.5,.3,black);g.box(0,height+3.7,bridge+2,4,.15,.16,c);
-      for(let i=0;i<funnels;i++){
-        const z=bridge+11+i*8,h=(type==='BB'?7:5)-i*.58;
-        g.box(0,6.53,z,beam*.58,h,4.57,c);g.box(0,6.5+h,z,beam*.6,.82,4.68,black)
-      }
-      g.box(0,4,18,beam*.76,3,15,upper);
-      g.box(0,7,17,beam*.58,1.58,9,c);
-      for(const sign of [-1,1]){
-        for(let i=0;i<4;i++)g.box(sign*beam*.52,5.1,-8+i*6,.59,.61,4.63,upper);
-        for(let i=0;i<10;i++)g.box(sign*beam*.46,5.75,-21+i*3.6,.1,.46,1.12,black)
-      }
-    }
+    if(boat&&type!=='CV'&&type!=='SS')escort(g,type,jp,name);
     if(kids)for(let i=0;i<g.c.length;i+=3){
       const accent=jp?[1,.31,.22]:[.15,.48,1];
       for(let j=0;j<3;j++)g.c[i+j]=g.c[i+j]*.63+accent[j]*.37;
