@@ -38,10 +38,13 @@ const Pacific = (() => {
           float f=vapor(p),edge=vapor(p+sunDir.xz*.13);
           float silk=noiseAt(p*vec2(1.3,5.)+vec2(time*.012,6.));
           c+=sunCol*.085*smoothstep(.51,.94,silk)*light*smoothstep(.02,.25,h);
-          f+=.072*(silk-.5);
+          float scud=vapor(p*1.83+vec2(-time*.062,time*.011));
+          f+=.072*(silk-.5)+.24*(scud-.5);
+          edge+=.15*(scud-.5);
           vec3 shade=mix(zen,hor,.48)+.07*light;
           vec3 cloud=mix(shade,mix(hor,sunCol,.65)+.11,clamp(.46+3.*(f-edge)+.34*s,.0,1.));
           c=mix(c,cloud,smoothstep(.49,.69,f)*smoothstep(.015,.145,h)*.94);
+          c+=sunCol*light*.24*pow(s,6.)*smoothstep(.42,.56,f)*(1.-smoothstep(.54,.7,f));
           float stars=texture2D(grain,n.xz/(h+.45)*1.75).b;
           c+=smoothstep(.935,1.,stars)*(1.-light)*smoothstep(.015,.21,h);
           gl_FragColor=vec4(c,1.);
@@ -49,14 +52,36 @@ const Pacific = (() => {
     }));
     sky.renderOrder=-10;sky.frustumCulled=false;return sky;
   }
+  // Use the same world-space surface for the ocean and the foam strips.
+  const swellGLSL=`
+    float waveHeight(vec2 p,float t){
+      return .084*sin(dot(p,vec2(.39,.61))-t*1.48)
+           + .049*sin(dot(p,vec2(-.91,.42))-t*1.94)
+           + .022*sin(dot(p,vec2(1.55,.87))-t*2.57);
+    }`;
   function water(kids=false){
-    const water=new T.Mesh(new T.PlaneGeometry(1,1,32,32),new T.ShaderMaterial({
-      uniforms:{grain:{value:grain},time:{value:0},camPos:{value:new T.Vector3()},sunDir:{value:new T.Vector3()},
+    const segments=Island.load().quality==='eco'?80:144;
+    const water=new T.Mesh(new T.PlaneGeometry(1,1,segments,segments),new T.ShaderMaterial({
+      uniforms:{mirror:{value:null},reflection:{value:0},grain:{value:grain},time:{value:0},camPos:{value:new T.Vector3()},sunDir:{value:new T.Vector3()},
         sunCol:{value:new T.Color()},deep:{value:new T.Color()},hor:{value:new T.Color()},
         fogD:{value:.0003},storybook:{value:kids?1:0}},
-      vertexShader:'varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+      vertexShader:swellGLSL+`
+        uniform float time;
+        varying vec3 wp;varying vec4 clipPos;
+        void main(){
+          // Dense within 60 units of the camera, sparse out to the horizon.
+          vec2 q=position.xy*2.;
+          float r=max(abs(q.x),abs(q.y));
+          float extent=.5*length(modelMatrix[0].xyz);
+          vec2 offset=q*(min(46.,extent)+(extent-min(46.,extent))*pow(r,15.));
+          wp=vec3(cameraPosition.x+offset.x,0.,cameraPosition.z-offset.y);
+          wp.y=waveHeight(wp.xz,time)*(1.-smoothstep(35.,83.,length(cameraPosition-wp)));
+          clipPos=projectionMatrix*viewMatrix*vec4(wp,1.);
+          gl_Position=clipPos;
+        }`,
       fragmentShader:noise+`
-      uniform float time,fogD,storybook;
+      uniform float time,fogD,storybook,reflection;
+      uniform sampler2D mirror;varying vec4 clipPos;
       uniform vec3 camPos,sunDir,sunCol,deep,hor;varying vec3 wp;
       void main(){
         vec3 v=camPos-wp;float d=length(v);v/=max(d,.01);
@@ -73,6 +98,11 @@ const Pacific = (() => {
         g+=(vec2(.046,.083)*cos(swell)+vec2(-.052,.037)*cos(chop))/(1.+d*.003);
         vec2 capillary=texture2D(grain,(p*vec2(3.9,8.2)+vec2(-t*1.4,t*2.3))/256.).rg-.5;
         g+=capillary*.19/(1.+d*.027);
+        float nearSea=1.-smoothstep(35.,83.,d);
+        vec2 slope=vec2(.0328,.0512)*cos(dot(p,vec2(.39,.61))-t*1.48)
+                  +vec2(-.0446,.0206)*cos(dot(p,vec2(-.91,.42))-t*1.94)
+                  +vec2(.0341,.0191)*cos(dot(p,vec2(1.55,.87))-t*2.57);
+        g-=nearSea*slope;
         vec3 n=normalize(vec3(g.x,1.,g.y));
         float fr=pow(1.-clamp(dot(n,v),0.,1.),4.);
         float s=max(dot(reflect(-v,n),sunDir),0.);
@@ -83,6 +113,11 @@ const Pacific = (() => {
         vec3 c=deep*(.7+.58*cloudShade+.14*m);
         c+=vec3(.008,.12,.104)*smoothstep(-1.,1.7,m)*(deep.g+.16)*1.4;
         c=mix(c,hor,.05+.74*fr);
+        if(reflection>.001){
+          vec2 uv=clipPos.xy/clipPos.w*.5+.5+g*vec2(.047,.071);
+          vec4 reflected=texture2D(mirror,clamp(uv,.001,.999));
+          c=mix(c,reflected.rgb+deep*.18,reflection*reflected.a*(.53+.37*fr));
+        }
         float froth=smoothstep(.85,1.35,ridge)*smoothstep(.32,.84,a.x+.5+b.y*.6);
         c=mix(c,hor*.78+vec3(.18),froth*.62/(1.+d*.005));
         float crest=m+a.y*.95+b.x*.63;
@@ -115,7 +150,7 @@ const Pacific = (() => {
   function pixelRatio(){
     return Island.ratio();
   }
-  return {skyMesh,water,color,place,still,pixelRatio};
+  return {swellGLSL,skyMesh,water,color,place,still,pixelRatio};
 })();
 
 // A quiet, independent scene for the title screen. It shares the WebGL context.
