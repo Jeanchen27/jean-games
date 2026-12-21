@@ -290,7 +290,7 @@
     sunL = new THREE.DirectionalLight(0xffffff, 1.1); scene.add(sunL);
     sky=Pacific.skyMesh(); ocean=Pacific.water(false);
     scene.add(sky,ocean);
-    coast=coastViewer(renderer,false);
+    coast=coastViewer(renderer,false);flightShow=Aviation.viewer(renderer);
 
     const pg = new THREE.BufferGeometry();
     pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pg.setAttribute('aCol', new THREE.BufferAttribute(pCol, 3)); pg.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1)); pg.setAttribute('aAl', new THREE.BufferAttribute(pAl, 1));
@@ -388,7 +388,31 @@
       emit(point.x,.07,point.z,side*.26,.03,.12,1.85,.064*L,1.25,0xb3dce7,.44)
     }
   }
+  // The tactical clock can dispatch several formations in one frame.
+  // Show one representative departure or recovery per active deck.
+  function deckEvent(f,recovery){
+    const h=f.home,v=views.get(h);
+    if(!v||!h.isCV||h.dead||h.side!==P||Pacific.still||!IslandArt.hasDistant(f.type))return;
+    if(v.operation&&(!recovery||v.operation.recovery))return;
+    if(v.operation)v.hull.remove(v.operation.plane);
+    const plane=Aviation.aircraft(f.type,h.side==='JP',5.3,skin);
+    const unit=v.L/100;
+    plane.scale.setScalar(unit);v.hull.add(plane);
+    v.operation={plane,recovery,unit,time:0}
+  }
+  function animateDeck(v,s,dt){
+    const op=v.operation;
+    if(!op)return;
+    op.time+=dt;
+    if(s.dead||op.time>=6){
+      v.hull.remove(op.plane);v.operation=null;return
+    }
+    Aviation.onDeck(op.plane,op.time,op.recovery);
+    op.plane.position.multiplyScalar(op.unit)
+  }
   function sync(dtR, now) {
+    for(const [f] of views)if(f.isFlight&&f.landed)deckEvent(f,true);
+    for(const f of S.flights)if(!views.has(f)&&f.alt<10&&f.mission!=='rtb')deckEvent(f,false);
     const far = cam.dist > 750, vfar = cam.dist > 3200;
     for (const s of S.ships) {
       let v = views.get(s); if (!v) { v = shipView(s); views.set(s, v); }
@@ -396,6 +420,7 @@
       if (!vis) { v.lb.style.display = 'none'; continue; }
       if (s.isBase) { if (s.fire > .5 && Math.random() < .3) emit(rnd(-25, 20), 1, rnd(0, 10), rnd(.5, 1.5), rnd(2, 4), rnd(-.3, .3), rnd(3, 6), 3, 2.5, 0x222222, .6); }
       else {
+        animateDeck(v,s,dtR);
         const geo=v.hull.geometry;
         // One named hull per battle. Never disclose enemy readiness through its appearance.
         if(geo.userData.deckStarts){
@@ -405,7 +430,7 @@
             for(const type in s.air)ready+=s.air[type].ready;
             count=Math.min(6,Math.ceil(ready/10))
           }
-          geo.setDrawRange(0,geo.userData.deckStarts[s.dead?0:count]??Infinity)
+          geo.setDrawRange(0,geo.userData.deckStarts[s.dead||v.operation?0:count]??Infinity)
         }
         const depth=s.sub?.sm?1:0;
         v.dive=Pacific.still?depth:(v.dive??depth);
@@ -442,7 +467,16 @@
     for (const f of S.flights) {
       let v = views.get(f); if (!v) { v = flightView(f); views.set(f, v); }
       const vis = shown(f); v.mesh.visible = vis; if (!vis) { v.lb.style.display = 'none'; continue; }
-      v.mesh.position.set(f.x, f.alt, f.z); v.mesh.rotation.set(f.pitch || 0, -f.hdg, 0);
+      const k=1-Math.exp(-dtR*6);
+      const turn=angDiff(v.heading??f.hdg,f.hdg);
+      v.heading=(v.heading??f.hdg)+turn*k;
+      v.bank=(v.bank||0)+k*(clamp(-turn*1.6,-.76,.76)-(v.bank||0));
+      const climb=(f.alt-(v.alt??f.alt))/Math.max(.001,dtR);
+      v.alt=f.alt;
+      const pitch=f.pitch||clamp(Math.atan2(climb,48),-.24,.29);
+      v.pitch=(v.pitch||0)+(pitch-(v.pitch||0))*(1-Math.exp(-dtR*10));
+      v.mesh.position.set(f.x,f.alt,f.z);
+      v.mesh.rotation.set(0,-v.heading,0);
       const distance=camera.position.distanceTo(v.mesh.position);
       const screenSpan=2.2*H/(.89*Math.max(1,distance));
       v.distant=screenSpan<(v.distant?26:20);
@@ -451,7 +485,14 @@
         const m = v.pl[i]; m.visible = i < f.n; if (!m.visible) continue;
         m.geometry=v.distant?v.far:v.near;
         if (swirl) { const a = now * .0022 * (i % 2 ? 1 : -1) + i * 1.3, r = 3 + (i % 3) * 2; m.position.set(Math.cos(a) * r, Math.sin(a * 1.7) * 1.5, Math.sin(a) * r); m.rotation.set(0, -a + (i % 2 ? Math.PI : 0), .6 * (i % 2 ? 1 : -1)); }
-        else { const o = m.userData.o; m.position.set(o[0], o[1], o[2]); m.rotation.set(0, 0, 0); }
+        else {
+          const o=m.userData.o,phase=now*.0014+i*1.73;
+          const bob=Pacific.still?0:.115*Math.sin(phase);
+          const stagger=Math.min(1,i*.13);
+          const dive=clamp(-v.pitch,0,1);
+          m.position.set(o[0],o[1]+bob+o[2]*dive*.61,o[2]*(1-.35*dive));
+          m.rotation.set(v.pitch*(1-stagger*.12),0,Pacific.still?0:v.bank+bob*.31,'YXZ')
+        }
       }
       const minor = f.mission === 'cap' || f.mission === 'escort' || (f.mission === 'rtb' && f.mission0 === 'cap');
       if (f !== sel && ((minor && cam.dist > 450) || (vfar && f.mission === 'scout'))) { v.lb.style.display = 'none'; continue; }
@@ -459,7 +500,14 @@
       if (t !== v.txt) { v.txt = t; v.lb.textContent = '✈ ' + PT[f.type].n + '×' + f.n; v.lb.className = 'lb fl ' + f.side + (f === sel ? ' sel' : ''); }
       place(v.lb, f.x, f.alt + v.h, f.z);
     }
-    for (const [u, v] of views) if (u.isFlight && u.dead) dropView(u, v);
+    for (const [u, v] of views) if (u.isFlight && u.dead) {
+      if(u===sel){
+        sel=null;
+        if(u.landed&&u.side===P&&u.home&&!u.home.dead)select(u.home);
+        else drawPanel(true)
+      }
+      dropView(u, v)
+    }
     if (sel && (sel.isFlight ? !sel.dead : true) && shown(sel) && !(sel.dead && views.get(sel) && views.get(sel).sink >= 1)) {
       selRing.visible = true; const r = sel.isBase ? 55 : sel.isFlight ? 6 : sel.len / 100 * SCL * .75; selRing.material.opacity=.8*THREE.MathUtils.smoothstep(cam.dist/r,1.7,4.8); selRing.scale.set(r, r, 1); selRing.position.set(sel.x, sel.isFlight ? sel.alt : .25, sel.z);
     } else selRing.visible = false;
@@ -471,10 +519,17 @@
     el.style.display = 'block'; el.style.transform = 'translate(' + ((v3.x * .5 + .5) * W + 6).toFixed(1) + 'px,' + ((-v3.y * .5 + .5) * H - 22).toFixed(1) + 'px)';
   }
   let dollyStart=-Infinity;
-  function updCamera() {
+  let chase=null;
+  function updCamera(dt) {
     const f = cam.follow;
     if (f) { if ((f.isFlight && f.dead) || !shown(f)) cam.follow = null; else { cam.x = f.x; cam.z = f.z; cam.y = f.isFlight ? f.alt : 0; } }
     else cam.y += (0 - cam.y) * .1;
+    if(chase&&chase!==cam.follow)chase=null;
+    if(chase){
+      const k=1-Math.exp(-dt*4);
+      cam.yaw+=angDiff(cam.yaw,.53-chase.hdg)*k;
+      cam.pitch+=(.18-.35*(chase.pitch||0)-cam.pitch)*k
+    }
     const intro=Pacific.still?0:Math.max(0,1-(performance.now()-dollyStart)/1800)**3;
     const yaw=cam.yaw+intro*.37;
     const cp = Math.cos(cam.pitch+intro*.12)*(1+intro*.54);
@@ -601,7 +656,8 @@
     switch (a) {
       case 'close': sel = null; cam.follow = null; break;
       case 'mini': mini = !mini; break;
-      case 'follow': if (mapOpen) toggleMap(false); focus(u, 140); break;
+      case 'follow': if (mapOpen) toggleMap(false); focus(u, W<H?23:14);mini=true;cine.override=true;
+        chase=Pacific.still?null:u;cam.pitch=.18;cam.yaw=.53-u.hdg;break;
       case 'recall': goHome(u); break;
       case 'strike': if (!canOp(u)) { tip(u.isBase ? '跑道无法使用' : '飞行甲板无法使用'); break; } setMode({ type: 'strike', txt: '点选攻击目标（敌舰或基地）', map: true }); break;
       case 'scout': setMode({ type: 'scout', txt: '点选侦察方向', map: true }); break;
@@ -780,7 +836,7 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
 
   /* ---------- 开始 / 主循环 ---------- */
   function start(side) { Island.start();
-    dollyStart=performance.now();
+    chase=null;mini=false;dollyStart=performance.now();
     sndInit();if(SND.on)Chapters.theme(SND.ctx,SND.master,'ocean');
     for (const [u, v] of views) dropView(u, v);
     $('toasts').innerHTML = ''; fallers = []; pLife.fill(0);
@@ -796,22 +852,22 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
     const list = S.ships.filter(s => s.side === P && !s.dead && (s.isCV || s.isBase || s.cls === 'SS' || (S.scn === 'pursuit' && (s.cls === 'CA' && s.side === 'JP' || S.groups[s.grp] && S.groups[s.grp].solo)))).concat(S.flights.filter(f => f.side === P && (f.mission === 'strike' || f.mission === 'scout')));
     if (!list.length) return; let i = list.indexOf(sel); i = (i + dir + list.length) % list.length; if (mapOpen) { mp.x = list[i].x; mp.z = list[i].z; } select(list[i]);
   }
-  let coast;
+  let coast,flightShow;
   let last = 0, uiAt = 0;
   function frame(now) {
     requestAnimationFrame(frame); const dtR = Math.min(.1, (now - last) / 1000 || 0); last = now;
-    if(coast(dtR,!started))return;skin.userData.propAngle.value=Pacific.still?0:now*.024;
+    if(flightShow(dtR)||coast(dtR,!started))return;skin.userData.propAngle.value=Pacific.still?0:now*.024;
     if (!S) { renderer.render(scene, camera); return; }
     if (started && !S.over) {
       let att = null;
       for (const f of S.flights) if (f.state === 'attack' && f.atk) { const tg = f.atk.tgt, d = Math.hypot(tg.x - f.x, tg.z - f.z); if (d < 130 && (f.side === P || tg.side === P || seenNow(f, P))) { att = tg; break; } }
-      if (att) { cine.idle = 0; if (!cine.active) { cine.active = true; if (cine.on && !mapOpen && !mode && !dlgOpen && now - lastTouch > 3500 && shown(att)) { focus(att, 85); cam.pitch = .32; cam.yaw = Math.PI / 2 - att.hdg + .5; } } }
+      if (att) { cine.idle = 0; if (!cine.active) { cine.active = true; if (cine.on && !chase && !mapOpen && !mode && !dlgOpen && now - lastTouch > 3500 && shown(att)) { focus(att, 85); cam.pitch = .32; cam.yaw = Math.PI / 2 - att.hdg + .5; } } }
       else if (cine.active) { cine.idle += dtR; if (cine.idle > 1.5) { cine.active = false; cine.override = false; } }
       const slow = cine.on && cine.active && !cine.override && speed > .15; $('cine').style.display = slow ? 'block' : 'none';
       let g = dtR * (dlgOpen ? 0 : slow ? .15 : speed); while (g > 1e-6) { const st = Math.min(g, .2); step(st); g -= st; }
     }
     if (started && S.over && !S.endShown) { S.endShown = true; showEnd(); }
-    lighting(S.T); updCamera(); sync(dtR, now); updParticles(dtR);
+    lighting(S.T); updCamera(dtR); sync(dtR, now); updParticles(dtR);
     sky.material.uniforms.time.value=ocean.material.uniforms.time.value=Pacific.still?0:now/1000;
     if(!mapOpen&&Island.draw(now,dlgOpen)){reflectHulls();renderer.render(scene, camera)}
     sndFrame();
@@ -822,10 +878,10 @@ ${pur ? `<tr><td>约克城</td><td colspan="2">${yk.dead ? '沉没' : '保住了
   function boot() {
     init3D();
     if(!renderer)return;
-    for(const event of ['pointerdown','wheel'])$('c3d').addEventListener(event,()=>{dollyStart=-Infinity},{passive:true});
+    for(const event of ['pointerdown','wheel'])$('c3d').addEventListener(event,()=>{dollyStart=-Infinity;chase=null},{passive:true});
     gestures($('c3d'), {
       drag: (dx, dy, e) => { if (e.buttons & 2 || e.shiftKey) pan3D(dx, dy); else { cam.yaw -= dx * .006; cam.pitch = clamp(cam.pitch + dy * .005, .04, 1.52); } },
-      pinch: f => { cam.dist = clamp(cam.dist / f, 25, 9000); }, pan: pan3D,
+      pinch: f => { cam.dist = clamp(cam.dist / f, cam.follow?.isFlight?7:25, 9000); }, pan: pan3D,
       tap: (x, y) => { if (!started) return; handleTap(pick3D(x, y), seaAt(x, y)); }
     });
     gestures($('map'), {

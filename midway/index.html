@@ -85,7 +85,20 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
 <script src="../assets/passport.js?v=5" data-game="midway"></script>
 <link rel="stylesheet" href="../assets/chapters.css">
 <script src="../assets/chapters.js"></script>
-</head>
+<style>
+.viewers,.flightTop,.flightBar div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.viewers{margin:10px 0}
+#start .viewers #coastBtn{margin:0}
+#flightBtn,#flightShow button{border-radius:24px;padding:9px 13px;font:600 14px system-ui;background:#0d314ade;color:white;border:1px solid #ffffff66;cursor:pointer;min-height:42px}
+#flightBtn,#flightShow button[aria-pressed=true]{background:#ffda94;color:#142736}
+#flightShow{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;margin:0;background:transparent;border:none}
+#flightShow::backdrop{background:transparent}
+.flightTop{justify-content:space-between;padding:14px}
+.flightBar{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:6px 10px 10px;background:#0a2336da;border-radius:22px;width:min(94vw,440px);box-sizing:border-box}
+.flightBar div{flex-wrap:nowrap}
+#flightShow .flightBar button{flex:1;padding:6px 0}
+#flightTime{width:98%;margin:4px 1%;accent-color:#ffd290}
+</style></head>
 <body>
 <canvas id="c3d"></canvas>
 <div id="labels"></div>
@@ -117,7 +130,7 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
 <a href="../index.html" style="display:inline-block;color:inherit;padding:10px">返回游戏大厅</a>
   <h1>中途岛<em>·</em>1942</h1>
   <div class="sub" id="scnSub">BATTLE OF MIDWAY</div>
-  <button id="coastBtn">看海 · 太平洋一日</button>
+  <div class="viewers"><button id="coastBtn">看海 · 太平洋一日</button><button id="flightBtn">飞行观摩 ↗</button></div>
   <div class="seg" id="scn" style="display:inline-flex;margin-bottom:10px"><button data-scn="midway" class="on">6 月 4 日 · 航母决战</button><button data-scn="pursuit">6 月 5–6 日 · 追击战</button></div>
   <p id="scnP"></p>
   <p>改编自 1942 年的中途岛海战。本局会随选择产生不同的结果，战报里可以回看时间轴。</p>
@@ -137,6 +150,14 @@ table.res{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}table.
 <script src="../assets/models.js?v=9"></script>
 <script src="../assets/pacific.js?v=10"></script>
 <script src="sim.js"></script>
-<script src="view.js?v=10"></script>
+<dialog id="flightShow" aria-label="舰载机飞行观摩">
+  <div class="flightTop"><button id="flightSide" title="切换舰载机">企业 · SBD</button><button id="flightExit">返回</button></div>
+  <div class="flightBar">
+    <input id="flightTime" type="range" min="0" max="23.999" step="0.001" aria-label="观摩进度">
+    <div><button data-shot="0">起飞</button><button data-shot="1">编队</button><button data-shot="2">俯冲</button><button data-shot="3">着舰</button><button id="flightPause">暂停</button></div>
+  </div>
+</dialog>
+<script src="aviation.js"></script>
+<script src="view.js?v=11"></script>
 </body>
 </html>
